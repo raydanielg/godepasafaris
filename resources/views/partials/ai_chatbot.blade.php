@@ -186,7 +186,7 @@
         color: white;
     }
 
-    .btn-earth {
+    .chat-input-area #sendMessage {
         background-color: #8b4513;
         border: none;
         color: white;
