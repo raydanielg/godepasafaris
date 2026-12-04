@@ -30,7 +30,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold text-dark">Detailed Itinerary</label>
+                        <label for="editor-itinerary" class="form-label fw-bold text-dark">Detailed Itinerary</label>
                         <textarea name="itinerary" id="editor-itinerary" class="form-control @error('itinerary') is-invalid @enderror">{{ old('itinerary') }}</textarea>
                         @error('itinerary') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
@@ -64,7 +64,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold text-dark">Featured Image</label>
+                        <label for="packageImage" class="form-label fw-bold text-dark">Featured Image</label>
                         <div class="image-upload-wrapper border rounded-4 p-3 text-center position-relative" style="background-color: #fdfaf5; border-style: dashed !important;">
                             <input type="file" name="image" id="packageImage" class="position-absolute opacity-0 w-100 h-100 top-0 start-0 cursor-pointer" accept="image/*">
                             <div id="imagePreview" class="py-4">
@@ -75,6 +75,8 @@
                         </div>
                         @error('image') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
+
+                    @include('admin.kilimanjaro.media')
 
                     <button type="submit" class="btn btn-earth w-100 py-3 rounded-pill fw-bold text-white shadow-sm" style="background-color: #8b4513;">
                         <i class="fas fa-save me-2"></i>Save Trek
@@ -92,7 +94,7 @@
         toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo'],
     };
 
-    ['#editor-description', '#editor-itinerary'].forEach(selector => {
+    ['#editor-description'].forEach(selector => {
         ClassicEditor.create(document.querySelector(selector), editorConfig).catch(error => console.error(error));
     });
 

@@ -308,7 +308,7 @@ class DashboardController extends Controller
 
     public function storeKili(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:255',
             'price' => 'required|numeric',
             'days' => 'required|integer',
@@ -316,17 +316,24 @@ class DashboardController extends Controller
             'description' => 'required|string',
             'itinerary' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image_alt' => 'nullable|string|max:255',
+            'gallery' => 'nullable|array|max:8',
+            'gallery.*.image' => 'required_with:gallery.*.alt|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'gallery.*.alt' => 'required_with:gallery.*.image|nullable|string|max:255',
+            'gallery_alt' => 'nullable|array|max:100',
+            'gallery_alt.*' => 'nullable|string|max:255',
         ]);
 
-        $data = $request->all();
+        unset($data['image'], $data['gallery'], $data['gallery_alt']);
         $data['slug'] = \Illuminate\Support\Str::slug($request->title);
 
         if ($request->hasFile('image')) {
-            $imageName = time().'.'.$request->image->extension();
+            $imageName = (string) Str::uuid().'.'.$request->image->extension();
             $request->image->move(public_path('images/kilimanjaro'), $imageName);
             $data['image'] = 'images/kilimanjaro/' . $imageName;
         }
 
+        $data['gallery'] = $this->saveKilimanjaroGallery($request);
         \App\Models\KilimanjaroPackage::create($data);
 
         return redirect()->route('admin.kilimanjaro')->with('success', 'Kilimanjaro package created successfully.');
@@ -339,7 +346,7 @@ class DashboardController extends Controller
 
     public function updateKili(Request $request, \App\Models\KilimanjaroPackage $package)
     {
-        $request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:255',
             'price' => 'required|numeric',
             'days' => 'required|integer',
@@ -347,20 +354,54 @@ class DashboardController extends Controller
             'description' => 'required|string',
             'itinerary' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image_alt' => 'nullable|string|max:255',
+            'gallery' => 'nullable|array|max:8',
+            'gallery.*.image' => 'required_with:gallery.*.alt|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'gallery.*.alt' => 'required_with:gallery.*.image|nullable|string|max:255',
+            'gallery_alt' => 'nullable|array|max:100',
+            'gallery_alt.*' => 'nullable|string|max:255',
         ]);
 
-        $data = $request->all();
-        $data['slug'] = \Illuminate\Support\Str::slug($request->title);
+        unset($data['image'], $data['gallery'], $data['gallery_alt']);
+
 
         if ($request->hasFile('image')) {
-            $imageName = time().'.'.$request->image->extension();
+            $imageName = (string) Str::uuid().'.'.$request->image->extension();
             $request->image->move(public_path('images/kilimanjaro'), $imageName);
             $data['image'] = 'images/kilimanjaro/' . $imageName;
         }
 
+        if ($data['itinerary'] ?? null) {
+            $data['itinerary'] = trim($data['itinerary']);
+        } else {
+            unset($data['itinerary']);
+        }
+
+        $data['gallery'] = $this->saveKilimanjaroGallery($request, $package->gallery ?? []);
         $package->update($data);
 
         return redirect()->route('admin.kilimanjaro')->with('success', 'Kilimanjaro package updated successfully.');
+    }
+
+    private function saveKilimanjaroGallery(Request $request, array $gallery = []): array
+    {
+        foreach ($request->input('gallery_alt', []) ?? [] as $index => $alt) {
+            if (isset($gallery[$index])) {
+                $gallery[$index]['alt'] = $alt;
+            }
+        }
+
+        foreach ($request->file('gallery', []) as $index => $entry) {
+            $image = $entry['image'];
+            $filename = Str::uuid().'.'.$image->extension();
+            $image->move(public_path('images/kilimanjaro'), $filename);
+            $gallery[] = [
+                'image' => 'images/kilimanjaro/'.$filename,
+                'alt' => $request->input("gallery.$index.alt"),
+            ];
+        }
+
+        return $gallery;
     }
 
     public function deleteKili(\App\Models\KilimanjaroPackage $package)

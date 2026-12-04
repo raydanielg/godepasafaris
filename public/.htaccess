@@ -5,13 +5,21 @@
 
     RewriteEngine On
 
+    # Redirect a client-requested /public prefix. Internal rewrites stay internal.
+    RewriteCond %{THE_REQUEST} "\s/+public(?:[/\s?])" [NC]
+    RewriteRule ^public(?:/+(.*))?$ https://godeepafricasafari.com/$1 [R=301,L,NC]
+
+    # Legacy cPanel CGI paths are not part of the application.
+    RewriteRule ^cgi-bin(?:/|$) - [R=404,L,NC]
+
+
     # Force the canonical host: redirect www -> non-www (and up to HTTPS).
     # Google had indexed the www.* version of the site, where pages 404 and
     # duplicate the real non-www pages. This consolidates everything onto
     # https://godeepafricasafari.com. Safe: only fires when the host starts
     # with "www.", and the target is non-www, so it cannot loop.
-    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+    RewriteCond %{HTTP_HOST} ^www\.godeepafricasafari\.com$ [NC]
+    RewriteRule ^ https://godeepafricasafari.com%{REQUEST_URI} [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

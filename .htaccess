@@ -1,4 +1,12 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Redirect a client-requested /public prefix. Internal rewrites stay internal.
+    RewriteCond %{THE_REQUEST} "\s/+public(?:[/\s?])" [NC]
+    RewriteRule ^public(?:/+(.*))?$ https://godeepafricasafari.com/$1 [R=301,L,NC]
+
+    # Legacy cPanel CGI paths are not part of the application.
+    RewriteRule ^cgi-bin(?:/|$) - [R=404,L,NC]
+
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>

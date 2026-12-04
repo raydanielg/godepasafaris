@@ -88,12 +88,6 @@ class BackgroundController extends Controller
                 'default' => 'https://images.unsplash.com/photo-1516422213484-21db3332906c?auto=format&fit=crop&w=1920&q=80',
             ],
             [
-                'key'     => 'bg_style_lgbtq',
-                'page'    => 'Safari Styles',
-                'label'   => 'LGBTQ+ Safari',
-                'default' => 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80',
-            ],
-            [
                 'key'     => 'bg_kili_routes',
                 'page'    => 'Kilimanjaro',
                 'label'   => 'Routes',

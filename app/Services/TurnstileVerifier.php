@@ -29,7 +29,7 @@ class TurnstileVerifier
         }
 
         try {
-            $response = Http::asForm()->post(self::VERIFY_URL, [
+            $response = Http::asForm()->connectTimeout(3)->timeout(6)->post(self::VERIFY_URL, [
                 'secret' => $secret,
                 'response' => $token,
                 'remoteip' => $ip,

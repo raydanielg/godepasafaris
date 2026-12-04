@@ -18,13 +18,13 @@ class SitemapController extends Controller
         $safaris = SafariPackage::all();
         $kilis = KilimanjaroPackage::all();
         $posts = Post::all();
-        $routes = ['machame', 'lemosho', 'marangu', 'rongai', 'umbwe', 'northern'];
+        $routes = array_keys(config('kilimanjaro'));
 
         // Safari circuits are config-driven (keyed by slug).
         $circuits = array_keys(config('circuits', []));
 
         // Safari styles that have real routes.
-        $styles = ['private', 'budget', 'photographic', 'cultural', 'walking', 'luxury', 'lgbtq'];
+        $styles = ['private', 'budget', 'photographic', 'cultural', 'walking', 'luxury'];
 
         // Dynamic destinations (stable table).
         $destinations = SafariDestination::query()

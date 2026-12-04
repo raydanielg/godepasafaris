@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
+use App\Models\Booking;
 
 class SafariController extends Controller
 {
@@ -95,6 +96,12 @@ class SafariController extends Controller
             return back()->withErrors(['form' => $message])->withInput();
         }
 
+        $successMessage = 'Thank you! Your safari inquiry has been received. Our team will contact you within 24 hours.';
+        $submissionKey = $this->bookingSubmissionKey($request);
+        if (Booking::where('submission_key', $submissionKey)->exists()) {
+            return $this->bookingReceived($request, $successMessage);
+        }
+
         if (!$this->passesTurnstile($request)) {
             $this->logSpamAttempt($request, 'turnstile_failed');
 
@@ -135,7 +142,7 @@ class SafariController extends Controller
         // 1) Save to the bookings system — the SOURCE OF TRUTH. If this fails,
         //    do NOT tell the customer the inquiry was received.
         try {
-            $booking = \App\Models\Booking::create(array_merge([
+            $booking = Booking::firstOrCreate(['submission_key' => $submissionKey], array_merge([
                 'safari_package_id' => $package->id,
                 'tour_name'         => $package->title,
                 'name'              => $details['name'],
@@ -144,6 +151,9 @@ class SafariController extends Controller
                 'travelers'         => trim(($details['adults'] ?? 0) . ' Adults' . (!empty($details['children']) ? ', ' . $details['children'] . ' Children' : '')),
                 'message'           => $details['message'] ?? null,
             ], $this->requestMeta($request)));
+            if (!$booking->wasRecentlyCreated) {
+                return $this->bookingReceived($request, $successMessage);
+            }
             \Log::channel('bookings')->info('Booking SAVED (safari enquire)', ['id' => $booking->id, 'email' => $booking->email]);
         } catch (\Throwable $e) {
             \Log::channel('bookings')->error('Booking save FAILED (safari enquire): ' . $e->getMessage(), $details);
@@ -174,15 +184,7 @@ class SafariController extends Controller
             \Log::channel('bookings')->error('Customer email failed (safari enquire): ' . $e->getMessage(), ['to' => $details['email']]);
         }
 
-        // Return JSON response for AJAX requests
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Thank you! Your safari inquiry has been received. Our team will contact you within 24 hours.'
-            ]);
-        }
-
-        return back()->with('success', 'Thank you! Your safari inquiry has been received. Our team will contact you within 24 hours.');
+        return $this->bookingReceived($request, $successMessage);
     }
 
     public function storeBooking(Request $request)
@@ -224,6 +226,12 @@ class SafariController extends Controller
                 return response()->json(['success' => false, 'message' => $message], 422);
             }
             return back()->withErrors(['form' => $message])->withInput();
+        }
+
+        $successMessage = 'Thank you! Your inquiry has been received. We will contact you shortly.';
+        $submissionKey = $this->bookingSubmissionKey($request);
+        if (Booking::where('submission_key', $submissionKey)->exists()) {
+            return $this->bookingReceived($request, $successMessage);
         }
 
         if (!$this->passesTurnstile($request)) {
@@ -279,7 +287,10 @@ class SafariController extends Controller
         //    the customer must NOT be told their booking was received (that was
         //    the old bug: a failed insert was swallowed and success shown anyway).
         try {
-            $booking = \App\Models\Booking::create(array_merge($validated, $this->requestMeta($request)));
+            $booking = Booking::firstOrCreate(['submission_key' => $submissionKey], array_merge($validated, $this->requestMeta($request)));
+            if (!$booking->wasRecentlyCreated) {
+                return $this->bookingReceived($request, $successMessage);
+            }
             \Log::channel('bookings')->info('Booking SAVED (store)', ['id' => $booking->id, 'email' => $booking->email]);
         } catch (\Throwable $e) {
             \Log::channel('bookings')->error('Booking save FAILED (store): ' . $e->getMessage(), $validated);
@@ -313,14 +324,6 @@ class SafariController extends Controller
             }
         }
 
-        // Return JSON response for AJAX requests
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Thank you! Your inquiry has been received. We will contact you shortly.'
-            ]);
-        }
-
-        return back()->with('success', 'Thank you! Your inquiry has been received. We will contact you shortly.');
+        return $this->bookingReceived($request, $successMessage);
     }
 }

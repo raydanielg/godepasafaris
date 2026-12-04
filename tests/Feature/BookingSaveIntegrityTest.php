@@ -71,4 +71,27 @@ class BookingSaveIntegrityTest extends TestCase
         $this->assertStringContainsStringIgnoringCase('received', $response->json('message'));
         $this->assertDatabaseHas('bookings', ['email' => 'real@customer.example']);
     }
+
+    public function test_replaying_a_submission_does_not_save_or_send_twice(): void
+    {
+        Mail::fake();
+        $payload = $this->validPayload();
+
+        $this->postJson('/booking/store', $payload)->assertOk();
+        $this->postJson('/booking/store', $payload)->assertOk();
+
+        $this->assertDatabaseCount('bookings', 1);
+        Mail::assertSent(\App\Mail\BookingInquiry::class, 1);
+        Mail::assertSent(\App\Mail\CustomerConfirmation::class, 1);
+    }
+
+    public function test_malformed_timing_token_returns_validation_error(): void
+    {
+        $payload = $this->validPayload();
+        $payload['form_ts'] = ['invalid'];
+
+        $this->postJson('/booking/store', $payload)->assertUnprocessable();
+
+        $this->assertDatabaseCount('bookings', 0);
+    }
 }

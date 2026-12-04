@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\KilimanjaroPackage;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class KilimanjaroReleaseTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_route_pages_and_atlas_are_available(): void
+    {
+        $this->get('/kilimanjaro?atlas=lemosho')
+            ->assertOk()
+            ->assertSee('Explore Kilimanjaro in 3D')
+            ->assertSee('value="lemosho" data-color="#52e6ed" selected', false);
+
+        foreach (array_keys(config('kilimanjaro')) as $slug) {
+            $this->get(route('kilimanjaro.route.show', $slug))->assertOk();
+        }
+
+        $this->get('/kilimanjaro/route/missing')->assertNotFound();
+        $this->get('/safari-styles/lgbtq')->assertStatus(301)->assertRedirect('/safari-styles/private');
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/kilimanjaro/route/shira')->assertDontSee('/safari-styles/lgbtq');
+    }
+
+    public function test_renaming_a_package_preserves_its_url_cover_and_structured_itinerary(): void
+    {
+        $itinerary = [['day' => 1, 'title' => 'Forest walk', 'description' => 'Walk to camp.']];
+        $package = KilimanjaroPackage::create([
+            'title' => 'Original title',
+            'slug' => 'existing-package',
+            'days' => 7,
+            'price' => 0,
+            'route_name' => 'Machame',
+            'description' => 'Existing description',
+            'itinerary' => $itinerary,
+            'image' => 'images/existing.jpg',
+        ]);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get(route('admin.kilimanjaro.edit', $package))->assertOk();
+        $this->put(route('admin.kilimanjaro.update', $package), [
+            'title' => 'Updated title',
+            'days' => 7,
+            'price' => 0,
+            'route_name' => 'Machame',
+            'description' => 'Updated description',
+            'image_alt' => 'Trekkers walking through forest',
+        ])->assertRedirect(route('admin.kilimanjaro'));
+
+        $package->refresh();
+        $this->assertSame('existing-package', $package->slug);
+        $this->assertSame('images/existing.jpg', $package->image);
+        $this->assertSame('Trekkers walking through forest', $package->image_alt);
+        $this->assertSame($itinerary, $package->itinerary);
+        $this->get('/kilimanjaro/existing-package')->assertOk()->assertSee('Forest walk');
+    }
+}

@@ -6,16 +6,16 @@
     @php
         // Primary target: "7 day Machame route Kilimanjaro cost"
         // Supporting:     "budget Kilimanjaro climb Machame route"
-        $seoTitle = 'Kilimanjaro Machame Route Cost & Trekking Packages | Go Deep Africa';
-        $seoDescription = 'Climb Mount Kilimanjaro on the Machame route from Arusha. See 6 & 7-day Machame route costs, budget group climbs, all routes compared and 98% summit success. Free quote in 24 hours.';
+        $seoTitle = 'Kilimanjaro Trekking Routes & Climbing Packages | Go Deep Africa';
+        $seoDescription = 'Compare seven Mount Kilimanjaro routes, explore the terrain in 3D and plan a guided climb with Go Deep Africa Safari.';
         $seoKeywords = '7 day Machame route Kilimanjaro cost, budget Kilimanjaro climb Machame route, Kilimanjaro trekking packages, climb Kilimanjaro from Arusha, Machame route price';
 
         // Single source of truth for the visible FAQ AND the FAQPage schema.
         $kiliFaqs = [
-            ['q' => 'How much does the 7-day Machame route cost?', 'a' => 'A comfortable, safe 7-day Machame route group climb costs about $3,040 per person (2026 rates), while shorter 5–6-day or season-discounted climbs range from $2,200–$2,700. Park fees are roughly 35% of the total. Joining a group departure is the most budget-friendly way to climb the Machame route — we send exact current pricing in your free quote.'],
-            ['q' => 'Can a beginner climb Kilimanjaro?', 'a' => 'Yes. Kilimanjaro is accessible to beginners with no trekking experience — the key factor is not hiking skill but proper acclimatization, which is best achieved on a 7–8-day route such as Machame or Lemosho.'],
+            ['q' => 'How much does a Kilimanjaro climb cost?', 'a' => 'Your quote depends on the route, group size, dates and inclusions. Ask us for a current price and an itemised itinerary.'],
+            ['q' => 'Can a beginner climb Kilimanjaro?', 'a' => 'First-time trekkers should prepare for consecutive hiking days and compare itineraries with time to adjust to altitude. Ask us which routes suit your experience and how your guide monitors the group.'],
             ['q' => 'When is the best time to climb Kilimanjaro?', 'a' => 'Late December to early March and mid-June to late October are the best times to climb, when Kilimanjaro’s weather is nearly ideal for summiting.'],
-            ['q' => 'How do I get to Kilimanjaro?', 'a' => 'Fly into Kilimanjaro International Airport (JRO); airlines such as Turkish Airlines, Qatar Airways, KLM and Ethiopian Airlines serve it. Airport transfers are included with every climb.'],
+            ['q' => 'How do I get to Kilimanjaro?', 'a' => 'Kilimanjaro International Airport (JRO) serves the region. Ask us to confirm the meeting point and transfer arrangements for your itinerary.'],
         ];
 
         $kiliSchema = [
@@ -74,147 +74,29 @@
 
     <section class="py-5 bg-light">
         <div class="container py-4">
-            <div class="row g-4 mb-5">
-                <div class="col-lg-8 animate__animated animate__fadeInLeft">
-                    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm h-100">
-                        <h2 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Climbing the Roof of Africa</h2>
-                        <p class="text-muted lead mb-4">Climbing Kilimanjaro is a high-altitude trek to the summit of Africa’s highest mountain, which rises to 5,895 m (19,341 ft) above sea level. Often called the “Roof of Africa,” it is the tallest free-standing mountain in the world.</p>
-                        <p class="text-muted">Unlike many famous peaks, reaching the summit does not require technical mountaineering skills. With proper acclimatization and preparation, most travelers with good general fitness can successfully complete the climb.</p>
-                        <div class="row g-3 mt-2">
-                            <div class="col-6 col-md-3 text-center">
-                                <div class="p-3 bg-light rounded-4">
-                                    <h4 class="fw-bold mb-1 text-earth">5,895m</h4>
-                                    <small class="text-muted">Elevation</small>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md-3 text-center">
-                                <div class="p-3 bg-light rounded-4">
-                                    <h4 class="fw-bold mb-1 text-earth">98%</h4>
-                                    <small class="text-muted">Success Rate</small>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md-3 text-center">
-                                <div class="p-3 bg-light rounded-4">
-                                    <h4 class="fw-bold mb-1 text-earth">5</h4>
-                                    <small class="text-muted">Climate Zones</small>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md-3 text-center">
-                                <div class="p-3 bg-light rounded-4">
-                                    <h4 class="fw-bold mb-1 text-earth">7-8</h4>
-                                    <small class="text-muted">Avg. Days</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 animate__animated animate__fadeInRight">
-                    <div class="bg-earth text-white p-4 p-md-5 rounded-4 shadow-sm h-100">
-                        <h4 class="fw-bold mb-4">Why Climb With Us?</h4>
-                        <ul class="list-unstyled mb-0">
-                            <li class="mb-3 d-flex gap-3">
-                                <i class="fas fa-check-circle mt-1"></i>
-                                <span>Expert WFR certified guides</span>
-                            </li>
-                            <li class="mb-3 d-flex gap-3">
-                                <i class="fas fa-check-circle mt-1"></i>
-                                <span>Unlimited bottled oxygen</span>
-                            </li>
-                            <li class="mb-3 d-flex gap-3">
-                                <i class="fas fa-check-circle mt-1"></i>
-                                <span>High-quality mountain gear</span>
-                            </li>
-                            <li class="mb-3 d-flex gap-3">
-                                <i class="fas fa-check-circle mt-1"></i>
-                                <span>Delicious & nutritious meals</span>
-                            </li>
-                            <li class="d-flex gap-3">
-                                <i class="fas fa-check-circle mt-1"></i>
-                                <span>Safety-first approach</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+            <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-terrain">
+                <h2 class="fw-bold" id="kili-terrain">From montane forest to Uhuru Peak</h2>
+                <p>Kilimanjaro grew from three volcanic centres: Shira, Mawenzi and Kibo. Uhuru Peak, on Kibo’s crater rim, reaches 5,895 metres. The western plateau preserves the shape of the older Shira volcano, and the saddle between Kibo and Mawenzi opens onto high, exposed terrain.</p>
+                <p class="mb-0">The approach changes with elevation. Montane forest gives way to heath and moorland, then alpine desert and the rocky summit zone. The routes below let you compare where you start and which side of the mountain you explore.</p>
+            </section>
 
-            <h3 class="fw-bold mb-4 text-center animate__animated animate__fadeIn" style="font-family: 'Nunito', sans-serif;">Kilimanjaro Routes</h3>
-            
-            <div class="route-explorer-container mb-5 shadow-sm">
-                <!-- Navigation Tabs (Sidebar) -->
-                <div class="route-sidebar p-3">
-                    <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                        <button class="nav-link active shadow-sm mb-2" id="v-pills-machame-tab" data-bs-toggle="pill" data-bs-target="#v-pills-machame" type="button" role="tab"><i class="fas fa-map-marker-alt me-2"></i> Machame Route</button>
-                        <button class="nav-link shadow-sm mb-2" id="v-pills-lemosho-tab" data-bs-toggle="pill" data-bs-target="#v-pills-lemosho" type="button" role="tab"><i class="fas fa-map-marker-alt me-2"></i> Lemosho Route</button>
-                        <button class="nav-link shadow-sm mb-2" id="v-pills-marangu-tab" data-bs-toggle="pill" data-bs-target="#v-pills-marangu" type="button" role="tab"><i class="fas fa-map-marker-alt me-2"></i> Marangu Route</button>
-                        <button class="nav-link shadow-sm mb-2" id="v-pills-rongai-tab" data-bs-toggle="pill" data-bs-target="#v-pills-rongai" type="button" role="tab"><i class="fas fa-map-marker-alt me-2"></i> Rongai Route</button>
-                        <button class="nav-link shadow-sm mb-2" id="v-pills-umbwe-tab" data-bs-toggle="pill" data-bs-target="#v-pills-umbwe" type="button" role="tab"><i class="fas fa-map-marker-alt me-2"></i> Umbwe Route</button>
-                        <button class="nav-link shadow-sm" id="v-pills-northern-tab" data-bs-toggle="pill" data-bs-target="#v-pills-northern" type="button" role="tab"><i class="fas fa-map-marker-alt me-2"></i> Northern Circuit Route</button>
-                    </div>
-                </div>
+            @include('kilimanjaro.atlas')
 
-                <!-- Map Visualization Area -->
-                <div class="route-map-visual">
-                    <img src="{{ asset('images/maps/kilimanjaro.webp') }}" class="base-map" alt="Kilimanjaro Base Map">
-                    <div class="tab-content h-100" id="v-pills-tabContent">
-                        <div class="tab-pane fade show active h-100" id="v-pills-machame" role="tabpanel">
-                            <img src="{{ asset('images/maps/machame.webp') }}" class="route-overlay" alt="Machame Route Map">
-                            <div class="route-info-overlay animate__animated animate__fadeInUp">
-                                <h4 class="fw-bold mb-3"><i class="fas fa-route text-earth me-2"></i> Machame Route</h4>
-                                <p class="text-muted small">The Machame hiking trail is the second most popular on Kilimanjaro. It starts in the tropical rainforest on the southern slope of the mountain. Beginners should choose the seven-day option for a better acclimatization profile.</p>
-                                <a href="{{ route('kilimanjaro.route.show', 'machame') }}" class="btn-more-about">MORE ABOUT MACHAME</a>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade h-100" id="v-pills-lemosho" role="tabpanel">
-                            <img src="{{ asset('images/maps/lemosho.webp') }}" class="route-overlay" alt="Lemosho Route Map">
-                            <div class="route-info-overlay animate__animated animate__fadeInUp">
-                                <h4 class="fw-bold mb-3"><i class="fas fa-route text-earth me-2"></i> Lemosho Route</h4>
-                                <p class="text-muted small">The Lemosho Route is widely considered the most scenic on Kilimanjaro. It offers an excellent acclimatization profile and higher success rates. It begins from the west and joins the Machame route on day three.</p>
-                                <a href="{{ route('kilimanjaro.route.show', 'lemosho') }}" class="btn-more-about">MORE ABOUT LEMOSHO</a>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade h-100" id="v-pills-marangu" role="tabpanel">
-                            <img src="{{ asset('images/maps/marangu.webp') }}" class="route-overlay" alt="Marangu Route Map">
-                            <div class="route-info-overlay animate__animated animate__fadeInUp">
-                                <h4 class="fw-bold mb-3"><i class="fas fa-route text-earth me-2"></i> Marangu Route</h4>
-                                <p class="text-muted small">Known as the "Coca-Cola" route, Marangu is the oldest and most established route. It is the only route that provides hut accommodation, making it popular during the rainy season.</p>
-                                <a href="{{ route('kilimanjaro.route.show', 'marangu') }}" class="btn-more-about">MORE ABOUT MARANGU</a>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade h-100" id="v-pills-rongai" role="tabpanel">
-                            <img src="{{ asset('images/maps/rongai.webp') }}" class="route-overlay" alt="Rongai Route Map">
-                            <div class="route-info-overlay animate__animated animate__fadeInUp">
-                                <h4 class="fw-bold mb-3"><i class="fas fa-route text-earth me-2"></i> Rongai Route</h4>
-                                <p class="text-muted small">The Rongai route is the only trail that approaches Kilimanjaro from the north. It is one of the quietest and driest routes, making it a great choice during the wet season.</p>
-                                <a href="{{ route('kilimanjaro.route.show', 'rongai') }}" class="btn-more-about">MORE ABOUT RONGAI</a>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade h-100" id="v-pills-umbwe" role="tabpanel">
-                            <img src="{{ asset('images/maps/umbwe.webp') }}" class="route-overlay" alt="Umbwe Route Map">
-                            <div class="route-info-overlay animate__animated animate__fadeInUp">
-                                <h4 class="fw-bold mb-3"><i class="fas fa-route text-earth me-2"></i> Umbwe Route</h4>
-                                <p class="text-muted small">The Umbwe route is the shortest, steepest and most direct route on Kilimanjaro. It is considered very difficult and only suitable for experienced hikers.</p>
-                                <a href="{{ route('kilimanjaro.route.show', 'umbwe') }}" class="btn-more-about">MORE ABOUT UMBWE</a>
-                            </div>
-                        </div>
-                        <div class="tab-pane fade h-100" id="v-pills-northern" role="tabpanel">
-                            <img src="{{ asset('images/maps/northern-circuit.webp') }}" class="route-overlay" alt="Northern Circuit Map">
-                            <div class="route-info-overlay animate__animated animate__fadeInUp">
-                                <h4 class="fw-bold mb-3"><i class="fas fa-route text-earth me-2"></i> Northern Circuit Route</h4>
-                                <p class="text-muted small">The Northern Circuit is the longest route on Kilimanjaro, offering the best acclimatization and the highest success rate. It circles around the quiet northern slopes.</p>
-                                <a href="{{ route('kilimanjaro.route.show', 'northern') }}" class="btn-more-about">MORE ABOUT NORTHERN</a>
-                            </div>
-                        </div>
-                    </div>
+            <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-prepare">
+                <h2 class="fw-bold" id="kili-prepare">Choose an itinerary and prepare for altitude</h2>
+                <p>Compare the daily elevation gain, sleeping elevations and time allowed for acclimatisation. Consider whether you prefer huts or camping, and leave room in your plans for a slower pace on the mountain. Train for back-to-back walking days and bring layers for the shift from damp forest to cold, exposed slopes.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ route('kilimanjaro.packing-list') }}" class="btn btn-outline-dark">View the packing list</a>
+                    <a class="btn btn-earth" href="{{ url('/contact') }}">Enquire about your climb</a>
                 </div>
-            </div>
-
+            </section>
             <h3 class="fw-bold mb-4 text-center animate__animated animate__fadeIn" style="font-family: 'Nunito', sans-serif;">Our Expedition Packages</h3>
             <div class="row g-4 mb-5">
-                @foreach($packages->take(4) as $pkg)
+                @foreach($packages as $pkg)
                 <div class="col-lg-3 col-md-6 animate__animated animate__fadeInUp">
                     <div class="package-card h-100 rounded-4 overflow-hidden border-0 shadow-sm bg-white">
                         <div class="package-img-wrapper" style="height: 200px; position: relative; overflow: hidden;">
-                            <img src="{{ asset($pkg->image) }}" class="w-100 h-100 object-fit-cover transition-all" alt="{{ $pkg->title }}">
+                            <img src="{{ asset($pkg->image) }}" class="w-100 h-100 object-fit-cover transition-all" alt="{{ $pkg->image_alt ?? $pkg->title }}">
                             <div class="position-absolute top-0 start-0 m-3">
                                 <span class="badge bg-earth rounded-pill px-3 py-2 shadow-sm">Tanzania</span>
                             </div>
@@ -261,8 +143,8 @@
             <div class="row g-5 mt-5">
                 <div class="col-lg-8">
                     <div class="info-content-card bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4">
-                        <h3 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Success Rates & Planning</h3>
-                        <p class="text-muted">Routes like Lemosho, Machame, Rongai, and the Northern Circuit have the highest summit success rates on Kilimanjaro with itineraries of 7 days or longer. We recommend choosing a 7–8 day climb as the optimal length to give your body enough time to acclimatize and to greatly reduce the risk of Acute Mountain Sickness (AMS).</p>
+                        <h3 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Altitude and planning</h3>
+                        <p class="text-muted">Ask us to compare the day-by-day ascent for your preferred routes, including where you sleep and how long you have to adjust to altitude.</p>
                         
                         <div class="mt-5">
                             <h4 class="fw-bold mb-3">Best Time to Climb</h4>
@@ -352,7 +234,6 @@
                         ['route' => 'kilimanjaro.routes',             'icon' => 'fa-route',      'title' => 'Compare All Routes',      'text' => 'Machame, Lemosho, Marangu, Rongai, Umbwe and the Northern Circuit side by side.'],
                         ['route' => 'kilimanjaro.private-tours',      'icon' => 'fa-user',       'title' => 'Private Tours & Pricing', 'text' => 'What a private climb costs, and exactly what is included.'],
                         ['route' => 'kilimanjaro.group-departures',   'icon' => 'fa-users',      'title' => 'Group Departures',        'text' => 'Join a scheduled climb and share the cost with a small group.'],
-                        ['route' => 'kilimanjaro.success-calculator', 'icon' => 'fa-calculator', 'title' => 'Success Calculator',      'text' => 'See how route and trek length change your odds of reaching Uhuru Peak.'],
                         ['route' => 'kilimanjaro.packing-list',       'icon' => 'fa-suitcase',   'title' => 'Packing List',            'text' => 'Every layer, boot and item of kit — plus what you can rent in Tanzania.'],
                         ['route' => 'kilimanjaro.why-us',             'icon' => 'fa-trophy',     'title' => 'Why Climb With Us',       'text' => 'Fair porter treatment, seasoned guides and our summit success record.'],
                         ['route' => 'kilimanjaro.articles',           'icon' => 'fa-book',       'title' => 'Guides & Articles',       'text' => 'Altitude advice, training plans and what to really expect on the mountain.'],

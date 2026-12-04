@@ -97,14 +97,21 @@
                     <div class="mb-5">
                         <h2 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Expedition Overview</h2>
                         <div class="rich-content-area text-dark">
-                            {!! $package->rich_content !!}
+                            @if ($package->rich_content)
+                                {!! $package->rich_content !!}
+                            @else
+                                <p>{{ strip_tags($package->description ?? '') }}</p>
+                            @endif
                         </div>
                     </div>
 
                     <div class="itinerary-section mb-5 pt-4 border-top">
                         <h3 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;"><i class="fas fa-mountain text-primary me-2"></i> Climbing Itinerary</h3>
                         <div class="itinerary-steps">
-                            @foreach($package->itinerary as $step)
+                            @if (is_string($package->itinerary))
+                            <p style="white-space: pre-line;">{{ trim(strip_tags($package->itinerary)) }}</p>
+                            @endif
+                            @foreach(is_array($package->itinerary) ? $package->itinerary : [] as $step)
                             <div class="itinerary-item mb-5">
                                 <div class="d-flex gap-4">
                                     <div class="day-circle flex-shrink-0">Day {{ $step['day'] }}</div>
@@ -123,11 +130,23 @@
                         </div>
                     </div>
 
+                    @if ($package->gallery)
+                        <section class="pt-4 border-top" aria-label="Trek photos">
+                            <h3 class="fw-bold mb-3">Trek photos</h3>
+                            <div class="row g-3">
+                                @foreach ($package->gallery as $photo)
+                                    <div class="col-sm-6">
+                                        <img src="{{ asset($photo['image']) }}" alt="{{ $photo['alt'] ?? '' }}" class="img-fluid rounded" loading="lazy">
+                                    </div>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
                     <div class="row g-4 mt-4 pt-4 border-top">
                         <div class="col-md-6">
                             <h4 class="fw-bold mb-3 text-primary"><i class="fas fa-check-circle me-2"></i> Includes</h4>
                             <ul class="list-unstyled custom-list">
-                                @foreach($package->inclusions as $inc)
+                                @foreach(($package->inclusions ?? []) as $inc)
                                 <li class="mb-2 small text-muted"><i class="fas fa-check text-success me-2"></i>{{ $inc }}</li>
                                 @endforeach
                             </ul>
@@ -135,7 +154,7 @@
                         <div class="col-md-6">
                             <h4 class="fw-bold mb-3 text-danger"><i class="fas fa-times-circle me-2"></i> Not Included</h4>
                             <ul class="list-unstyled custom-list">
-                                @foreach($package->exclusions as $exc)
+                                @foreach(($package->exclusions ?? []) as $exc)
                                 <li class="mb-2 small text-muted"><i class="fas fa-times text-danger me-2"></i>{{ $exc }}</li>
                                 @endforeach
                             </ul>
@@ -234,7 +253,7 @@
             <h3 class="fw-bold mb-4" style="color:#3E2723; font-family:'Nunito', sans-serif;">
                 <i class="fas fa-circle-question me-2" style="color:#8B4513;"></i>Frequently Asked Questions
             </h3>
-            @foreach($package->faqs as $i => $faq)
+            @foreach(($package->faqs ?? []) as $i => $faq)
             <details class="mb-3 p-3 rounded-4 border" style="background:#fdfaf5;" @if($i === 0) open @endif>
                 <summary class="fw-bold" style="cursor:pointer; color:#3E2723; list-style:none;">
                     <i class="fas fa-chevron-right me-2" style="font-size:.8rem; color:#8B4513;"></i>{{ $faq['q'] }}

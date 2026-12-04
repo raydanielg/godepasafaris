@@ -30,17 +30,38 @@ trait PreventsSpam
      */
     protected function isSubmittedTooFast(Request $request, int $minSeconds = 3): bool
     {
-        $elapsed = FormTiming::elapsedSeconds($request->input('form_ts'));
+        $token = $request->input('form_ts');
+        $elapsed = is_string($token) ? FormTiming::elapsedSeconds($token) : null;
 
         return $elapsed === null || $elapsed < $minSeconds;
     }
 
+    protected function bookingSubmissionKey(Request $request): string
+    {
+        $payload = $request->only([
+            'form_ts', 'name', 'email', 'phone', 'phone_country_code', 'adults', 'children',
+            'tour_id', 'tour_name', 'travel_date', 'travelers', 'accommodation', 'message',
+        ]);
+        ksort($payload);
+
+        return hash('sha256', json_encode([$request->path(), $payload], JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    protected function bookingReceived(Request $request, string $message)
+    {
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => $message]);
+        }
+
+        return back()->with('success', $message);
+    }
+
     protected function passesTurnstile(Request $request): bool
     {
-        return app(TurnstileVerifier::class)->passes(
-            $request->input('cf-turnstile-response'),
-            $request->ip()
-        );
+        $token = $request->input('cf-turnstile-response');
+
+        return ($token === null || is_string($token))
+            && app(TurnstileVerifier::class)->passes($token, $request->ip());
     }
 
     /**

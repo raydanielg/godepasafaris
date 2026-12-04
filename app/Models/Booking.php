@@ -21,7 +21,10 @@ class Booking extends Model
         'status',
         'ip_address',
         'user_agent',
+        'submission_key',
     ];
+
+    protected $hidden = ['submission_key'];
 
     protected $casts = [
         'travel_date' => 'date',

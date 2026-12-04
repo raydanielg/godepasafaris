@@ -153,3 +153,12 @@ php artisan optimize:clear
 ```
 
 > **Note on OneDrive-synced clones:** if you develop inside a OneDrive folder, `vendor/…/server.php` can appear "deleted" in `git status` when files are dehydrated/offline. It is intact in git and unused in production — do not stage that deletion.
+
+## Updating an existing site with the Kilimanjaro release
+
+- Confirm the Repository Path in cPanel Git Version Control and the Document Root in Domains. If they differ, publish the complete changed public tree, including its hidden rewrite configuration, into the confirmed document root. Preserve the live entry point’s app paths and any web-root storage link. Do not use a mirror with deletion enabled.
+- Take a database backup and preserve the existing `.env`, `APP_KEY`, `storage/`, and uploaded media, including `public/images/kilimanjaro/`. Set the application URL to `https://godeepafricasafari.com`. Do not reseed an existing site.
+- Run `php artisan migrate --force` for the Kilimanjaro media columns and unique booking submission key, then `php artisan optimize:clear`. The atlas module ships in `public/js/kilimanjaro-atlas.js`. Existing Vite assets are in `public/build/`.
+- To enable Turnstile, set both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in production and configure the public hostname in Cloudflare. Verify a booking reaches the admin panel and both configured mail flows, then repeat the same submission and confirm it produces one booking.
+- Check `/public/kilimanjaro?lang=fr` and the www equivalent for a permanent redirect to the non-www URL with the query preserved. Check both `/cgi-bin/` URLs, `/sitemap.xml`, the retired Safari Styles URL, all seven route pages and the atlas on mobile.
+- Confirm published package prices, dates, inclusions, suggested itinerary lengths, summit-rate figures and operating claims in the pricing, group departures, calculator and Why Climb With Us guides before promoting them.

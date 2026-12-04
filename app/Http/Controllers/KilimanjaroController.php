@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Booking;
 
 use App\Models\KilimanjaroPackage;
 use App\Mail\BookingInquiry;
@@ -36,19 +37,12 @@ class KilimanjaroController extends Controller
 
     public function routeShow($slug)
     {
-        $route = [
-            'slug' => $slug,
-            'name' => ucfirst($slug) . ' Route',
-            'title' => 'Climb Kilimanjaro via ' . ucfirst($slug) . ' Route',
-            'price' => 2252,
-            'days' => 7,
-            'success_rate' => '93.1%',
-            'overview' => 'The ' . ucfirst($slug) . ' route, also known as the Whiskey Route, is a classic Kilimanjaro trail. It’s one of the most popular routes to climb Kilimanjaro. We organize hundreds of expeditions annually along this trail that starts in a beautiful tropical forest. The Machame route is available in 6- and 7-day variations, with the second offering a significantly better acclimatization profile and summit success rate.',
-        ];
-        
-        // In a real app, this would come from a database. 
-        // For now, we'll use a static array or a dedicated view for Machame as a template.
-        return view('kilimanjaro.routes.' . $slug, compact('route'));
+        $route = config('kilimanjaro')[$slug] ?? null;
+        abort_if($route === null, 404);
+
+        [$name, $overview] = $route;
+
+        return view('kilimanjaro.route', compact('slug', 'name', 'overview'));
     }
 
     public function enquire(Request $request, $id)
@@ -81,6 +75,12 @@ class KilimanjaroController extends Controller
                 return response()->json(['success' => false, 'message' => $message], 422);
             }
             return back()->withErrors(['form' => $message])->withInput();
+        }
+
+        $successMessage = 'Thank you! Your inquiry has been received. Our team will contact you within 24 hours.';
+        $submissionKey = $this->bookingSubmissionKey($request);
+        if (Booking::where('submission_key', $submissionKey)->exists()) {
+            return $this->bookingReceived($request, $successMessage);
         }
 
         if (!$this->passesTurnstile($request)) {
@@ -123,7 +123,7 @@ class KilimanjaroController extends Controller
         // 1) Save to the bookings system — the SOURCE OF TRUTH. If this fails,
         //    do NOT tell the customer the inquiry was received.
         try {
-            $booking = \App\Models\Booking::create(array_merge([
+            $booking = Booking::firstOrCreate(['submission_key' => $submissionKey], array_merge([
                 'tour_name'  => $package->title,
                 'name'       => $details['name'],
                 'email'      => $details['email'],
@@ -131,6 +131,9 @@ class KilimanjaroController extends Controller
                 'travelers'  => trim(($details['adults'] ?? 0) . ' Adults' . (!empty($details['children']) ? ', ' . $details['children'] . ' Children' : '')),
                 'message'    => $details['message'] ?? null,
             ], $this->requestMeta($request)));
+            if (!$booking->wasRecentlyCreated) {
+                return $this->bookingReceived($request, $successMessage);
+            }
             \Log::channel('bookings')->info('Booking SAVED (kilimanjaro enquire)', ['id' => $booking->id, 'email' => $booking->email]);
         } catch (\Throwable $e) {
             \Log::channel('bookings')->error('Booking save FAILED (kilimanjaro enquire): ' . $e->getMessage(), $details);
@@ -161,14 +164,6 @@ class KilimanjaroController extends Controller
             \Log::channel('bookings')->error('Customer email failed (kilimanjaro enquire): ' . $e->getMessage(), ['to' => $details['email']]);
         }
 
-        // Return JSON response for AJAX requests
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Thank you! Your inquiry has been received. Our team will contact you within 24 hours.'
-            ]);
-        }
-
-        return back()->with('success', 'Thank you! Your inquiry has been received. Our team will contact you within 24 hours.');
+        return $this->bookingReceived($request, $successMessage);
     }
 }

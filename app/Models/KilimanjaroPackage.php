@@ -22,11 +22,14 @@ class KilimanjaroPackage extends Model
         'exclusions',
         'faqs',
         'article_html', 
-        'image'
+        'image',
+        'image_alt',
+        'gallery',
     ];
 
     protected $casts = [
         'itinerary' => 'array',
+        'gallery' => 'array',
         'inclusions' => 'array',
         'exclusions' => 'array',
         'faqs' => 'array',

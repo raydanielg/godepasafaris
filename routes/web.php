@@ -63,7 +63,7 @@ Route::get('/packing-list/{slug}', [App\Http\Controllers\PackingListController::
     Route::get('/safari-styles/cultural', function () { return view('pages.styles.cultural'); })->name('styles.cultural');
     Route::get('/safari-styles/walking', function () { return view('pages.styles.walking'); })->name('styles.walking');
     Route::get('/safari-styles/luxury', function () { return view('pages.styles.luxury'); })->name('styles.luxury');
-    Route::get('/safari-styles/lgbtq', function () { return view('pages.styles.lgbtq'); })->name('styles.lgbtq');
+    Route::permanentRedirect('/safari-styles/lgbtq', '/safari-styles/private');
 
 Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
 
