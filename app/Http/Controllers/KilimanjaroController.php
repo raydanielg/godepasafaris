@@ -37,12 +37,10 @@ class KilimanjaroController extends Controller
 
     public function routeShow($slug)
     {
-        $route = config('kilimanjaro')[$slug] ?? null;
-        abort_if($route === null, 404);
+        $routeInfo = config('kilimanjaro')[$slug] ?? null;
+        abort_if($routeInfo === null, 404);
 
-        [$name, $overview] = $route;
-
-        return view('kilimanjaro.route', compact('slug', 'name', 'overview'));
+        return view('kilimanjaro.route', compact('slug', 'routeInfo'));
     }
 
     public function enquire(Request $request, $id)

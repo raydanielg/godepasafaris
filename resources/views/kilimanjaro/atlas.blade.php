@@ -1,17 +1,21 @@
-@php($atlasRoutes = config('kilimanjaro'))
+@php
+    $atlasRoutes = config('kilimanjaro');
+@endphp
 <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="route-comparison-title">
     <h2 id="route-comparison-title" class="fw-bold mb-4">Compare Kilimanjaro routes</h2>
     <div class="table-responsive">
         <table class="table align-middle">
-            <thead><tr><th scope="col">Route</th><th scope="col">What to expect</th></tr></thead>
+            <thead><tr><th scope="col">Route</th><th scope="col">Approach</th><th scope="col">Overnights</th><th scope="col">Typical duration</th></tr></thead>
             <tbody>
-                @foreach ($atlasRoutes as $slug => [$name, $description, $color])
+                @foreach ($atlasRoutes as $slug => $routeInfo)
                     <tr>
                         <th scope="row">
-                            <a href="{{ route('kilimanjaro.route.show', $slug) }}">{{ $name }}</a>
+                            <a href="{{ route('kilimanjaro.route.show', $slug) }}">{{ $routeInfo['name'] }}</a>
 
                         </th>
-                        <td>{{ $description }}</td>
+                        <td>{{ $routeInfo['approach'] }}</td>
+                        <td>{{ $routeInfo['stay'] }}</td>
+                        <td>{{ $routeInfo['duration'] }}</td>
                     </tr>
                 @endforeach
             </tbody>
@@ -22,8 +26,8 @@
         <label for="kili-atlas-route" class="form-label">Route to highlight</label>
         <div class="d-flex gap-2 flex-wrap">
             <select class="form-select w-auto" id="kili-atlas-route">
-                @foreach ($atlasRoutes as $slug => [$name, $description, $color])
-                    <option value="{{ $slug }}" data-color="{{ $color }}" @selected(request()->query('atlas') === $slug)>{{ $name }}</option>
+                @foreach ($atlasRoutes as $slug => $routeInfo)
+                    <option value="{{ $slug }}" data-color="{{ $routeInfo['color'] }}" @selected(request()->query('atlas') === $slug)>{{ $routeInfo['name'] }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn btn-earth" id="kili-atlas-open" aria-expanded="false" aria-controls="kili-atlas">Explore Kilimanjaro in 3D</button>
@@ -45,13 +49,13 @@
         </div>
         <p id="kili-atlas-help" class="small text-muted">Drag to rotate or tilt. With the map focused, use the arrow keys, +, − or Home. Touchscreen users can drag and use the zoom buttons.</p>
         <canvas class="w-100 rounded-3 d-block" style="height: clamp(280px, 55vw, 520px); touch-action: none;"
-            tabindex="0" aria-label="Illustrative 3D mountain atlas" aria-describedby="kili-atlas-help kili-atlas-note">Use the route comparison above to explore each approach.</canvas>
+            tabindex="0" aria-label="3D elevation map of Mount Kilimanjaro with illustrative climbing routes" aria-describedby="kili-atlas-help kili-atlas-note">Use the route comparison above to explore each approach.</canvas>
         <ul class="list-inline small mt-2 mb-1" aria-label="Route colours">
-            @foreach ($atlasRoutes as $slug => [$name, $description, $color])
-                <li class="list-inline-item px-2 rounded text-dark" style="background: {{ $color }}" data-atlas-route="{{ $slug }}">{{ $name }}</li>
+            @foreach ($atlasRoutes as $slug => $routeInfo)
+                <li class="list-inline-item px-2 rounded text-dark" style="background: {{ $routeInfo['color'] }}" data-atlas-route="{{ $slug }}">{{ $routeInfo['name'] }}</li>
             @endforeach
         </ul>
-        <p id="kili-atlas-note" class="small text-muted mb-0">Illustrative terrain, trails and vegetation, for trip planning. Green indicates montane forest, olive indicates heath and moorland. Use official maps and your guide for navigation.</p>
+        <p id="kili-atlas-note" class="small text-muted mb-0">The mountain uses measured SRTM elevations with slight vertical exaggeration. Trail lines and vegetation colours are illustrative. Use official park maps and your guide for navigation. <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>, SRTM data courtesy of the U.S. Geological Survey.</p>
     </div>
 </section>
 <script>
