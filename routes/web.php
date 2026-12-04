@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Route;
 | NOT redirected — a 404 is the correct answer for content that never
 | belonged to this site, and Google drops them automatically over time.
 */
-Route::redirect('/ngorongoro-safari', '/all-tours', 301);
-Route::redirect('/lake-manyara-safari', '/all-tours', 301);
+Route::redirect('/ngorongoro-safari', '/destinations/ngorongoro-crater', 301);
+Route::redirect('/lake-manyara-safari', '/destinations/lake-manyara', 301);
 // Old destination slug -> the specific live destination page (better than the index).
 Route::redirect('/destinations/ngorongoro', '/destinations/ngorongoro-crater', 301);
 Route::redirect('/blog/the-big-five-tanzanias-iconic-wildlife', '/blog', 301);

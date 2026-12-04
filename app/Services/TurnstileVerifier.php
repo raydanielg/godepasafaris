@@ -35,7 +35,7 @@ class TurnstileVerifier
                 'remoteip' => $ip,
             ]);
 
-            return (bool) $response->json('success', false);
+            return $response->successful() && $response->json('success') === true;
         } catch (\Throwable $e) {
             Log::channel('bookings')->error('Turnstile verification request failed: '.$e->getMessage());
 

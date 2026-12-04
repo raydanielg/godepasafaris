@@ -24,6 +24,8 @@ class KilimanjaroReleaseTest extends TestCase
 
         $this->get('/kilimanjaro/route/missing')->assertNotFound();
         $this->get('/safari-styles/lgbtq')->assertStatus(301)->assertRedirect('/safari-styles/private');
+        $this->get('/ngorongoro-safari')->assertStatus(301)->assertRedirect('/destinations/ngorongoro-crater');
+        $this->get('/lake-manyara-safari')->assertStatus(301)->assertRedirect('/destinations/lake-manyara');
         $this->get('/sitemap.xml')->assertOk()->assertSee('/kilimanjaro/route/shira')->assertDontSee('/safari-styles/lgbtq');
     }
 

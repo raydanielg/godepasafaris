@@ -25,6 +25,12 @@
                     </div>
 
                     <div class="mb-4">
+                        <label for="package-summary" class="form-label fw-bold text-dark">Short summary</label>
+                        <textarea id="package-summary" name="summary" class="form-control @error('summary') is-invalid @enderror" maxlength="500" rows="2">{{ old('summary', $package->summary) }}</textarea>
+                        @error('summary') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-4">
                         <label class="form-label fw-bold text-dark">Description</label>
                         <textarea name="description" id="editor-description" class="form-control @error('description') is-invalid @enderror">{{ old('description', $package->description) }}</textarea>
                         @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -154,12 +160,13 @@
                     </div>
 
                     <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" {{ $package->is_featured ?? false ? 'checked' : '' }}>
+                        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" value="1" {{ $package->is_featured ?? false ? 'checked' : '' }}>
                         <label class="form-check-label fw-bold" for="isFeatured">Featured Package</label>
                     </div>
 
                     <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" name="is_active" id="isActive" {{ $package->is_active ?? true ? 'checked' : '' }}>
+                        <input type="hidden" name="is_active" value="0">
+                        <input class="form-check-input" type="checkbox" name="is_active" id="isActive" value="1" {{ $package->is_active ?? true ? 'checked' : '' }}>
                         <label class="form-check-label fw-bold" for="isActive">Active</label>
                     </div>
 
@@ -174,20 +181,15 @@
 
 @push('scripts')
 <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     const editorConfig = {
         toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo'],
     };
 
-    let descriptionEditor, itineraryEditor;
-
-    // Rich-text editor for the description only. Inclusions/exclusions are now
-    // simple "one item per line" lists (converted to JSON on submit below).
-    ClassicEditor.create(document.querySelector('#editor-description'), editorConfig)
-        .then(editor => descriptionEditor = editor)
-        .catch(error => console.error(error));
-
+    let itineraryEditor;
+    if (window.ClassicEditor) {
+        ClassicEditor.create(document.querySelector('#editor-description'), editorConfig).catch(console.error);
+    }
     // Itinerary mode toggle
     const itineraryTextarea = document.querySelector('#editor-itinerary');
     const itineraryCkeditorContainer = document.querySelector('#itinerary-ckeditor');
@@ -199,11 +201,9 @@
         if (this.checked) {
             itineraryMode = 'json';
             if (itineraryEditor) {
-                itineraryEditor.getData().then(data => {
-                    itineraryTextarea.value = data;
-                    itineraryEditor.destroy();
-                    itineraryEditor = null;
-                });
+                itineraryTextarea.value = itineraryEditor.getData();
+                itineraryEditor.destroy();
+                itineraryEditor = null;
             }
             itineraryTextarea.classList.remove('d-none');
             itineraryCkeditorContainer.classList.add('d-none');
@@ -211,7 +211,7 @@
     });
 
     itineraryTextRadio.addEventListener('change', function() {
-        if (this.checked) {
+        if (this.checked && window.ClassicEditor) {
             itineraryMode = 'text';
             itineraryTextarea.classList.add('d-none');
             itineraryCkeditorContainer.classList.remove('d-none');
@@ -288,123 +288,15 @@
         });
     })();
 
-    // AJAX form submission
-    document.getElementById('editSafariForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        // Get editor data for CKEditor fields
-        const formData = new FormData(this);
-        formData.set('description', descriptionEditor.getData());
-
-        // Convert "one item per line" lists into a JSON array (backend format).
-        ['inclusions', 'exclusions'].forEach(function(field) {
-            const ta = document.getElementById('editor-' + field);
-            if (!ta) return;
-            const raw = ta.value.trim();
-            let val = '[]';
-            if (raw) {
-                if (raw.charAt(0) === '[') {
-                    try { JSON.parse(raw); val = raw; }
-                    catch (e) { val = JSON.stringify(raw.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean)); }
-                } else {
-                    val = JSON.stringify(raw.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean));
-                }
-            }
-            formData.set(field, val);
-        });
-        
-        // Get itinerary data based on mode
+    itineraryTextarea.form.addEventListener('submit', () => {
         if (itineraryMode === 'text' && itineraryEditor) {
-            itineraryEditor.getData().then(data => {
-                formData.set('itinerary', data);
-                submitForm(formData);
-            });
-        } else {
-            const itineraryValue = document.querySelector('#editor-itinerary').value;
-            formData.set('itinerary', itineraryValue);
-            submitForm(formData);
+            itineraryTextarea.value = itineraryEditor.getData();
         }
     });
-
-    function submitForm(formData) {
-        // Show loading
-        Swal.fire({
-            title: 'Updating...',
-            text: 'Please wait while we update the package',
-            icon: 'info',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            didOpen: () => {
-                Swal.showLoading();
-            }
-        });
-        
-        // Send AJAX request
-        fetch(document.getElementById('editSafariForm').action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
-        })
-        .then(response => response.text())
-        .then(html => {
-            // Check if redirected (success)
-            if (html.includes('Safari package updated successfully')) {
-                Swal.fire({
-                    title: 'Success!',
-                    text: 'Safari package has been updated successfully.',
-                    icon: 'success',
-                    confirmButtonColor: '#8b4513',
-                    confirmButtonText: '<i class="fas fa-check me-2"></i>OK',
-                    customClass: {
-                        confirmButton: 'rounded-pill px-4'
-                    }
-                }).then(() => {
-                    window.location.href = '{{ route("admin.safaris") }}';
-                });
-            } else {
-                // Show error page or validation errors
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'There was an error updating the package. Please check the form for errors.',
-                    icon: 'error',
-                    confirmButtonColor: '#dc3545',
-                    confirmButtonText: '<i class="fas fa-times me-2"></i>OK',
-                    customClass: {
-                        confirmButton: 'rounded-pill px-4'
-                    }
-                });
-            }
-        })
-        .catch(error => {
-            Swal.fire({
-                title: 'Error!',
-                text: 'An error occurred while updating the package.',
-                icon: 'error',
-                confirmButtonColor: '#dc3545',
-                confirmButtonText: '<i class="fas fa-times me-2"></i>OK',
-                customClass: {
-                    confirmButton: 'rounded-pill px-4'
-                }
-            });
-        });
-    }
 </script>
 <style>
     .ck-editor__editable { min-height: 200px; }
     .cursor-pointer { cursor: pointer; }
-    
-    /* SweetAlert custom styles */
-    .swal2-popup {
-        border-radius: 1rem !important;
-    }
-    .swal2-title {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-    }
-    .swal2-content {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
-    }
 </style>
 @endpush
 @endsection

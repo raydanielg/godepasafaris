@@ -94,4 +94,39 @@ class BookingSaveIntegrityTest extends TestCase
 
         $this->assertDatabaseCount('bookings', 0);
     }
+
+    public function test_turnstile_verifies_a_legitimate_submission_and_rejects_http_errors(): void
+    {
+        config(['services.turnstile.secret_key' => 'test-secret']);
+        \Illuminate\Support\Facades\Http::preventStrayRequests();
+        \Illuminate\Support\Facades\Http::fake([
+            'https://challenges.cloudflare.com/turnstile/v0/siteverify' => \Illuminate\Support\Facades\Http::sequence()
+                ->push(['success' => true], 503)
+                ->push(['success' => true]),
+        ]);
+        Mail::fake();
+
+        $payload = $this->validPayload() + ['cf-turnstile-response' => 'test-response'];
+        $this->postJson('/booking/store', $payload)->assertUnprocessable();
+        $this->assertDatabaseCount('bookings', 0);
+
+        $this->postJson('/booking/store', $payload)->assertOk();
+        $this->assertDatabaseCount('bookings', 1);
+        \Illuminate\Support\Facades\Http::assertSentCount(2);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($request) =>
+            $request['secret'] === 'test-secret' && $request['response'] === 'test-response'
+        );
+    }
+
+    public function test_failed_email_keeps_the_saved_booking_and_replay_does_not_resend(): void
+    {
+        Mail::shouldReceive('to')->twice()->andThrow(new \RuntimeException('Simulated mail outage'));
+        $payload = $this->validPayload();
+
+        $this->postJson('/booking/store', $payload)->assertOk();
+        $this->postJson('/booking/store', $payload)->assertOk();
+
+        $this->assertDatabaseCount('bookings', 1);
+    }
+
 }

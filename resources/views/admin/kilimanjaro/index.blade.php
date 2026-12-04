@@ -20,7 +20,11 @@
             <h6 class="m-0 font-weight-bold text-white">Mountain Trek Inventory</h6>
         </div>
         <div class="card-body p-0">
-            <div class="table-responsive">
+            @if (session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
+
+    <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead style="background-color: #fdfaf5;">
                         <tr class="text-uppercase small fw-bold text-muted">

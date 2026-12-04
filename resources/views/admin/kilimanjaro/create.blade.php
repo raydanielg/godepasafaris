@@ -94,9 +94,9 @@
         toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo'],
     };
 
-    ['#editor-description'].forEach(selector => {
-        ClassicEditor.create(document.querySelector(selector), editorConfig).catch(error => console.error(error));
-    });
+    if (window.ClassicEditor) {
+        ClassicEditor.create(document.getElementById('editor-description'), editorConfig).catch(console.error);
+    }
 
     document.getElementById('packageImage').addEventListener('change', function(e) {
         const preview = document.getElementById('previewImg');

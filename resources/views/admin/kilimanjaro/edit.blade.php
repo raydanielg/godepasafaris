@@ -32,10 +32,7 @@
 
                     <div class="mb-4">
                         <label for="editor-itinerary" class="form-label fw-bold text-dark">Detailed Itinerary</label>
-                        <textarea name="itinerary" id="editor-itinerary" class="form-control @if (is_array($package->itinerary))
-                            <p class="form-text">Leave blank to keep the existing day-by-day itinerary. Entering text replaces it with a written itinerary.</p>
-                        @endif
-                        @error('itinerary') is-invalid @enderror">{{ old('itinerary', is_string($package->itinerary) ? trim(strip_tags($package->itinerary)) : '') }}</textarea>
+                        <textarea name="itinerary" id="editor-itinerary" class="form-control @error('itinerary') is-invalid @enderror">{{ old('itinerary', is_string($package->itinerary) ? trim(strip_tags($package->itinerary)) : '') }}</textarea>
                         @if (is_array($package->itinerary))
                             <p class="form-text">Leave blank to keep the existing day-by-day itinerary. Entering text replaces it with a written itinerary.</p>
                         @endif
@@ -109,9 +106,9 @@
         toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo'],
     };
 
-    ['#editor-description'].forEach(selector => {
-        ClassicEditor.create(document.querySelector(selector), editorConfig).catch(error => console.error(error));
-    });
+    if (window.ClassicEditor) {
+        ClassicEditor.create(document.getElementById('editor-description'), editorConfig).catch(console.error);
+    }
 
     document.getElementById('packageImage').addEventListener('change', function(e) {
         const preview = document.getElementById('previewImg');

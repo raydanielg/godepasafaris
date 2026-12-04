@@ -7,6 +7,7 @@ use App\Models\SafariDestination;
 use App\Models\SafariActivity;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SafariDestinationController extends Controller
 {
@@ -59,10 +60,13 @@ class SafariDestinationController extends Controller
 
             return redirect()->route('admin.safari-destinations.edit', $destination)
                 ->with('success', 'Destination created! Add activities now.');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
+            report($e);
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error creating destination: ' . $e->getMessage());
+                ->with('error', 'The destination could not be created. Please try again.');
         }
     }
 
@@ -108,10 +112,13 @@ class SafariDestinationController extends Controller
 
             return redirect()->route('admin.safari-destinations.index')
                 ->with('success', 'Destination updated successfully!');
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
+            report($e);
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating destination: ' . $e->getMessage());
+                ->with('error', 'The destination could not be updated. Please try again.');
         }
     }
 

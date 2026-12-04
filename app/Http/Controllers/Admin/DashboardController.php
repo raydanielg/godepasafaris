@@ -158,37 +158,18 @@ class DashboardController extends Controller
 
     public function storeSafari(Request $request)
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'price' => 'required|numeric',
-            'description' => 'required|string',
-            'itinerary' => 'nullable|string',
-            'inclusions' => 'nullable|string',
-            'exclusions' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'currency' => 'nullable|string',
-            'days' => 'nullable|integer',
-            'group_discount' => 'nullable|numeric',
-            'min_group_size' => 'nullable|integer',
-            'category' => 'nullable|string',
-            'is_featured' => 'nullable|boolean',
-            'is_active' => 'nullable|boolean',
-        ]);
-
-        $data = $request->all();
-        $data['slug'] = \Illuminate\Support\Str::slug($request->title);
-        
-        // Handle boolean fields
-        $data['is_featured'] = $request->has('is_featured');
-        $data['is_active'] = $request->has('is_active') ? $request->is_active : true;
-
-        if ($request->hasFile('image')) {
-            $imageName = time().'.'.$request->image->extension();
-            $request->image->move(public_path('images/safaris'), $imageName);
-            $data['image'] = 'images/safaris/' . $imageName;
+        $data = $this->safariPackageData($request);
+        $data['slug'] = Str::slug($data['title']);
+        if ($data['slug'] === '' || \App\Models\SafariPackage::where('slug', $data['slug'])->exists()) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['title' => 'Choose a title that gives this package a unique URL.']);
         }
 
-        \App\Models\SafariPackage::create($data);
+        $data['summary'] = $data['summary'] ?? Str::limit(strip_tags($data['description']), 250);
+        $data['itinerary'] ??= [];
+        $data['inclusions'] ??= [];
+        $data['exclusions'] ??= [];
+
+        \App\Models\SafariPackage::create($data + $this->safariPackageImage($request));
 
         return redirect()->route('admin.safaris')->with('success', 'Safari package created successfully.');
     }
@@ -200,16 +181,31 @@ class DashboardController extends Controller
 
     public function updateSafari(Request $request, \App\Models\SafariPackage $package)
     {
-        $request->validate([
+        $data = $this->safariPackageData($request);
+        foreach (['description', 'summary', 'itinerary', 'inclusions', 'exclusions'] as $field) {
+            if (($data[$field] ?? null) === null) {
+                unset($data[$field]);
+            }
+        }
+
+        $package->update($data + $this->safariPackageImage($request));
+
+        return redirect()->route('admin.safaris')->with('success', 'Safari package updated successfully.');
+    }
+
+    private function safariPackageData(Request $request): array
+    {
+        $data = $request->validate([
             'title' => 'required|string|max:255',
             'price' => 'required|numeric',
-            'description' => 'nullable|string',
+            'description' => $request->isMethod('PUT') ? 'nullable|string' : 'required|string',
+            'summary' => 'nullable|string|max:500',
             'itinerary' => 'nullable|string',
             'inclusions' => 'nullable|string',
             'exclusions' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             'currency' => 'nullable|string',
-            'days' => 'nullable|integer',
+            'days' => 'required|integer|min:1',
             'group_discount' => 'nullable|numeric',
             'min_group_size' => 'nullable|integer',
             'category' => 'nullable|string',
@@ -217,56 +213,36 @@ class DashboardController extends Controller
             'is_active' => 'nullable|boolean',
         ]);
 
-        $data = $request->all();
-        $data['slug'] = \Illuminate\Support\Str::slug($request->title);
-        
-        // Get existing columns from database
-        $columns = \Illuminate\Support\Facades\Schema::getColumnListing('safari_packages');
-        
-        // Only include fields that exist in the database
-        $data = array_filter($data, function($key) use ($columns) {
-            return in_array($key, $columns) || in_array($key, ['_token', '_method']);
-        }, ARRAY_FILTER_USE_KEY);
-        
-        // Preserve existing data if empty or not in request
-        if (in_array('itinerary', $columns)) {
-            if (!$request->has('itinerary') || trim($request->itinerary) === '') {
-                $data['itinerary'] = $package->itinerary;
+        unset($data['image']);
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['is_active'] = $request->boolean('is_active', true);
+        $data['category'] ??= 'Safari';
+
+        foreach (['itinerary', 'inclusions', 'exclusions'] as $field) {
+            if (isset($data[$field])) {
+                $decoded = json_decode($data[$field], true);
+                if (is_array($decoded) && array_is_list($decoded)) {
+                    $data[$field] = $decoded;
+                } elseif ($field !== 'itinerary') {
+                    $data[$field] = preg_split('/\R/', trim($data[$field]), -1, PREG_SPLIT_NO_EMPTY);
+                }
             }
-        }
-        if (in_array('inclusions', $columns)) {
-            if (!$request->has('inclusions') || trim($request->inclusions) === '') {
-                $data['inclusions'] = $package->inclusions;
-            }
-        }
-        if (in_array('exclusions', $columns)) {
-            if (!$request->has('exclusions') || trim($request->exclusions) === '') {
-                $data['exclusions'] = $package->exclusions;
-            }
-        }
-        if (in_array('description', $columns)) {
-            if (!$request->has('description') || trim($request->description) === '') {
-                $data['description'] = $package->description;
-            }
-        }
-        
-        // Handle boolean fields only if they exist in database
-        if (in_array('is_featured', $columns)) {
-            $data['is_featured'] = $request->has('is_featured');
-        }
-        if (in_array('is_active', $columns)) {
-            $data['is_active'] = $request->has('is_active') ? $request->is_active : true;
         }
 
-        if ($request->hasFile('image')) {
-            $imageName = time().'.'.$request->image->extension();
-            $request->image->move(public_path('images/safaris'), $imageName);
-            $data['image'] = 'images/safaris/' . $imageName;
+        return $data;
+    }
+
+    private function safariPackageImage(Request $request): array
+    {
+        if (!$request->hasFile('image')) {
+            return [];
         }
 
-        $package->update($data);
+        $image = $request->file('image');
+        $filename = Str::uuid().'.'.$image->extension();
+        $image->move(public_path('images/safaris'), $filename);
 
-        return redirect()->route('admin.safaris')->with('success', 'Safari package updated successfully.');
+        return ['image' => 'images/safaris/'.$filename];
     }
 
     public function deleteSafari(\App\Models\SafariPackage $package, Request $request)

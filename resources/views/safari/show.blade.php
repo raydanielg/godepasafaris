@@ -138,6 +138,12 @@
                 <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4" data-aos="fade-up">
                     <h2 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif; color: #3E2723;">Safari Overview</h2>
                     <p class="lead text-muted mb-4">{{ tr($package->summary) }}</p>
+                    @php
+                        $overview = trim(strip_tags(tr($package->description) ?? ''));
+                    @endphp
+                    @if ($overview !== '' && $overview !== trim($package->summary ?? ''))
+                        <p class="text-muted mb-4">{{ $overview }}</p>
+                    @endif
                     
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">

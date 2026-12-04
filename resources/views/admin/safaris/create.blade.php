@@ -24,6 +24,12 @@
                     </div>
 
                     <div class="mb-4">
+                        <label for="package-summary" class="form-label fw-bold text-dark">Short summary</label>
+                        <textarea id="package-summary" name="summary" class="form-control @error('summary') is-invalid @enderror" maxlength="500" rows="2">{{ old('summary') }}</textarea>
+                        @error('summary') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="mb-4">
                         <label class="form-label fw-bold text-dark">Description</label>
                         <textarea name="description" id="editor-description" class="form-control @error('description') is-invalid @enderror">{{ old('description') }}</textarea>
                         @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -145,12 +151,13 @@
                     </div>
 
                     <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured">
+                        <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" value="1">
                         <label class="form-check-label fw-bold" for="isFeatured">Featured Package</label>
                     </div>
 
                     <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" name="is_active" id="isActive" checked>
+                        <input type="hidden" name="is_active" value="0">
+                        <input class="form-check-input" type="checkbox" name="is_active" id="isActive" value="1" checked>
                         <label class="form-check-label fw-bold" for="isActive">Active</label>
                     </div>
 
@@ -170,11 +177,10 @@
         toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'undo', 'redo'],
     };
 
-    let descriptionEditor, itineraryEditor;
-
-    // Initialize CKEditor for description
-    ClassicEditor.create(document.querySelector('#editor-description'), editorConfig).then(editor => descriptionEditor = editor).catch(error => console.error(error));
-
+    let itineraryEditor;
+    if (window.ClassicEditor) {
+        ClassicEditor.create(document.querySelector('#editor-description'), editorConfig).catch(console.error);
+    }
     // Itinerary mode toggle
     const itineraryTextarea = document.querySelector('#editor-itinerary');
     const itineraryCkeditorContainer = document.querySelector('#itinerary-ckeditor');
@@ -186,11 +192,9 @@
         if (this.checked) {
             itineraryMode = 'json';
             if (itineraryEditor) {
-                itineraryEditor.getData().then(data => {
-                    itineraryTextarea.value = data;
-                    itineraryEditor.destroy();
-                    itineraryEditor = null;
-                });
+                itineraryTextarea.value = itineraryEditor.getData();
+                itineraryEditor.destroy();
+                itineraryEditor = null;
             }
             itineraryTextarea.classList.remove('d-none');
             itineraryCkeditorContainer.classList.add('d-none');
@@ -198,7 +202,7 @@
     });
 
     itineraryTextRadio.addEventListener('change', function() {
-        if (this.checked) {
+        if (this.checked && window.ClassicEditor) {
             itineraryMode = 'text';
             itineraryTextarea.classList.add('d-none');
             itineraryCkeditorContainer.classList.remove('d-none');
@@ -212,15 +216,6 @@
                     editor.setData(textareaValue);
                 })
                 .catch(error => console.error(error));
-        }
-    });
-
-    // Handle form submission
-    document.querySelector('form').addEventListener('submit', function(e) {
-        if (itineraryMode === 'text' && itineraryEditor) {
-            itineraryEditor.getData().then(data => {
-                itineraryTextarea.value = data;
-            });
         }
     });
 
@@ -286,15 +281,10 @@
         });
     })();
 
-    // --- Convert "one item per line" lists to JSON on submit (backend unchanged) ---
-    document.querySelector('form').addEventListener('submit', function() {
-        document.querySelectorAll('.friendly-list').forEach(function(ta) {
-            const raw = ta.value.trim();
-            if (!raw) { ta.value = '[]'; return; }
-            if (raw.charAt(0) === '[') { try { JSON.parse(raw); return; } catch (e) {} }
-            const items = raw.split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
-            ta.value = JSON.stringify(items);
-        });
+    itineraryTextarea.form.addEventListener('submit', () => {
+        if (itineraryMode === 'text' && itineraryEditor) {
+            itineraryTextarea.value = itineraryEditor.getData();
+        }
     });
 </script>
 <style>

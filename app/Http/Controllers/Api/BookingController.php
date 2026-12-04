@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\SafariPackage;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -45,8 +46,8 @@ class BookingController extends Controller
             'phone' => $user->phone,
             'safari_package_id' => $request->safari_package_id,
             'tour_name' => $safari->title,
-            'travel_date' => $request->travel_date,
-            'travelers' => $request->travelers,
+            'travel_date' => Carbon::parse($request->travel_date)->toDateString(),
+            'travelers' => (int) $request->travelers,
             'message' => $request->message,
             'status' => 'pending',
         ];
@@ -55,9 +56,18 @@ class BookingController extends Controller
             ? Booking::create($attributes)
             : Booking::firstOrCreate(['submission_key' => hash('sha256', 'api:' . $user->id . ':' . $key)], $attributes);
 
+        if (!$booking->wasRecentlyCreated && (
+            (int) $booking->safari_package_id !== $safari->id
+            || $booking->travel_date?->toDateString() !== $attributes['travel_date']
+            || (int) $booking->travelers !== $attributes['travelers']
+            || $booking->message !== $attributes['message']
+        )) {
+            return response()->json(['success' => false, 'message' => 'Idempotency-Key was already used for a different booking.'], 409);
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Booking created successfully',
+            'message' => $booking->wasRecentlyCreated ? 'Booking created successfully' : 'Booking already received',
             'data' => $booking
         ], $booking->wasRecentlyCreated ? 201 : 200);
     }

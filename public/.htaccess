@@ -6,8 +6,8 @@
     RewriteEngine On
 
     # Redirect a client-requested /public prefix. Internal rewrites stay internal.
-    RewriteCond %{THE_REQUEST} "\s/+public(?:[/\s?])" [NC]
-    RewriteRule ^public(?:/+(.*))?$ https://godeepafricasafari.com/$1 [R=301,L,NC]
+    RewriteCond %{THE_REQUEST} "\s/+public(?:/+([^?\s]*))?(?:[?\s])" [NC]
+    RewriteRule ^ https://godeepafricasafari.com/%1 [R=301,L,NE]
 
     # Legacy cPanel CGI paths are not part of the application.
     RewriteRule ^cgi-bin(?:/|$) - [R=404,L,NC]
@@ -19,7 +19,7 @@
     # https://godeepafricasafari.com. Safe: only fires when the host starts
     # with "www.", and the target is non-www, so it cannot loop.
     RewriteCond %{HTTP_HOST} ^www\.godeepafricasafari\.com$ [NC]
-    RewriteRule ^ https://godeepafricasafari.com%{REQUEST_URI} [L,R=301]
+    RewriteRule ^ https://godeepafricasafari.com%{REQUEST_URI} [R=301,L,NE]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

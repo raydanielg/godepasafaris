@@ -122,7 +122,8 @@
                             <label class="form-check-label fw-bold" for="featured">Featured Destination</label>
                         </div>
                         <div class="form-check form-check-inline">
-                            <input type="checkbox" name="is_active" value="1" class="form-check-input" id="active" checked>
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" class="form-check-input" id="active" @checked(old('is_active', true))>
                             <label class="form-check-label fw-bold" for="active">Active</label>
                         </div>
                     </div>

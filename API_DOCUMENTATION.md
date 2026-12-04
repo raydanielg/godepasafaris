@@ -398,6 +398,8 @@ Authorization: Bearer {token}
 ### Create Booking
 **POST** `/api/bookings`
 
+Send an optional `Idempotency-Key` header and reuse its value when retrying the same booking. The first successful request returns HTTP 201. A matching replay returns the existing booking with HTTP 200. Reusing a key with different booking details returns HTTP 409.
+
 Create a new booking for a safari package.
 
 **Headers:**
