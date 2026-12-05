@@ -29,6 +29,25 @@ class KilimanjaroReleaseTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertSee('/kilimanjaro/route/shira')->assertDontSee('/safari-styles/lgbtq');
     }
 
+    public function test_route_comparison_lists_all_routes_and_accepts_legacy_planning_urls(): void
+    {
+        $comparison = $this->get('/kilimanjaro/routes')->assertOk();
+        foreach (array_keys(config('kilimanjaro')) as $slug) {
+            $comparison->assertSee(route('kilimanjaro.route.show', $slug));
+        }
+
+        $comparison->assertSee('id="planning"', false)->assertDontSee('Success Rate');
+        foreach (['calculator', 'success-calculator'] as $path) {
+            $this->get('/kilimanjaro/'.$path)
+                ->assertStatus(301)
+                ->assertRedirect(route('kilimanjaro.routes').'#planning');
+        }
+
+        $this->get('/kilimanjaro/pricing')->assertStatus(301)->assertRedirect('/kilimanjaro/private-tours');
+        $this->get('/kilimanjaro/group')->assertStatus(301)->assertRedirect('/kilimanjaro/group-departures');
+        $this->get('/sitemap.xml')->assertOk()->assertDontSee('/kilimanjaro/success-calculator');
+    }
+
     public function test_renaming_a_package_preserves_its_url_cover_and_structured_itinerary(): void
     {
         $itinerary = [['day' => 1, 'title' => 'Forest walk', 'description' => 'Walk to camp.']];

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
         'seoTitle' => 'Why Climb Kilimanjaro With Go Deep Africa Safari',
-        'seoDescription' => 'Locally owned, fair porter treatment, seasoned summit guides and strong success rates - the reasons trekkers choose Go Deep Africa Safari for Kilimanjaro.',
-        'seoKeywords' => 'best Kilimanjaro tour operator, ethical Kilimanjaro trek, local Kilimanjaro guides, Kilimanjaro success rate',
+        'seoDescription' => 'Learn how Go Deep Africa Safari plans guided Kilimanjaro climbs, from route selection and equipment to camp routines and porter welfare.',
+        'seoKeywords' => 'Kilimanjaro tour operator, guided Kilimanjaro trek, local Kilimanjaro guides',
         'seoSchema' => json_encode([[
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',

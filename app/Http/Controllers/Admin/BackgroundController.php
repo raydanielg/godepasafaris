@@ -118,12 +118,6 @@ class BackgroundController extends Controller
                 'default' => 'https://images.unsplash.com/photo-1627894483216-2138af692e32?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
             ],
             [
-                'key'     => 'bg_kili_calculator',
-                'page'    => 'Kilimanjaro',
-                'label'   => 'Success Calculator',
-                'default' => 'https://images.unsplash.com/photo-1627894483216-2138af692e32?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
-            ],
-            [
                 'key'     => 'bg_kili_articles',
                 'page'    => 'Kilimanjaro',
                 'label'   => 'Articles & Guides',

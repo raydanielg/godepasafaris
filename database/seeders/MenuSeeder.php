@@ -56,12 +56,12 @@ class MenuSeeder extends Seeder
 
         $kiliLinks = [
             ['title' => 'Why We Set the Gold Standard', 'url' => '/kilimanjaro/why-us', 'icon' => 'fa-trophy', 'description' => 'How we plan and guide climbs', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Private Tours and Pricing', 'url' => '/kilimanjaro/pricing', 'icon' => 'fa-tag', 'description' => 'Transparent pricing', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Group Departures', 'url' => '/kilimanjaro/group', 'icon' => 'fa-users', 'description' => 'Join scheduled climbs', 'badge' => '$100 Deposit', 'badge_color' => 'success'],
-            ['title' => 'Kilimanjaro Routes', 'url' => '/kilimanjaro', 'icon' => 'fa-route', 'description' => 'Compare all routes', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Packing List', 'url' => '/packing-list', 'icon' => 'fa-suitcase', 'description' => 'Essential gear guide', 'badge' => 'Free PDF', 'badge_color' => 'danger'],
-            ['title' => 'Success Calculator', 'url' => '/kilimanjaro/calculator', 'icon' => 'fa-calculator', 'description' => 'Estimate your success', 'badge' => 'New', 'badge_color' => 'info'],
-            ['title' => 'Helpful Articles', 'url' => '/blog?category=kilimanjaro', 'icon' => 'fa-book', 'description' => 'Tips & insights', 'badge' => null, 'badge_color' => 'secondary'],
+            ['title' => 'Private Tours and Pricing', 'url' => '/kilimanjaro/private-tours', 'icon' => 'fa-tag', 'description' => 'Transparent pricing', 'badge' => null, 'badge_color' => 'secondary'],
+            ['title' => 'Group Departures', 'url' => '/kilimanjaro/group-departures', 'icon' => 'fa-users', 'description' => 'Join scheduled climbs', 'badge' => null, 'badge_color' => 'secondary'],
+            ['title' => 'Kilimanjaro Routes', 'url' => '/kilimanjaro/routes', 'icon' => 'fa-route', 'description' => 'Compare all routes', 'badge' => null, 'badge_color' => 'secondary'],
+            ['title' => 'Packing List', 'url' => '/kilimanjaro/packing-list', 'icon' => 'fa-suitcase', 'description' => 'Essential gear guide', 'badge' => null, 'badge_color' => 'secondary'],
+            ['title' => 'Route Planning', 'url' => '/kilimanjaro/routes#planning', 'icon' => 'fa-map', 'description' => 'Questions to ask about each itinerary', 'badge' => null, 'badge_color' => 'secondary'],
+            ['title' => 'Helpful Articles', 'url' => '/kilimanjaro/articles', 'icon' => 'fa-book', 'description' => 'Tips & insights', 'badge' => null, 'badge_color' => 'secondary'],
             ['title' => 'Other Mountains', 'url' => '/kilimanjaro/other-mountains', 'icon' => 'fa-mountain', 'description' => 'Meru, Ol Doinyo Lengai', 'badge' => null, 'badge_color' => 'secondary'],
         ];
 

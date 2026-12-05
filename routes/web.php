@@ -264,7 +264,10 @@ Route::get('/kilimanjaro/private-tours', function () { return view('pages.kilima
 Route::get('/kilimanjaro/group-departures', function () { return view('pages.kilimanjaro.group'); })->name('kilimanjaro.group-departures');
 Route::get('/kilimanjaro/routes', function () { return view('pages.kilimanjaro.routes'); })->name('kilimanjaro.routes');
 Route::get('/kilimanjaro/packing-list', function () { return view('pages.kilimanjaro.packing-list'); })->name('kilimanjaro.packing-list');
-Route::get('/kilimanjaro/success-calculator', function () { return view('pages.kilimanjaro.calculator'); })->name('kilimanjaro.success-calculator');
+Route::get('/kilimanjaro/success-calculator', fn () => redirect(route('kilimanjaro.routes').'#planning', 301))->name('kilimanjaro.success-calculator');
+Route::permanentRedirect('/kilimanjaro/pricing', '/kilimanjaro/private-tours');
+Route::permanentRedirect('/kilimanjaro/group', '/kilimanjaro/group-departures');
+Route::get('/kilimanjaro/calculator', fn () => redirect(route('kilimanjaro.routes').'#planning', 301));
 Route::get('/kilimanjaro/articles', function () { return view('pages.kilimanjaro.articles'); })->name('kilimanjaro.articles');
 Route::get('/kilimanjaro/other-mountains', function () { return view('pages.kilimanjaro.other-mountains'); })->name('kilimanjaro.other-mountains');
 Route::get('/kilimanjaro/{slug}', [App\Http\Controllers\KilimanjaroController::class, 'show'])->name('kilimanjaro.show');

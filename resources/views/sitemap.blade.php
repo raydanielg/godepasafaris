@@ -49,11 +49,6 @@
         <changefreq>monthly</changefreq>
     </url>
     <url>
-        <loc>{{ route('kilimanjaro.success-calculator') }}</loc>
-        <priority>0.7</priority>
-        <changefreq>monthly</changefreq>
-    </url>
-    <url>
         <loc>{{ route('kilimanjaro.other-mountains') }}</loc>
         <priority>0.7</priority>
         <changefreq>monthly</changefreq>

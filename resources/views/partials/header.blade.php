@@ -951,7 +951,7 @@
                         <li><a href="{{ route('kilimanjaro.why-us') }}"><i class="fas fa-info-circle me-2"></i>Why With Us</a></li>
                         <li><a href="{{ route('kilimanjaro.private-tours') }}"><i class="fas fa-tags me-2"></i>Pricing</a></li>
                         <li><a href="{{ route('kilimanjaro.group-departures') }}"><i class="fas fa-users me-2"></i>Group Climbs</a></li>
-                        <li><a href="{{ route('kilimanjaro.success-calculator') }}"><i class="fas fa-calculator me-2"></i>Cost Calculator</a></li>
+                        <li><a href="{{ route('kilimanjaro.routes') }}#planning"><i class="fas fa-route me-2"></i>Route Planning</a></li>
                         @php
                             $kiliSection = \App\Models\MenuSection::menu('kilimanjaro');
                             $kiliLinks = $kiliSection ? $kiliSection->links : collect();
