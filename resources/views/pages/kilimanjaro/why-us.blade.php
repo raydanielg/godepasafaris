@@ -71,14 +71,14 @@
                 <i class="fas fa-trophy me-2"></i>Kilimanjaro Climbing
             </span>
             <h1 class="display-2 fw-bold mb-4 animate__animated animate__fadeInUp" style="font-family: 'Nunito', sans-serif; text-shadow: 2px 4px 20px rgba(0,0,0,0.5);">
-                52 Reasons Why We Set<br>the Gold Standard
+                Reasons Why We Set<br>the Gold Standard
             </h1>
             <p class="lead mx-auto mb-4 animate__animated animate__fadeInUp" style="max-width: 800px; text-shadow: 1px 2px 10px rgba(0,0,0,0.5);">
-                Based on insights from over 8,000 successful expeditions, these are the reasons why climbers choose Go Deep Africa Safari for their Kilimanjaro adventure.
+                Explore how Go Deep Africa Safari plans and guides Kilimanjaro climbs.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap animate__animated animate__fadeInUp">
                 <a href="#reasons" class="btn btn-lg rounded-pill px-5 fw-bold" style="background: linear-gradient(135deg, #DEB887 0%, #D2691E 100%); color: #3E2723;">
-                    <i class="fas fa-list-ol me-2"></i>See All 52
+                    <i class="fas fa-list-ol me-2"></i>See the Reasons
                 </a>
                 <a href="{{ route('kilimanjaro') }}" class="btn btn-lg btn-outline-light rounded-pill px-5 fw-bold">
                     <i class="fas fa-mountain me-2"></i>View Routes
@@ -87,35 +87,11 @@
         </div>
     </section>
 
-    <!-- Stats Banner -->
-    <section class="py-4" style="background: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);">
-        <div class="container">
-            <div class="row text-center text-white g-4">
-                <div class="col-6 col-md-3" data-aos="fade-up">
-                    <h3 class="display-5 fw-bold mb-1" style="color: #DEB887;">8,000+</h3>
-                    <p class="small mb-0 opacity-75">Successful Summits</p>
-                </div>
-                <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="50">
-                    <h3 class="display-5 fw-bold mb-1" style="color: #DEB887;">98%</h3>
-                    <p class="small mb-0 opacity-75">Success Rate</p>
-                </div>
-                <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="100">
-                    <h3 class="display-5 fw-bold mb-1" style="color: #DEB887;">15+</h3>
-                    <p class="small mb-0 opacity-75">Years Experience</p>
-                </div>
-                <div class="col-6 col-md-3" data-aos="fade-up" data-aos-delay="150">
-                    <h3 class="display-5 fw-bold mb-1" style="color: #DEB887;">4.9★</h3>
-                    <p class="small mb-0 opacity-75">Guest Rating</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Filter Categories -->
     <section class="py-4 bg-light sticky-top" style="z-index: 100;">
         <div class="container">
             <div class="d-flex flex-wrap justify-content-center gap-2">
-                <button class="btn btn-outline-dark rounded-pill active" onclick="filterReasons('all')">All 52</button>
+                <button class="btn btn-outline-dark rounded-pill active" onclick="filterReasons('all')">the Reasons</button>
                 <button class="btn btn-outline-dark rounded-pill" onclick="filterReasons('safety')">🛡️ Safety</button>
                 <button class="btn btn-outline-dark rounded-pill" onclick="filterReasons('guides')">👨‍🏫 Guides</button>
                 <button class="btn btn-outline-dark rounded-pill" onclick="filterReasons('equipment')">⛺ Equipment</button>
@@ -125,7 +101,7 @@
         </div>
     </section>
 
-    <!-- 52 Reasons Grid -->
+    <!-- Reasons Grid -->
     <section id="reasons" class="py-5">
         <div class="container py-4">
             <div class="row g-4" id="reasons-grid">
@@ -167,17 +143,14 @@
                     ['num' => 34, 'cat' => 'service', 'icon' => 'fa-music', 'title' => 'Traditional Songs at Camp', 'desc' => 'Cultural experience with Chagga music'],
                     ['num' => 35, 'cat' => 'value', 'icon' => 'fa-gift', 'title' => 'Free Airport Transfers', 'desc' => 'Both ways, included in all packages'],
                     ['num' => 36, 'cat' => 'safety', 'icon' => 'fa-thermometer-half', 'title' => 'Weather Monitoring Daily', 'desc' => 'Professional meteorological updates'],
-                    ['num' => 37, 'cat' => 'guides', 'icon' => 'fa-smile', 'title' => '98% Guest Satisfaction', 'desc' => 'Based on post-climb surveys'],
                     ['num' => 38, 'cat' => 'equipment', 'icon' => 'fa-lightbulb', 'title' => 'LED Headlamps Provided', 'desc' => 'Quality lighting for summit night'],
                     ['num' => 39, 'cat' => 'service', 'icon' => 'fa-camera', 'title' => 'Professional Photo Package', 'desc' => 'Optional summit photography service'],
                     ['num' => 40, 'cat' => 'value', 'icon' => 'fa-hands-helping', 'title' => 'Porter Welfare Program', 'desc' => 'Fair wages, proper equipment for staff'],
                     ['num' => 41, 'cat' => 'safety', 'icon' => 'fa-route', 'title' => 'GPS Tracking Enabled', 'desc' => 'Family can follow your progress online'],
-                    ['num' => 42, 'cat' => 'guides', 'icon' => 'fa-star', 'title' => 'Featured in Top Magazines', 'desc' => 'National Geographic, Travel + Leisure'],
                     ['num' => 43, 'cat' => 'equipment', 'icon' => 'fa-box-open', 'title' => 'Spare Gear Available', 'desc' => 'Emergency replacements if gear fails'],
                     ['num' => 44, 'cat' => 'service', 'icon' => 'fa-soap', 'title' => 'Hand Washing Stations', 'desc' => 'Hygiene maintained at all camps'],
                     ['num' => 45, 'cat' => 'value', 'icon' => 'fa-coins', 'title' => 'Group Discounts Available', 'desc' => '5+ people save 10%, 10+ save 15%'],
                     ['num' => 46, 'cat' => 'safety', 'icon' => 'fa-first-aid', 'title' => 'Comprehensive First Aid Kits', 'desc' => 'Every guide carries extensive medical supplies'],
-                    ['num' => 47, 'cat' => 'guides', 'icon' => 'fa-award', 'title' => 'Award-Winning Service', 'desc' => 'Tourism Excellence Awards 2023 & 2024'],
                     ['num' => 48, 'cat' => 'equipment', 'icon' => 'fa-suitcase-rolling', 'title' => 'Gear Storage Available', 'desc' => 'Leave non-climb items safely in Arusha'],
                     ['num' => 49, 'cat' => 'service', 'icon' => 'fa-comments', 'title' => 'Pre-Climb Briefing', 'desc' => 'Detailed preparation meeting before departure'],
                     ['num' => 50, 'cat' => 'value', 'icon' => 'fa-receipt', 'title' => 'Transparent Pricing', 'desc' => 'No surprise fees, ever'],

@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 use Illuminate\Support\Facades\Blade;
@@ -26,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        RateLimiter::for('api-bookings', fn (Request $request) => [
+            Limit::perMinute(8)->by('account:'.$request->user()->getAuthIdentifier()),
+            Limit::perMinute(16)->by('ip:'.$request->ip()),
+        ]);
 
         // Blade directives for translating DB strings in statement position.
         //   @t($model->title)   -> escaped   |   @traw($model->body) -> raw HTML

@@ -148,8 +148,8 @@
                     </div>
                     <div class="col-lg-6 p-5 d-flex flex-column justify-content-center">
                         <span class="badge bg-warning text-dark mb-3" style="width: fit-content;">Featured Article</span>
-                        <h2 class="fw-bold mb-3" style="color: #3E2723; font-family: 'Nunito', sans-serif;">52 Reasons to Choose Us for Kilimanjaro</h2>
-                        <p class="text-muted mb-4">Discover why thousands of climbers trust Go Deep Africa Safari for their Kilimanjaro adventure. From our 98% success rate to our expert guides, learn what sets us apart.</p>
+                        <h2 class="fw-bold mb-3" style="color: #3E2723; font-family: 'Nunito', sans-serif;">Why Climb Kilimanjaro With Us</h2>
+                        <p class="text-muted mb-4">See how Go Deep Africa Safari plans guided Kilimanjaro climbs.</p>
                         <a href="{{ route('kilimanjaro.why-us') }}" class="btn rounded-pill px-4" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white; width: fit-content;">
                             Read Full Article
                         </a>

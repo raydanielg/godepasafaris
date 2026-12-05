@@ -12,19 +12,17 @@ class TurnstileVerifier
     /**
      * Verifies the "cf-turnstile-response" token against Cloudflare.
      *
-     * If no secret key is configured (local/staging without Turnstile set
-     * up yet), verification is skipped and this returns true so the form
-     * keeps working — see config/services.php and .env.example.
+     * Verification is optional until a site or secret key is configured.
      */
     public function passes(?string $token, ?string $ip): bool
     {
         $secret = config('services.turnstile.secret_key');
 
         if (!$secret) {
-            return true;
+            return !config('services.turnstile.site_key');
         }
 
-        if (!$token) {
+        if (!$token || strlen($token) > 2048) {
             return false;
         }
 
@@ -36,8 +34,8 @@ class TurnstileVerifier
             ]);
 
             return $response->successful() && $response->json('success') === true;
-        } catch (\Throwable $e) {
-            Log::channel('bookings')->error('Turnstile verification request failed: '.$e->getMessage());
+        } catch (\Throwable) {
+            Log::channel('bookings')->error('Turnstile verification request failed.');
 
             // Fail closed: if we can't reach Cloudflare, treat it as a failed
             // check rather than silently letting every submission through.

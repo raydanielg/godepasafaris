@@ -118,6 +118,17 @@ class BookingSaveIntegrityTest extends TestCase
         );
     }
 
+    public function test_turnstile_site_key_without_secret_does_not_accept_a_booking(): void
+    {
+        config(['services.turnstile.site_key' => 'test-site', 'services.turnstile.secret_key' => null]);
+        Mail::fake();
+
+        $this->postJson('/booking/store', $this->validPayload())->assertUnprocessable();
+
+        $this->assertDatabaseCount('bookings', 0);
+        Mail::assertNothingSent();
+    }
+
     public function test_failed_email_keeps_the_saved_booking_and_replay_does_not_resend(): void
     {
         Mail::shouldReceive('to')->twice()->andThrow(new \RuntimeException('Simulated mail outage'));

@@ -1,3 +1,4 @@
+@once
 <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 rounded-4 shadow">
@@ -120,3 +121,5 @@
 {{-- Searchable country-code picker (flags + type-to-search). Travels with the
      modal so it works on every page that shows this form. --}}
 @include('partials.country_code_picker_assets')
+@include('partials.booking_scripts')
+@endonce

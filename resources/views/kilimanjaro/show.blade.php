@@ -60,21 +60,6 @@
 <body class="bg-light">
     @include('partials.header')
 
-    <!-- Top Rating Bar -->
-    <div class="rating-top-bar py-2 bg-white border-bottom animate__animated animate__fadeInDown">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <div class="stars text-warning small">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                </div>
-                <span class="small fw-bold">Rated 5 stars out of 5</span>
-            </div>
-            <div class="small fw-bold">
-                <span class="text-primary">TripAdvisor Certified</span> Partner
-            </div>
-        </div>
-    </div>
-
     <!-- Page Header -->
     <section class="page-header-details animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ asset($package->image) }}');">
         <div class="container">
@@ -236,7 +221,6 @@
                     <div class="mt-4 p-4 rounded-4 bg-earth-dark text-white shadow-sm animate__animated animate__fadeInRight animate__delay-1s">
                         <h5 class="fw-bold mb-3">Why Kilimanjaro with Us?</h5>
                         <ul class="list-unstyled small opacity-75">
-                            <li class="mb-2"><i class="fas fa-check-circle me-2 text-primary"></i> 98% Summit Success Rate</li>
                             <li class="mb-2"><i class="fas fa-check-circle me-2 text-primary"></i> Oxygen & Medical Kits Included</li>
                             <li class="mb-2"><i class="fas fa-check-circle me-2 text-primary"></i> Expert Local Guides & Porters</li>
                             <li class="mb-0"><i class="fas fa-check-circle me-2 text-primary"></i> Private Portable Toilets Available</li>

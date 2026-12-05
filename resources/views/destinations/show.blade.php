@@ -15,21 +15,6 @@
 <body class="bg-light">
     @include('partials.header')
 
-    <!-- Top Rating Bar -->
-    <div class="rating-top-bar py-2 bg-white border-bottom animate__animated animate__fadeInDown">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <div class="stars text-warning small">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                </div>
-                <span class="small fw-bold">Rated 5 stars out of 5</span>
-            </div>
-            <div class="small fw-bold">
-                <span class="text-primary">{{ $destination->tripadvisor_reviews }}+</span> Reviews on TripAdvisor
-            </div>
-        </div>
-    </div>
-
     <!-- Page Header -->
     <section class="page-header-details animate__animated animate__fadeIn position-relative" style="background-image: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ asset($destination->image) }}');">
         <div class="container">

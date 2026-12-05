@@ -395,7 +395,6 @@
                                 <li class="mb-3"><i class="fas fa-check-circle me-2" style="color: #DEB887;"></i>Free date changes (30+ days notice)</li>
                                 <li class="mb-3"><i class="fas fa-check-circle me-2" style="color: #DEB887;"></i>100% refund if trip cancelled by us</li>
                                 <li class="mb-3"><i class="fas fa-check-circle me-2" style="color: #DEB887;"></i>Price match guarantee</li>
-                                <li><i class="fas fa-check-circle me-2" style="color: #DEB887;"></i>Trusted by 8,000+ climbers</li>
                             </ul>
                         </div>
                     </div>
