@@ -178,4 +178,69 @@ php artisan optimize:clear
 
 Before this release, the production checks returned HTTP 500 for both hosts’ `/cgi-bin/` and HTTP 200 for `/public/kilimanjaro?lang=fr` on the non-www host. Local Apache 2.4 checks cover both document-root layouts. If the document root is the repository itself, Apache can append a slash to the bare `/public` directory before the canonical redirect. The `/public/` URL and its page paths redirect directly.
 
-The December 4 Search Console workbook reports totals without individual URL rows. After deploying, inspect the canonical `/kilimanjaro`, its `?lang=fr` alternate and legacy `/public/kilimanjaro`, the two `/cgi-bin/` examples, and the destination and package URLs that Search Console continues to list as 404 or unindexed. Use the individual URL exports for those last groups. Keep language alternates on the existing canonical policy until separately indexable translations are confirmed.
+The December 4 Search Console summary provides issue totals; a separate drilldown contains all 514 alternate-canonical URL rows. After deploying, inspect the canonical `/kilimanjaro`, its `?lang=fr` alternate and legacy `/public/kilimanjaro`, the two `/cgi-bin/` examples, and the destination and package URLs that Search Console continues to list as 404 or unindexed. Use the individual URL exports for those last groups. Keep language alternates on the existing canonical policy until separately indexable translations are confirmed.
+
+## cPanel Git deployment: checked-in YAML (December 24 website refresh)
+
+The repository now contains `.cpanel.yml` at its root. cPanel runs the
+single command `/bin/bash scripts/cpanel-deploy.sh --deploy`. It does not
+run on a normal local git commit, and pushing a review branch to GitHub
+does not itself deploy cPanel.
+
+### Verify the server layout first
+
+1. In **cPanel > Git Version Control > Manage**, note Repository Path,
+   Remote URL (raydanielg/godepasafaris), Checked-Out Branch, HEAD Commit and
+   Last Deployed SHA. In **Domains**, verify the actual document root for
+   godeepafricasafari.com. Historical maintenance scripts point to
+   /home/godeepaf/public_html, but this is not a current hosting verification.
+2. Use the recommended document root of the Laravel application's public/
+   directory if the host permits it. For an existing root rewrite layout or
+   split document root, verify that existing index.php and .htaccess refer
+   to the intended app. Avoid exposing project files, server .env or storage.
+3. Copy `docs/cpanel-deploy.conf.example` to the account home as
+   `~/.godeep-deploy.conf`. Fill the actual APP_ROOT and DOCUMENT_ROOT (the
+   script attempts read-only cPanel DomainInfo detection if available), set
+   PHP_BIN to the exact PHP 8.3+ CLI if needed, and explicitly allow only the
+   verified legacy or split layout. The file is not sourced as a shell script.
+4. Back up existing site, database, uploaded media and .env privately. Set
+   BACKUP_CONFIRMED=1 only after a backup is available. RUN_MIGRATIONS=0 is
+   default; if new migrations are pending, explicitly set it to 1 after
+   backup. Do not run seeds, reset database, regenerate APP_KEY, import
+   review database or discard runtime uploads.
+5. From the cPanel Git checkout, run `bash scripts/cpanel-deploy.sh --check`
+   before deployment. This verifies production config, DB migration status,
+   PHP, roots, clean Git state and source files without changing them.
+
+For an in-place checkout, clicking **Update from Remote** already updates
+the live tracked code. Back up and confirm the chosen branch before pulling.
+For separate targets, the deploy script copies **only committed files** from
+Git's archive with no mirror deletions. It excludes runtime uploads/media,
+database SQLite files, .env and storage, and preserves customized entrypoints,
+PHP handler/rewrite files and storage links in the destination. Existing
+tracked photos stay tracked; new admin uploads are Git-ignored. A tracked
+server edit or preexisting dirty tree still requires review: never use
+`git clean -fd` or `git reset --hard` blindly.
+
+### Pull, deploy and prove the correct revision
+
+- Push the approved commit/branch to GitHub first. The cPanel checked-out branch
+  must be the approved branch or a main branch into which it has been merged.
+- In **Pull or Deploy**, use **Update from Remote**, then compare HEAD SHA with
+  the GitHub commit. If cPanel says no committed changes, confirm the branch,
+  remote URL, checked-in YAML, clean working tree and last deployed SHA.
+- Click **Deploy HEAD Commit** only after those checks. The script clears
+  generated Laravel config/route/view/event caches (not sessions, app cache or
+  booking records); optional migration requires the explicit backup flag.
+- Verify the cPanel deployment log and Last Deployed SHA, then visit
+  https://godeepafricasafari.com/deploy-revision.txt to compare the exact
+  commit SHA and UTC timestamp. This file is produced only on a successful
+  deploy; it contains no credentials. If old content remains, compare the
+  real pages, confirm the actual document root and check CDN/browser caches.
+- Verify /kilimanjaro, /blog/discover-arusha, /admin/posts/discover-arusha,
+  robots.txt, sitemap.xml, real booking challenge and saved inquiry. Configure
+  both production Turnstile keys and verify persistent rate-limit cache and
+  mail. Only submit Search Console sitemap/recrawl after live verification.
+
+Sources: [cPanel deployment requirements](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/),
+[cPanel pull deployment setup](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-set-up-deployment/).

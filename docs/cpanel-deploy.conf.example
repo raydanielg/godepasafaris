@@ -1,0 +1,14 @@
+# Copy to ~/.godeep-deploy.conf on cPanel, outside the web root and Git.
+# Verify actual paths in Git Version Control and Domains first.
+# Historical Go Deep scripts used /home/godeepaf/public_html for the app.
+APP_ROOT=/home/godeepaf/public_html
+# Choose the actual Domains document root, not a guess:
+# DOCUMENT_ROOT=/home/godeepaf/public_html/public
+# DOCUMENT_ROOT=/home/godeepaf/public_html
+# PHP_BIN=/usr/local/bin/ea-php84
+RUN_MIGRATIONS=0
+BACKUP_CONFIRMED=0
+# Only if Domains confirms the legacy app-root document root:
+ALLOW_LEGACY_WEBROOT=0
+# Only if a separate live document root has verified app paths and media mapping:
+ALLOW_SPLIT_PUBLIC=0

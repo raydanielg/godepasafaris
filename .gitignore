@@ -26,3 +26,16 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+
+# Runtime CMS uploads and deployment proof must not make cPanel Git dirty.
+# Existing tracked files remain tracked; editorial/ and discovery/ are source media.
+/public/uploads/
+/public/images/blog/
+/public/images/safaris/
+/public/images/kilimanjaro/
+/public/images/destinations/
+/public/images/impact/stories/
+/public/images/impact/gallery/
+/public/deploy-revision.txt
+/public/.deploy-revision.*
