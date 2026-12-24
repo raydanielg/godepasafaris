@@ -9,14 +9,14 @@
         // deprecation-warns and returns a bare site URL.
         $pkgImage = $package->image ? asset($package->image) : asset('images/logo/logo.png');
 
-        // Only state a duration when we actually have one — a "0-Day Tanzania
-        // Safari" title was reaching Google for packages with a blank days field.
-        $seoTitle = tr($package->title) . ' | '
-            . ($package->has_duration ? $package->duration_days . '-Day ' : '')
-            . 'Tanzania Safari — Go Deep Africa';
-        $seoDescription = \Illuminate\Support\Str::limit(strip_tags(tr($package->summary)), 155);
+        $planning = \App\Support\TravelPlanning::package(tr($package->title), $package->has_duration ? $package->duration_days : null, tr($package->summary));
+        $seoTitle = $planning['title'];
+        $seoDescription = $planning['description'];
         $seoImage = $pkgImage;
-        $seoType = 'product';
+        $seoType = 'website';
+        if (!$package->is_active) {
+            $seoRobots = 'noindex, follow';
+        }
         // Emit the package's own FAQs as FAQPage data. Only ever built from
         // FAQs that are actually rendered on the page below.
         $pkgFaqSchema = !empty($package->faqs) ? [[
@@ -31,19 +31,12 @@
         $seoSchema = json_encode(array_merge([
             [
                 '@context' => 'https://schema.org',
-                '@type' => 'Product',
+                '@type' => 'TouristTrip',
                 'name' => tr($package->title),
-                'description' => strip_tags(tr($package->summary)),
-                'image' => $pkgImage,
-                'brand' => ['@type' => 'Brand', 'name' => 'Go Deep Africa Safari'],
-                'offers' => [
-                    '@type' => 'Offer',
-                    'price' => (string) ($package->price ?? 0),
-                    'priceCurrency' => $package->currency ?? 'USD',
-                    'availability' => 'https://schema.org/InStock',
-                    'url' => url()->current(),
-                ],
-            ],
+                'description' => $seoDescription,
+                'url' => url()->current(),
+                'provider' => ['@type' => 'TravelAgency', 'name' => 'Go Deep Africa Safari'],
+            ] + ($package->image ? ['image' => $pkgImage] : []),
             [
                 '@context' => 'https://schema.org',
                 '@type' => 'BreadcrumbList',
@@ -108,6 +101,7 @@
     <!-- Hero Section -->
     <section class="safari-hero text-white d-flex align-items-center">
         <div class="container" data-aos="fade-up">
+            @unless($package->is_active)<p class="alert alert-warning">This itinerary is not currently available. Please compare our other safari packages.</p>@endunless
             <nav aria-label="breadcrumb" class="mb-3">
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-white">Home</a></li>
@@ -121,10 +115,7 @@
                     <i class="fas fa-clock me-2"></i>{{ $package->duration_label ?: __('messages.common.days') }}
                 </span>
                 <span class="badge bg-light text-dark px-3 py-2">
-                    <i class="fas fa-star text-warning me-2"></i>5.0 Rating
-                </span>
-                <span class="badge bg-light text-dark px-3 py-2">
-                    <i class="fas fa-users me-2"></i>Private Safari
+                    <i class="fas fa-users me-2"></i>{{ tr($package->category ?: 'Safari') }}
                 </span>
             </div>
         </div>
@@ -399,12 +390,12 @@
                     </div>
                     
                     <div class="row g-4">
-                        @foreach($relatedPackages as $rp)
+                        @foreach($relatedPackages->filter(fn ($rp) => (bool) $rp->is_active) as $rp)
                         <div class="col-md-4">
                             <a href="{{ route('safari.show', $rp->slug) }}" class="text-decoration-none">
                                 <div class="package-card h-100 rounded-4 overflow-hidden border-0 shadow-sm bg-white position-relative" style="cursor: pointer;">
                                     <div class="package-img-wrapper" style="height: 200px; position: relative; overflow: hidden;">
-                                        <img src="{{ asset($rp->image) }}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;" alt="{{ $rp->title }}" loading="lazy" decoding="async">
+                                        <img src="{{ $rp->image ? asset($rp->image) : asset('images/logo/logo.png') }}" class="w-100 h-100" style="object-fit: {{ $rp->image ? 'cover' : 'contain' }}; background:#fdfaf5; transition: transform 0.5s ease;" alt="{{ $rp->image ? $rp->title : 'Go Deep Africa Safari logo' }}" loading="lazy" decoding="async">
                                         <div class="position-absolute bottom-0 start-0 end-0 p-2" style="background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);">
                                             <span class="badge text-white" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); font-size: 11px;">
                                                 <i class="fas fa-clock me-1"></i>{{ $rp->duration_label }}
@@ -440,7 +431,8 @@
             <!-- Sidebar: Booking -->
             <div class="col-lg-4">
                 <div class="booking-card p-4 rounded-4 shadow-lg bg-white border-0" data-aos="fade-left">
-                    <h4 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif; color: #3E2723;">Book This Safari</h4>
+                    <h4 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif; color: #3E2723;">{{ $package->is_active ? 'Request This Safari' : 'Itinerary unavailable' }}</h4>
+                    @if($package->is_active)
 
                     <div class="mb-4">
                         <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded-3" style="background: rgba(139, 69, 19, 0.1);">
@@ -452,71 +444,39 @@
                             <span class="fw-bold fs-4" style="color: #8B4513;">{{ $package->price_label }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(139, 69, 19, 0.1);">
-                            <span class="text-muted"><i class="fas fa-user me-2"></i>Per Person</span>
-                            <span class="badge bg-success">All Inclusive</span>
+                            <span class="text-muted"><i class="fas fa-user me-2"></i>Rate basis</span>
+                            <span class="badge text-dark bg-light">Confirm in quote</span>
                         </div>
                     </div>
 
                     <hr class="my-4">
 
                     <div class="mb-4">
-                        <h6 class="fw-bold mb-3" style="color: #3E2723;">Quick Inclusions</h6>
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <div class="d-flex align-items-center gap-2 small">
-                                    <i class="fas fa-check text-success"></i>
-                                    <span>Professional Guides</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex align-items-center gap-2 small">
-                                    <i class="fas fa-check text-success"></i>
-                                    <span>All Meals</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex align-items-center gap-2 small">
-                                    <i class="fas fa-check text-success"></i>
-                                    <span>Accommodation</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex align-items-center gap-2 small">
-                                    <i class="fas fa-check text-success"></i>
-                                    <span>Transportation</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex align-items-center gap-2 small">
-                                    <i class="fas fa-check text-success"></i>
-                                    <span>Park Fees</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="d-flex align-items-center gap-2 small">
-                                    <i class="fas fa-check text-success"></i>
-                                    <span>Game Drives</span>
-                                </div>
-                            </div>
-                        </div>
+                        <h6 class="fw-bold mb-3" style="color: #3E2723;">Confirm in your written quote</h6>
+                        <p class="small text-muted">Review the actual package inclusions and exclusions above and confirm your travel dates, rate basis and availability before payment.</p>
                     </div>
 
+
                     <button type="button" class="btn w-100 rounded-pill py-3 fw-bold mb-3" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
-                        <i class="fas fa-calendar-check me-2"></i>Book Now
+                        <i class="fas fa-calendar-check me-2"></i>Request quote
                     </button>
                     
                     <button type="button" class="btn w-100 rounded-pill py-3 fw-bold" style="background: transparent; border: 2px solid #8B4513; color: #8B4513;" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
                         <i class="fas fa-envelope me-2"></i>Send Inquiry
                     </button>
+                    @else
+                    <p>We are not accepting bookings for this itinerary.</p>
+                    <a href="{{ route('safari') }}" class="btn btn-earth w-100 rounded-pill text-white">Explore active safari tours</a>
+                    @endif
                 </div>
 
                 <div class="mt-4 p-4 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);" data-aos="fade-left" data-aos-delay="100">
                     <h5 class="fw-bold mb-3 text-white">Why Book With Us?</h5>
                     <ul class="list-unstyled small text-white" style="opacity: 0.95;">
-                        <li class="mb-2 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Free cancellation up to 24 hours</span></li>
-                        <li class="mb-2 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Trusted by 100K+ travelers</span></li>
-                        <li class="mb-2 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Best price guarantee</span></li>
-                        <li class="mb-0 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>24/7 customer support</span></li>
+                        <li class="mb-2 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Written booking and cancellation terms</span></li>
+                        <li class="mb-2 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Personalized itinerary planning</span></li>
+                        <li class="mb-2 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Clear, itemized quotations</span></li>
+                        <li class="mb-0 d-flex align-items-center"><i class="fas fa-check-circle me-2" style="color: #8B4513;"></i> <span>Ask about support during your trip</span></li>
                     </ul>
                 </div>
             </div>
@@ -524,6 +484,7 @@
     </div>
 
     <!-- Use the header modal instead -->
+    @if($package->is_active) @include('partials.travel_planning', ['planning' => $planning]) @endif
     @include('partials.general_inquiry_modal')
 
     @include('partials.scripts')
@@ -541,7 +502,9 @@
                     const tourSelect = document.getElementById('inquiry_tour_select');
                     if (tourSelect) {
                         // Set the current safari as selected
-                        tourSelect.value = '{{ $package->title }}';
+                        @if($package->is_active)
+                        tourSelect.value = @json($package->title);
+                        @endif
                     }
                 });
                 

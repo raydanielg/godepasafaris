@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $destination->title }} - Go Deep Africa Safari</title>
+    @php $planning = \App\Support\TravelPlanning::destination($destination->title, $destination->slug, $destination->location ?? null); @endphp
+    @include('partials.seo', ['seoTitle' => $planning['title'], 'seoDescription' => $planning['description']])
     <link rel="icon" type="image/png" href="{{ asset('images/logo/logo.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
@@ -228,9 +229,6 @@
                                     <div class="tour-card-mini rounded-4 shadow-sm overflow-hidden bg-white border h-100 transition-all hover-lift">
                                         <img src="{{ asset($tour->image) }}" class="w-100 object-fit-cover" height="180" alt="{{ $tour->title }}">
                                         <div class="p-3">
-                                            <div class="stars text-warning small mb-2">
-                                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                                            </div>
                                             <h6 class="fw-bold mb-2 text-dark">{{ $tour->title }}</h6>
                                             <div class="d-flex justify-content-between align-items-center mt-3">
                                                 <div class="text-primary fw-bold">{{ $tour->price_label }} <small class="text-muted fw-normal">pp</small></div>
@@ -269,6 +267,7 @@
         .accordion-button:not(.collapsed) { background-color: #fdfaf5; color: #8b4513; }
         .text-primary { color: #8b4513 !important; }
     </style>
+    @include('partials.travel_planning', ['planning' => $planning])
     @include('partials.footer')
     @include('partials.ai_chatbot')
 </body>

@@ -3,14 +3,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('partials.seo', ['title' => 'Group Joining Safaris - Go Deep Africa Safari'])
+    @include('partials.seo', ['seoTitle' => config('travel_planning.group.title'), 'seoDescription' => config('travel_planning.group.description')])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body class="bg-light">
     @include('partials.header')
     
-    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1516422213484-21db3332906c?auto=format&fit=crop&w=1920&q=80'); height: 400px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset('images/editorial/zebra-herd.jpg') }}'); height: 400px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
         <div class="container text-center">
             <h1 class="display-4 fw-bold">Group Joining Safaris</h1>
             <p class="lead">Shared Adventures, Shared Memories.</p>
@@ -35,6 +35,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'group'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <style>

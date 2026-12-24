@@ -12,9 +12,25 @@ use Illuminate\Support\Facades\Crypt;
  */
 class FormTiming
 {
+    public const MAX_AGE_SECONDS = 6 * 60 * 60;
+
     public static function token(): string
     {
         return Crypt::encryptString((string) now()->timestamp);
+    }
+
+    /**
+     * A previously verified token has one stable identity even when the
+     * outer base64/JSON serialization is reformatted. IV is random on
+     * every render; the authenticated IV+ciphertext identify that form.
+     */
+    public static function submissionKey(string $token): string
+    {
+        $payload = json_decode(base64_decode($token), true, 512, JSON_THROW_ON_ERROR);
+        $iv = base64_encode(base64_decode($payload['iv']));
+        $value = base64_encode(base64_decode($payload['value']));
+
+        return hash('sha256', 'web-booking:'.$iv.'.'.$value);
     }
 
     /**
@@ -23,16 +39,22 @@ class FormTiming
      */
     public static function elapsedSeconds(?string $token): ?int
     {
-        if (!$token) {
+        if (!$token || strlen($token) > 2048) {
             return null;
         }
 
         try {
-            $renderedAt = (int) Crypt::decryptString($token);
+            $decoded = Crypt::decryptString($token);
         } catch (\Throwable) {
             return null;
         }
 
-        return max(0, now()->timestamp - $renderedAt);
+        if (!ctype_digit($decoded) || strlen($decoded) > 12) {
+            return null;
+        }
+
+        $elapsed = now()->timestamp - (int) $decoded;
+
+        return $elapsed >= 0 ? $elapsed : null;
     }
 }

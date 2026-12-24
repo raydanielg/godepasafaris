@@ -9,7 +9,7 @@
         <style>
             .hero {
             height: 100vh;
-            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('{{ asset('images/editorial/savanna-sunset.jpg') }}');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -272,51 +272,30 @@
     @include('partials.hero')
     @include('partials.discover')
     @include('partials.packages')
+    @include('partials.travel-planning-home')
     
-    <!-- Giving Back / Impact Section -->
-    <section class="giving-back-section py-5 position-relative overflow-hidden" style="background: linear-gradient(rgba(62, 39, 35, 0.95), rgba(62, 39, 35, 0.95)), url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; background-attachment: fixed;">
-        <div class="container py-5">
-            <div class="row align-items-center g-5">
-                <div class="col-lg-6 text-white animate__animated animate__fadeInLeft">
-                    <h6 class="text-uppercase fw-bold mb-3" style="color: #DEB887; letter-spacing: 3px;">Safari with a Purpose</h6>
-                    <h2 class="display-4 fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Your Journey Changes Lives</h2>
-                    <p class="lead mb-4 opacity-75">At Go Deep Africa Safari, a portion of every booking goes directly to supporting orphans, vulnerable children, and marginalized women in Tanzania. When you travel with us, you are giving back to the heart of Africa.</p>
-                    <div class="d-flex flex-wrap gap-4 mb-5">
-                        <div class="impact-mini-card">
-                            <i class="fas fa-heart mb-2 d-block" style="color: #DEB887; font-size: 1.5rem;"></i>
-                            <span class="fw-bold">Supporting Orphans</span>
-                        </div>
-                        <div class="impact-mini-card">
-                            <i class="fas fa-female mb-2 d-block" style="color: #DEB887; font-size: 1.5rem;"></i>
-                            <span class="fw-bold">Empowering Women</span>
-                        </div>
-                    </div>
-                    <a href="{{ Route::has('impact') ? route('impact') : url('/impact') }}" class="btn btn-lg px-5 py-3 rounded-pill fw-bold text-white shadow-lg pulse-animation d-inline-block border-0" style="background-color: #8B4513 !important;">
-                        SEE OUR IMPACT <i class="fas fa-arrow-right ms-2"></i>
-                    </a>
+    <!-- Responsible travel: no unsupported fundraising figures or stock beneficiary portraits -->
+    <section class="py-5" style="background: #3e2723;">
+        <div class="container py-4 text-white">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <h6 class="text-uppercase fw-bold mb-3" style="color:#deb887;letter-spacing:3px;">Travel with Purpose</h6>
+                    <h2 class="display-5 fw-bold mb-3">Responsible travel in Tanzania</h2>
+                    <p class="lead opacity-75">We believe that meaningful travel respects the people, cultures and landscapes that make Tanzania special. Ask us about locally guided experiences, community visits and conservation-minded itineraries.</p>
+                    <a href="{{ route('impact') }}" class="btn btn-light rounded-pill px-4 py-3 fw-bold">Explore responsible travel <i class="fas fa-arrow-right ms-2"></i></a>
                 </div>
-                <div class="col-lg-6 animate__animated animate__fadeInRight">
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <img src="{{ asset('images/WhatsApp Image 2026-05-10 at 20.02.54.jpeg') }}" class="img-fluid rounded-4 shadow-lg mb-3" alt="Supporting orphans and children in Tanzania - Go Deep Africa Safari">
-                            <img src="{{ asset('images/WhatsApp Image 2026-05-10 at 20.02.55.jpeg') }}" class="img-fluid rounded-4 shadow-lg" alt="Community impact and wildlife conservation in Tanzania">
-                        </div>
-                        <div class="col-6 pt-lg-5">
-                            <img src="{{ asset('images/WhatsApp Image 2026-05-10 at 20.02.56.jpeg') }}" class="img-fluid rounded-4 shadow-lg mb-3" alt="Empowering local women through sustainable tourism">
-                            <img src="{{ asset('images/WhatsApp Image 2026-05-10 at 20.02.56 (1).jpeg') }}" class="img-fluid rounded-4 shadow-lg" alt="Educational support for marginalized youth in Tanzania">
-                        </div>
-                    </div>
-                </div>
+                <div class="col-lg-5"><img src="{{ asset('images/editorial/savanna-sunset.jpg') }}" class="w-100 rounded-4" alt="Acacia silhouette in the evening light" loading="lazy"></div>
             </div>
         </div>
     </section>
+
 
     @include('partials.styles')
     @include('partials.testimonials')
     @include('partials.blog')
     
     <!-- Professional Quote/CTA Section -->
-    <section class="quote-section py-5 position-relative overflow-hidden" style="background: linear-gradient(rgba(62, 39, 35, 0.9), rgba(62, 39, 35, 0.9)), url('https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80'); background-size: cover; background-position: center; background-attachment: fixed;">
+    <section class="quote-section py-5 position-relative overflow-hidden" style="background: linear-gradient(rgba(62, 39, 35, 0.9), rgba(62, 39, 35, 0.9)), url('{{ asset('images/editorial/wildebeest-herd.jpg') }}'); background-size: cover; background-position: center; background-attachment: fixed;">
         <div class="container py-5">
             <div class="row justify-content-center">
                 <div class="col-lg-10 text-center text-white">
@@ -329,7 +308,7 @@
                             <div class="icon-circle mb-3 mx-auto" style="background: rgba(222, 184, 135, 0.2); color: #DEB887; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
                                 <i class="fas fa-clock"></i>
                             </div>
-                            <h6 class="fw-bold mb-0">3-Hour Response</h6>
+                            <h6 class="fw-bold mb-0">Personalized Enquiries</h6>
                         </div>
                         <div class="quote-feature-item">
                             <div class="icon-circle mb-3 mx-auto" style="background: rgba(222, 184, 135, 0.2); color: #DEB887; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
@@ -341,7 +320,7 @@
                             <div class="icon-circle mb-3 mx-auto" style="background: rgba(222, 184, 135, 0.2); color: #DEB887; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
                                 <i class="fas fa-shield-alt"></i>
                             </div>
-                            <h6 class="fw-bold mb-0">Best Price Guarantee</h6>
+                            <h6 class="fw-bold mb-0">Clear Quotations</h6>
                         </div>
                     </div>
 

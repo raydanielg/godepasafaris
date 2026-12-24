@@ -4,11 +4,11 @@
      | anything omitted falls back to the site-wide default, so pages that
      | include this partial without arguments behave exactly as before.
      */
-    $defaultTitle = 'Go Deep Africa Safari | Authentic Tanzania Safari & Kilimanjaro Trekking';
-    $defaultDesc  = 'Experience authentic Tanzania safaris, Serengeti balloon tours, and Kilimanjaro trekking with Go Deep Africa Safari. Locally owned experts in Arusha supporting local communities.';
+    $defaultTitle = 'Tanzania Safari Tours & Kilimanjaro | Go Deep Africa';
+    $defaultDesc  = 'Plan a Tanzania safari from Arusha with Go Deep Africa Safari. Compare Serengeti, Ngorongoro, Kilimanjaro and Zanzibar trips and request a custom quote.';
 
     $seoTitle       = $seoTitle       ?? $defaultTitle;
-    $seoDescription = trim((string) ($seoDescription ?? $defaultDesc));
+    $seoDescription = trim(strip_tags((string) ($seoDescription ?? $defaultDesc)));
 
     /*
      | Google shows roughly the first 60 characters of a title. Titles written
@@ -58,6 +58,8 @@
     $seoRobots      = $seoRobots      ?? 'index, follow';
     // Optional extra JSON-LD (raw json string) for the current page.
     $seoSchema      = $seoSchema      ?? null;
+    $seoSchemaData  = is_string($seoSchema) ? json_decode($seoSchema, true) : $seoSchema;
+    $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
 
     // Canonical URL: force the production scheme + host (from APP_URL) so that
     // http/https and www/non-www variants all point at ONE canonical and don't
@@ -80,7 +82,6 @@
 <title>{{ $seoTitle }}</title>
 <meta name="title" content="{{ $seoTitle }}">
 <meta name="description" content="{{ $seoDescription }}">
-<meta name="keywords" content="{{ $seoKeywords }}">
 <meta name="author" content="Go Deep Africa Safari">
 <meta name="robots" content="{{ $seoRobots }}">
 
@@ -100,52 +101,46 @@
 <meta property="twitter:description" content="{{ $seoDescription }}">
 <meta property="twitter:image" content="{{ $seoImage }}">
 
-<!-- Structured Data (JSON-LD) -->
-<script type="application/ld+json">
-{
-  "@@context": "https://schema.org",
-  "@@type": "TravelAgency",
-  "name": "Go Deep Africa Safari",
-  "image": "{{ asset('images/logo/logo.png') }}",
-  "@@id": "{{ url('/') }}",
-  "url": "{{ url('/') }}",
-  "telephone": "+255794636471",
-  "address": {
-    "@@type": "PostalAddress",
-    "streetAddress": "Arusha",
-    "addressLocality": "Arusha",
-    "addressCountry": "TZ"
-  },
-  "geo": {
-    "@@type": "GeoCoordinates",
-    "latitude": -3.3731,
-    "longitude": 36.6858
-  },
-  "sameAs": [
-    "https://www.facebook.com/share/1DkJwJSKre/",
-    "https://www.instagram.com/godeepafricasafariexpendition",
-    "https://www.tiktok.com/@godeepafricasafar"
-  ],
-  "areaServed": "Tanzania",
-  "priceRange": "$$"
-}
-</script>
+<!-- Structured Data (JSON-LD): grounded in the public business identity -->
+@php
+    $siteRoot = rtrim((string) config('app.url'), '/');
+    if (!$siteRoot || str_contains($siteRoot, 'localhost') || str_contains($siteRoot, '127.0.0.1')) {
+        $siteRoot = rtrim(url('/'), '/');
+    }
+    $business = [
+        '@context' => 'https://schema.org',
+        '@type' => 'TravelAgency',
+        '@id' => $siteRoot . '/#organization',
+        'name' => 'Go Deep Africa Safari',
+        'url' => $siteRoot . '/',
+        'logo' => asset('images/logo/logo.png'),
+        'telephone' => '+255794636471',
+        'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Arusha', 'addressCountry' => 'TZ'],
+        'areaServed' => 'Tanzania',
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($business, $jsonFlags) !!}</script>
 
-@if($seoSchema)
-<!-- Page-specific Structured Data -->
-<script type="application/ld+json">
-{!! $seoSchema !!}
-</script>
+@if(request()->routeIs('welcome'))
+<script type="application/ld+json">{!! json_encode([
+    '@context' => 'https://schema.org', '@type' => 'WebSite',
+    '@id' => $siteRoot . '/#website', 'name' => 'Go Deep Africa Safari',
+    'url' => $siteRoot . '/', 'publisher' => ['@id' => $siteRoot . '/#organization']
+], $jsonFlags) !!}</script>
+@endif
+
+@if(is_array($seoSchemaData) && $seoSchemaData)
+<script type="application/ld+json">{!! json_encode($seoSchemaData, $jsonFlags) !!}</script>
 @endif
 
 <!-- Canonical Link -->
 <link rel="canonical" href="{{ $canonicalUrl }}">
 
-<!-- Hreflang alternates (multilingual) -->
-@foreach(config('locales.supported', []) as $localeCode => $localeMeta)
-<link rel="alternate" hreflang="{{ $localeMeta['hreflang'] }}" href="{{ request()->fullUrlWithQuery(['lang' => $localeCode]) }}">
-@endforeach
-<link rel="alternate" hreflang="x-default" href="{{ request()->fullUrlWithQuery(['lang' => config('locales.default', 'en')]) }}">
+{{-- Language choices remain in the visible language switcher. Query-string
+     variants currently consolidate to the clean canonical URL, so do not
+     advertise those duplicates (or filtered combinations) as hreflang
+     alternates. Reintroduce hreflang only for independently indexable,
+     self-canonical translated pages. --}}
 
 <!-- Favicon -->
 <link rel="icon" type="image/png" href="{{ asset('images/logo/logo.png') }}">

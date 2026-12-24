@@ -104,12 +104,12 @@ return [
     ],
 
     'hero' => [
-        'slide1_line1' => 'Serengeti Balloon',
-        'slide1_line2' => '& Wildlife Safaris',
-        'slide1_desc'  => "Witness the world's most spectacular wildlife event from above. Expert guides who know every corner of the savanna.",
+        'slide1_line1' => 'Tanzania Safari Tours',
+        'slide1_line2' => 'Wildlife, Culture & Adventure',
+        'slide1_desc'  => 'Explore Serengeti, Ngorongoro and beyond with our Arusha-based team. Choose your dates, travel style and itinerary.',
         'slide2_line1' => 'Kilimanjaro Summit',
         'slide2_line2' => '& Trekking Expeditions',
-        'slide2_desc'  => 'Conquer the Roof of Africa. Professional trekking services with a focus on safety, comfort, and success.',
+        'slide2_desc'  => 'Compare seven Kilimanjaro routes, plan for acclimatization and ask for a personalized climbing itinerary.',
         'slide3_line1' => 'Tanzania Wildlife',
         'slide3_line2' => '& Authentic Encounters',
         'slide3_desc'  => 'Explore the hidden gems of Tanzania. Discover the massive herds and ancient landscapes with our expert team.',

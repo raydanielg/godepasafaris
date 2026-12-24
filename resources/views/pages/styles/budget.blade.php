@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Budget Tanzania Safaris | Affordable Group Adventures | Go Deep Africa',
-        'seoDescription' => 'Affordable Tanzania safaris without cutting corners. Join shared group departures to the Serengeti and Ngorongoro at great value with Go Deep Africa Safari.',
+        'seoTitle' => config('travel_planning.budget.title'),
+        'seoDescription' => config('travel_planning.budget.description'),
     ])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -22,7 +22,7 @@
 <body class="bg-light">
     @include('partials.header')
     
-    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ bg('bg_style_budget', 'https://images.unsplash.com/photo-1516422213484-21db3332906c?auto=format&fit=crop&w=1920&q=80') }}'); height: 450px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ bg('bg_style_budget', 'images/editorial/elephant-herd.jpg') }}'); height: 450px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
         <div class="container text-center">
             <h1 class="display-3 fw-bold animate__animated animate__fadeInUp">Budget Safaris</h1>
             <p class="lead fs-4 animate__animated animate__fadeInUp animate__delay-1s">Incredible Adventures That Don't Break the Bank</p>
@@ -91,7 +91,7 @@
                             <i class="fas fa-check-circle text-earth mt-1"></i>
                             <div>
                                 <h6 class="fw-bold mb-1">Direct Operations</h6>
-                                <p class="small text-muted">We own our vehicles and employ our guides directly. There are no middle-men or international travel agents taking a cut from your payment.</p>
+                                <p class="small text-muted">Ask us to confirm the vehicle and guiding arrangements on your written quote.</p>
                             </div>
                         </li>
                         <li class="mb-4 d-flex gap-3">
@@ -115,6 +115,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'budget'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
 </body>

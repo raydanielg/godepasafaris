@@ -8,17 +8,21 @@ use App\Models\SafariPackage;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use App\Http\Controllers\Concerns\PreventsSpam;
 
 class BookingController extends Controller
 {
+    use PreventsSpam;
     /**
      * Create a new booking
      */
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'safari_package_id' => 'required|exists:safari_packages,id',
-            'travel_date' => 'required|date|after:today',
+            'safari_package_id' => ['required', 'integer', Rule::exists('safari_packages', 'id')->where('is_active', true)],
+            'travel_date' => 'required|date_format:Y-m-d|after:today|before:'.now()->addYears(3)->toDateString(),
             'travelers' => 'required|integer|min:1|max:50',
             'message' => 'nullable|string|max:2000',
         ]);
@@ -31,7 +35,7 @@ class BookingController extends Controller
             ], 422);
         }
 
-        $safari = SafariPackage::findOrFail($request->safari_package_id);
+        $safari = SafariPackage::where('is_active', true)->findOrFail($request->safari_package_id);
 
         $user = $request->user();
         $key = $request->header('Idempotency-Key');
@@ -39,6 +43,8 @@ class BookingController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid Idempotency-Key'], 422);
         }
 
+        $message = $request->input('message') === null ? null : trim(strip_tags($request->input('message')));
+        $message = $message === '' ? null : $message;
         $attributes = [
             'user_id' => $user->id,
             'name' => $user->name,
@@ -48,13 +54,23 @@ class BookingController extends Controller
             'tour_name' => $safari->title,
             'travel_date' => Carbon::parse($request->travel_date)->toDateString(),
             'travelers' => (int) $request->travelers,
-            'message' => $request->message,
+            'message' => $message,
             'status' => 'pending',
         ];
 
-        $booking = $key === null
-            ? Booking::create($attributes)
-            : Booking::firstOrCreate(['submission_key' => hash('sha256', 'api:' . $user->id . ':' . $key)], $attributes);
+        // Older mobile clients do not send Idempotency-Key. Their identical
+        // authenticated retries still resolve to one booking. New clients
+        // can generate a fresh key for a deliberate separate inquiry.
+        $identity = $key === null
+            ? 'api-fallback:'.$user->id.':'.json_encode([$safari->id, $attributes['travel_date'], $attributes['travelers'], $attributes['message']], JSON_INVALID_UTF8_SUBSTITUTE)
+            : 'api:'.$user->id.':'.$key;
+
+        try {
+            $booking = Booking::firstOrCreate(['submission_key' => hash('sha256', $identity)], array_merge($attributes, $this->requestMeta($request)));
+        } catch (\Throwable $error) {
+            Log::channel('bookings')->error('API booking save failed', ['exception' => get_class($error)]);
+            return response()->json(['success' => false, 'message' => 'Could not save your booking. Please try again.'], 500);
+        }
 
         if (!$booking->wasRecentlyCreated && (
             (int) $booking->safari_package_id !== $safari->id

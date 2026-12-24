@@ -19,19 +19,19 @@ class BackgroundController extends Controller
                 'key'     => 'bg_home_1',
                 'page'    => 'Home page',
                 'label'   => 'Hero photo 1 (rotating banner)',
-                'default' => 'images/images/3-Days-Serengeti-Balloon-Safaris.webp',
+                'default' => 'images/logo/logo.png',
             ],
             [
                 'key'     => 'bg_home_2',
                 'page'    => 'Home page',
                 'label'   => 'Hero photo 2 (rotating banner)',
-                'default' => 'images/images/4GyurGeCrKkxo9FvCd8bnc-1000-80.jpg',
+                'default' => 'images/editorial/elephant-herd.jpg',
             ],
             [
                 'key'     => 'bg_cultural',
                 'page'    => 'Cultural Safari',
                 'label'   => 'Top banner background',
-                'default' => 'https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/logo/logo.png',
             ],
             [
                 'key'     => 'bg_zanzibar',
@@ -49,25 +49,25 @@ class BackgroundController extends Controller
                 'key'     => 'bg_safari',
                 'page'    => 'Safari Packages',
                 'label'   => 'Top banner background',
-                'default' => 'https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/wildebeest-herd.jpg',
             ],
             [
                 'key'     => 'bg_style_private',
                 'page'    => 'Safari Styles',
                 'label'   => 'Private Safari',
-                'default' => 'https://images.unsplash.com/photo-1516422213484-21db3332906c?auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/elephant-herd.jpg',
             ],
             [
                 'key'     => 'bg_style_budget',
                 'page'    => 'Safari Styles',
                 'label'   => 'Budget Safari',
-                'default' => 'https://images.unsplash.com/photo-1516422213484-21db3332906c?auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/elephant-herd.jpg',
             ],
             [
                 'key'     => 'bg_style_photographic',
                 'page'    => 'Safari Styles',
                 'label'   => 'Photographic Safari',
-                'default' => 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/savanna-sunset.jpg',
             ],
             [
                 'key'     => 'bg_style_cultural',
@@ -79,13 +79,13 @@ class BackgroundController extends Controller
                 'key'     => 'bg_style_walking',
                 'page'    => 'Safari Styles',
                 'label'   => 'Walking Safari',
-                'default' => 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/savanna-sunset.jpg',
             ],
             [
                 'key'     => 'bg_style_luxury',
                 'page'    => 'Safari Styles',
                 'label'   => 'Luxury Safari',
-                'default' => 'https://images.unsplash.com/photo-1516422213484-21db3332906c?auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/savanna-sunset.jpg',
             ],
             [
                 'key'     => 'bg_kili_routes',
@@ -139,7 +139,7 @@ class BackgroundController extends Controller
                 'key'     => 'bg_impact',
                 'page'    => 'Other Pages',
                 'label'   => 'Giving Back',
-                'default' => 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80',
+                'default' => 'images/editorial/savanna-sunset.jpg',
             ],
         ];
     }

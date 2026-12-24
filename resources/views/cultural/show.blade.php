@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
         $waNumber = '255794636471';
-        $heroImg = $experience->image_url ?: 'https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1920&q=80';
+        $heroImg = $experience->image_url ?: asset('images/logo/logo.png');
         $avg = $experience->reviews->count() ? round($experience->reviews->avg('rating'), 1) : null;
         $seoTitle = tr($experience->name) . ' — Cultural Safari Tanzania | Go Deep Africa';
         // The tagline used to win outright, but several are under 50 characters —
@@ -24,7 +24,9 @@
                 'Arranged by Go Deep Africa Safari, a locally owned Tanzanian operator.',
             ]));
         }
-        $seoDescription = \Illuminate\Support\Str::limit($expDesc, 155);
+        $planning = \App\Support\TravelPlanning::cultural(tr($experience->name), $experience->region, $experience->duration, tr($experience->description));
+        $seoTitle = $planning['title'];
+        $seoDescription = $planning['description'];
         $seoImage = $heroImg;
         $schema = [
             '@context' => 'https://schema.org',
@@ -186,6 +188,7 @@
         @endif
     </div>
 
+    @include('partials.travel_planning', ['planning' => $planning])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

@@ -42,7 +42,8 @@
             ]);
             $destDesc = implode(' ', $bits);
         }
-        $seoDescription = \Illuminate\Support\Str::limit($destDesc, 155);
+        $planning = \App\Support\TravelPlanning::destination($destName, $destination->slug, tr($destination->location));
+        $seoDescription = $planning['description'];
         $seoImage = $destination->hero_display_image;
         $seoSchema = json_encode([
             [
@@ -50,14 +51,13 @@
                 '@type' => 'TouristAttraction',
                 'name' => tr($destination->name),
                 'description' => strip_tags(tr($destination->description ?: $destDesc)),
-                'image' => $destination->hero_display_image,
                 'url' => url()->current(),
                 'address' => [
                     '@type' => 'PostalAddress',
                     'addressRegion' => strip_tags(tr($destination->location ?? 'Tanzania')),
                     'addressCountry' => 'TZ',
                 ],
-            ],
+            ] + ($destination->featured_image ? ['image' => $destination->hero_display_image] : []),
             [
                 '@context' => 'https://schema.org',
                 '@type' => 'BreadcrumbList',
@@ -102,6 +102,9 @@
                 {{ tr($destination->name) }}
             </h1>
             <p class="lead mb-4" style="max-width: 700px;">{{ tr($destination->tagline) }}</p>
+            @unless($destination->featured_image)
+                <p class="small text-white mb-3">Illustrative image; exact photography location is unverified.</p>
+            @endunless
             
             <div class="d-flex flex-wrap gap-3">
                 <a href="{{ route('contact') }}" class="btn btn-lg rounded-pill px-5 fw-bold" style="background: linear-gradient(135deg, #DEB887 0%, #D2691E 100%); color: #3E2723;">
@@ -210,11 +213,11 @@
                     @if(isset($relatedPackages) && $relatedPackages->count() > 0)
                     <h4 class="fw-bold mb-3 mt-5" style="color: #3E2723;">Safari Packages Featuring {{ tr($destination->name) }}</h4>
                     <div class="row g-4">
-                        @foreach($relatedPackages as $pkg)
+                        @foreach($relatedPackages->filter(fn ($pkg) => (bool) $pkg->is_active) as $pkg)
                         <div class="col-md-6">
                             <div class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden">
                                 <div style="height:180px; overflow:hidden;">
-                                    <img src="{{ asset($pkg->image) }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ tr($pkg->title) }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ asset('images/logo/logo.png') }}';this.style.objectFit='contain';this.style.background='#fdfaf5';">
+                                    <img src="{{ $pkg->image ? asset($pkg->image) : asset('images/logo/logo.png') }}" class="w-100 h-100" style="object-fit:{{ $pkg->image ? 'cover' : 'contain' }};background:#fdfaf5;" alt="{{ $pkg->image ? tr($pkg->title) : 'Go Deep Africa Safari logo' }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ asset('images/logo/logo.png') }}';this.style.objectFit='contain';this.style.background='#fdfaf5';">
                                 </div>
                                 <div class="card-body p-4 d-flex flex-column">
                                     <h6 class="fw-bold mb-2" style="color:#3E2723;">{{ tr($pkg->title) }}</h6>
@@ -320,6 +323,7 @@
     </section>
     @endif
 
+    @include('partials.travel_planning', ['planning' => $planning])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

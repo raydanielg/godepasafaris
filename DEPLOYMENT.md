@@ -160,6 +160,19 @@ php artisan optimize:clear
 - Take a database backup and preserve the existing `.env`, `APP_KEY`, `storage/`, and uploaded media, including `public/images/kilimanjaro/`. Set the application URL to `https://godeepafricasafari.com`. Do not reseed an existing site.
 - Run `php artisan migrate --force` for the Kilimanjaro media columns and unique booking submission key, then `php artisan optimize:clear`. The atlas loads `public/js/kilimanjaro-atlas.js` and `public/js/kilimanjaro-elevation.js` when opened. The terrain grid uses SRTM tiles S04E037 and S03E037 from Mapzen. Regenerate it with `node scripts/build-kilimanjaro-terrain.mjs <tile-directory>` when updating terrain data. Existing Vite assets are in `public/build/`.
 - To enable Turnstile, set both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in production and configure the public hostname in Cloudflare. Verify a booking reaches the admin panel and both configured mail flows, then repeat the same submission and confirm it produces one booking.
+- Booking security preflight: keep the unique bookings.submission_key index from
+  the existing migration. Use a persistent cache store for rate limits (database
+  or Redis on multi-process deployments) and verify Request::ip() reflects the
+  visitor rather than an untrusted forwarded header. Keep both Turnstile keys
+  outside source control; local development intentionally allows submissions
+  without keys. Test a real challenge, stale form recovery, invalid phone/date
+  rejection, identical retry (one record, one admin and customer notification
+  each), changed request with the same token (rejected), and mobile API retry
+  using an idempotency key. Confirm a failed mail notification leaves the inquiry
+  in the admin panel. Honeypots and throttling reduce abuse but cannot guarantee
+  zero fake requests; monitor logs and adjust controls instead of bulk-deleting
+  enquiries.
+
 - Check `/public/kilimanjaro?lang=fr` and the www equivalent for a permanent redirect to the non-www URL with the query preserved. Check both `/cgi-bin/` URLs, `/sitemap.xml`, the retired Safari Styles URL, all seven route pages and the atlas on mobile.
 - Confirm published package prices, dates, inclusions, suggested itinerary lengths, summit-rate figures and operating claims in the pricing, group departures, calculator and Why Climb With Us guides before promoting them.
 

@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
         $seoTitle = $circuit['name'] . ' Safari — Parks, Map & Best Time to Visit | Go Deep Africa';
-        $seoDescription = \Illuminate\Support\Str::limit(strip_tags($circuit['tagline'] . ' ' . ($circuit['overview'][0] ?? '')), 155);
+        $planning = \App\Support\TravelPlanning::circuit($circuit['name'], $circuit['tagline']);
+        $seoDescription = $planning['description'];
+        $seoTitle = $planning['title'];
         $seoImage = $circuit['hero'];
         $seoSchema = json_encode([
             '@context' => 'https://schema.org',
@@ -156,6 +158,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planning' => $planning])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

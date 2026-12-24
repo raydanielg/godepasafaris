@@ -17,12 +17,12 @@ class WelcomeController extends Controller
 {
     public function index()
     {
-        $packages = SafariPackage::latest()->take(3)->get();
+        $packages = SafariPackage::where('is_active', true)->latest()->take(3)->get();
         $posts = Post::latest()->take(3)->get();
         $destinations = \App\Models\Destination::latest()->get();
         
         // Fetch all tour titles for the inquiry modal
-        $safariTours = SafariPackage::select('id', 'title')->get();
+        $safariTours = SafariPackage::where('is_active', true)->select('id', 'title')->get();
         $kiliTours = KilimanjaroPackage::select('id', 'title')->get();
         $allTourOptions = $safariTours->concat($kiliTours);
 
@@ -37,7 +37,7 @@ class WelcomeController extends Controller
 
     public function allTours()
     {
-        $safaris = SafariPackage::latest()->get();
+        $safaris = SafariPackage::where('is_active', true)->latest()->get();
         $kilimanjaros = KilimanjaroPackage::latest()->get();
         $tours = $safaris->concat($kilimanjaros);
         
@@ -51,7 +51,7 @@ class WelcomeController extends Controller
         ];
         
         // Fetch all tour titles for the inquiry modal
-        $safariTours = SafariPackage::select('id', 'title')->get();
+        $safariTours = SafariPackage::where('is_active', true)->select('id', 'title')->get();
         $kiliTours = KilimanjaroPackage::select('id', 'title')->get();
         $allTourOptions = $safariTours->concat($kiliTours);
 
@@ -70,12 +70,43 @@ class WelcomeController extends Controller
 
     public function impact()
     {
-        $stats = ImpactStat::active()->get();
-        $stories = ImpactStory::active()->get();
-        $gallery = ImpactGallery::active()->get();
-        $timeline = ImpactTimeline::active()->get();
-        $partners = ImpactPartner::active()->get();
+        // Hide old demo records by matching the identifying title/label and
+        // original detail; never delete CMS records or unrelated real material.
+        $stats = $this->withoutDemo(ImpactStat::active()->get(), 'label', 'value', [
+            'People Helped' => '12500', 'Children Educated' => '3200',
+            'Women Empowered' => '850', 'Community Projects' => '45',
+        ]);
+        $stories = $this->withoutDemo(ImpactStory::active()->get(), 'title', 'quote', [
+            "Neema's Journey to Education" => "Thanks to Go Deep Africa Safari, I received school supplies and now I'm top of my class. I want to become a doctor and help my community.",
+            "Maria's Business Success" => "The micro-loan and training I received helped me start my tailoring business. Now I employ 3 other women and support my children's education.",
+            "Juma's New Beginning" => 'From living on the streets to becoming a skilled carpenter. The rehabilitation center gave me hope and a future I never thought possible.',
+        ]);
+        $gallery = $this->withoutDemo(ImpactGallery::active()->get(), 'title', 'image', [
+            'Education Support' => 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            "Children's Home Visit" => 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            "Women's Cooperative" => 'https://images.unsplash.com/photo-1593113598332-cd288d649433?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+            'School Supplies Distribution' => 'https://images.unsplash.com/photo-1509062522246-3755977927d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+            'Annual Community Day' => 'https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
+        ]);
+        $timeline = $this->withoutDemo(ImpactTimeline::active()->get(), 'title', 'description', [
+            'Foundation Established' => 'Started with a vision to give back to our community. First partnership with 3 orphanages in Arusha.',
+            "Women's Empowerment Program" => 'Launched micro-finance initiative supporting 100+ women entrepreneurs in rural Tanzania.',
+            'Street Children Rehabilitation' => 'Partnered with 5 rehabilitation centers, providing education and vocational training to 200+ street children.',
+            '10,000 Lives Touched' => 'Milestone achievement: Over 10,000 people helped through our various programs across Tanzania.',
+        ]);
+        $partners = $this->withoutDemo(ImpactPartner::active()->get(), 'name', 'description', [
+            'Arusha Orphanage Center' => 'Providing care and education to orphaned children in Arusha region.',
+            "Tanzania Women's Alliance" => 'Empowering women through skills training and micro-finance.',
+            'Street Kids Rehabilitation' => 'Rehabilitation and vocational training for street children.',
+            'Education for All Initiative' => 'Ensuring every child has access to quality education.',
+        ]);
 
         return view('pages.impact', compact('stats', 'stories', 'gallery', 'timeline', 'partners'));
+    }
+
+    private function withoutDemo($rows, string $identifier, string $detail, array $known)
+    {
+        return $rows->reject(fn ($row) => isset($known[$row->{$identifier}])
+            && (string) $row->{$detail} === $known[$row->{$identifier}])->values();
     }
 }

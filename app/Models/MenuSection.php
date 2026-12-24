@@ -140,8 +140,59 @@ class MenuSection extends Model
 
         $section = (new static)->newFromBuilder($payload['section']);
 
-        $section->setRelation('links', collect($payload['links'])
-            ->map(fn ($attrs) => (new MenuLink)->newFromBuilder($attrs)));
+        $links = collect($payload['links'])
+            ->map(fn ($attrs) => (new MenuLink)->newFromBuilder($attrs));
+
+        // Old seeded mega menus contained invented impact claims and discounts.
+        // Apply display-only corrections to exact demo values, preserving admin edits.
+        $legacyImages = [
+            'https://images.unsplash.com/photo-1516422213484-21db3332906c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' => 'images/editorial/elephant-herd.jpg',
+            'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' => 'images/editorial/wildebeest-herd.jpg',
+            'https://images.unsplash.com/photo-1627894483216-2138af692e32?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' => 'images/logo/logo.png',
+            'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' => 'images/editorial/savanna-sunset.jpg',
+        ];
+        if ($navItem !== 'destinations' && isset($legacyImages[$section->image])) {
+            $section->image = $legacyImages[$section->image];
+        }
+        if ($navItem === 'impact') {
+            if ($section->description === 'Your journey with us directly supports local communities, orphans, and women in need. Every safari makes a difference. Learn how 10% of every booking transforms lives.') {
+                $section->description = 'Explore ways to respect local communities, cultural heritage and wildlife while traveling in Tanzania.';
+            }
+            if ($section->badge === '12,500+ Helped') {
+                $section->badge = 'Responsible Travel';
+            }
+            $legacyLinks = [
+                'Our Impact Story' => 'How we give back',
+                'Orphanage Support' => '15+ centers supported',
+                'Women Empowerment' => '850+ women trained',
+                'Street Children' => 'Rehabilitation programs',
+                'Success Stories' => 'Lives transformed',
+                'Our Partners' => 'Collaborating NGOs',
+                'How It Works' => 'From booking to impact',
+                'Get Involved' => 'Volunteer or donate',
+            ];
+            $links = $links->reject(fn ($link) => isset($legacyLinks[$link->title])
+                && $legacyLinks[$link->title] === $link->description)->values();
+            if ($links->isEmpty()) {
+                $links = collect([
+                    (new MenuLink)->forceFill(['title' => 'Responsible Travel', 'url' => '/impact', 'icon' => 'fa-leaf', 'description' => 'Thoughtful travel in Tanzania']),
+                    (new MenuLink)->forceFill(['title' => 'Contact Our Team', 'url' => '/contact', 'icon' => 'fa-envelope', 'description' => 'Ask about responsible experiences']),
+                ]);
+            }
+        }
+        if ($navItem === 'safari') {
+            foreach ($links as $link) {
+                if ($link->title === 'Group Safari Tours') {
+                    if ($link->url === '/safari-styles/budget') {
+                        $link->url = '/safari';
+                    }
+                    if ($link->badge === 'Save 20%') {
+                        $link->badge = null;
+                    }
+                }
+            }
+        }
+        $section->setRelation('links', $links);
 
         return $section;
     }

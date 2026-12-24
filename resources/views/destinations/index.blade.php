@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'African Safari Destinations in Tanzania',
-        'seoDescription' => 'Explore the safari destinations of Tanzania - Serengeti, Ngorongoro Crater, Tarangire, Lake Manyara and beyond. Compare parks, wildlife and the best time to visit.',
+        'seoTitle' => config('travel_planning.destinations.title'),
+        'seoDescription' => config('travel_planning.destinations.description'),
         'seoKeywords' => 'Tanzania safari destinations, Serengeti, Ngorongoro Crater, Tarangire, Lake Manyara',
     ])
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -260,6 +260,7 @@
         </div>
     </section>
 
+    @include('partials.travel_planning', ['planningKey' => 'destinations'])
     @include('partials.footer')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>

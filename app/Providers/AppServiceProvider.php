@@ -30,9 +30,17 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // Share booking limits across every public web booking endpoint.
+        RateLimiter::for('web-bookings', fn (Request $request) => [
+            Limit::perMinute(8)->by('minute:ip:'.$request->ip()),
+            Limit::perHour(60)->by('hour:ip:'.$request->ip()),
+        ]);
+
         RateLimiter::for('api-bookings', fn (Request $request) => [
-            Limit::perMinute(8)->by('account:'.$request->user()->getAuthIdentifier()),
-            Limit::perMinute(16)->by('ip:'.$request->ip()),
+            Limit::perMinute(8)->by('minute:account:'.$request->user()->getAuthIdentifier()),
+            Limit::perMinute(16)->by('minute:ip:'.$request->ip()),
+            Limit::perHour(20)->by('hour:account:'.$request->user()->getAuthIdentifier()),
+            Limit::perHour(80)->by('hour:ip:'.$request->ip()),
         ]);
 
         // Blade directives for translating DB strings in statement position.

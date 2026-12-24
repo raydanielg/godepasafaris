@@ -1,100 +1,39 @@
-@php
-    $atlasRoutes = config('kilimanjaro');
-@endphp
-<section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="route-comparison-title">
-    <h2 id="route-comparison-title" class="fw-bold mb-4">Compare Kilimanjaro routes</h2>
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th scope="col">Route</th><th scope="col">Approach</th><th scope="col">Overnights</th><th scope="col">Typical duration</th></tr></thead>
-            <tbody>
-                @foreach ($atlasRoutes as $slug => $routeInfo)
-                    <tr>
-                        <th scope="row">
-                            <a href="{{ route('kilimanjaro.route.show', $slug) }}">{{ $routeInfo['name'] }}</a>
+@php $atlasRoutes = config('kilimanjaro'); @endphp
+<link rel="stylesheet" href="{{ asset('css/kilimanjaro-atlas.css') }}">
+<section id="route-comparison-title" aria-labelledby="kili-atlas-title" class="mb-5">
+    <div class="kili-visual-atlas" data-kili-atlas>
+        <div class="atlas-heading">
+            <span class="eyebrow">Interactive ascent preview</span>
+            <h2 id="kili-atlas-title">Kilimanjaro Trail Atlas</h2>
+            <p>Explore Kilimanjaro in 3D: seven approaches to Uhuru Peak, 5,895 m. Select a route, rotate the terrain and see illustrated checkpoints through forest, heath, moorland and rocky summit terrain.</p>
+        </div>
+        <p id="kili-atlas-fallback" class="notes">The interactive terrain requires JavaScript and a supported canvas. The route table and detailed guides below are available on every device.</p>
+<div class="visuals" id="kili-atlas-interactive" hidden>
+<section class="viewer" aria-label="Interactive route map"><div class="map-title"><b>Kilimanjaro elevation model</b><span class="key" style="--key:#467148"><i aria-hidden="true"></i>Forest</span><span class="key" style="--key:#7b8254"><i aria-hidden="true"></i>Moorland</span><span class="key" style="--key:#a48b76"><i aria-hidden="true"></i>Rock &amp; scree</span><span class="key" style="--key:#d1e4e7"><i aria-hidden="true"></i>Summit ice, illustrative</span></div><div class="camera camera-top" role="group" aria-label="Camera preset"><span class="camera-label">View</span><button id="kili-atlas-oblique" type="button" aria-pressed="true">Oblique</button><button id="kili-atlas-profile" type="button" aria-pressed="false">Side profile</button><button id="kili-atlas-top" type="button" aria-pressed="false">Top-down</button></div><div class="scene"><canvas class="canvas" id="kili-atlas-terrain" tabindex="0" role="img" aria-label="Three-dimensional elevation relief with schematic climbing routes. Use arrow keys to rotate, plus or minus to zoom.">A text guide to all routes follows the map.</canvas><span class="map-label">Elevation terrain · schematic trails</span><span class="map-status" id="kili-atlas-view-status"></span></div>
+<div class="controls"><div class="actions"><button id="kili-atlas-play" class="primary" type="button">Play ascent</button><button id="kili-atlas-summit" type="button">Jump to summit</button><button id="kili-atlas-left" type="button" aria-label="Rotate map left">Rotate left</button><button id="kili-atlas-right" type="button" aria-label="Rotate map right">Rotate right</button><button id="kili-atlas-zoom-in" type="button" aria-label="Zoom in">Zoom +</button><button id="kili-atlas-zoom-out" type="button" aria-label="Zoom out">Zoom -</button><button id="kili-atlas-reset" type="button">Reset view</button></div><label class="scrub" for="kili-atlas-scrub">Ascent <input id="kili-atlas-scrub" type="range" min="0" max="100" step="1" value="0"><output id="kili-atlas-pct" for="kili-atlas-scrub">0%</output></label></div></section>
+<section class="panel" aria-label="Climbing approaches"><div class="micro">Choose an approach</div><label class="micro mt-2" for="kili-atlas-route">Select route</label>
+<select class="form-select" id="kili-atlas-route">
+@foreach ($atlasRoutes as $slug => $routeInfo)
+<option value="{{ $slug }}" data-color="{{ $routeInfo['color'] }}" @selected(request()->query('atlas') === $slug) data-approach="{{ $routeInfo['approach'] }}" data-stay="{{ $routeInfo['stay'] }}" data-duration="{{ $routeInfo['duration'] }}" data-overview="{{ $routeInfo['overview'] }}" data-guide="{{ route('kilimanjaro.route.show', $slug) }}">{{ $routeInfo['name'] }}</option>
+@endforeach
+</select><div class="route-controls" id="kili-atlas-routes"></div><div class="panel-info"><span class="micro" id="kili-atlas-approach">Southeast approaches</span><h2 id="kili-atlas-route-name">Marangu</h2><p id="kili-atlas-desc"></p><p id="kili-atlas-stage-caption" aria-live="polite"></p><ol class="stages" id="kili-atlas-stages" aria-label="Illustrative checkpoints"></ol><a class="guide-link" id="kili-atlas-guide" href="{{ route('kilimanjaro.routes') }}">Read the detailed route guide</a></div></section>
+</div>
 
-                        </th>
-                        <td>{{ $routeInfo['approach'] }}</td>
-                        <td>{{ $routeInfo['stay'] }}</td>
-                        <td>{{ $routeInfo['duration'] }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+        <p class="notes"><strong>Planning preview only.</strong> Real SRTM elevation data with vertical exaggeration. The vegetation and summit ice are illustrative, not satellite or glacier surveys. Trail lines and checkpoints are schematic; ascent progress does not represent time, elevation or distance. Follow your guide and the confirmed itinerary, not this map.</p>
+        <p class="notes sources mb-0">Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles on AWS</a> (36 tiles, accessed 4 December 2026); SRTM data courtesy of the U.S. Geological Survey. <a href="https://volcano.si.edu/volcano.cfm?vn=222150">Volcanic landmarks</a> and <a href="https://www.tanzaniaparks.go.tz/uploads/publications/en-1633027058-KI.pdf#page=2">Tanzania National Parks trail map</a>.</p>
+        <div id="kili-atlas-legend" hidden></div>
     </div>
-
-    <form id="kili-atlas-form" class="mt-4" hidden data-module="{{ asset('js/kilimanjaro-atlas.js') }}">
-        <label for="kili-atlas-route" class="form-label">Route to highlight</label>
-        <div class="d-flex gap-2 flex-wrap">
-            <select class="form-select w-auto" id="kili-atlas-route">
-                @foreach ($atlasRoutes as $slug => $routeInfo)
-                    <option value="{{ $slug }}" data-color="{{ $routeInfo['color'] }}" @selected(request()->query('atlas') === $slug)>{{ $routeInfo['name'] }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="btn btn-earth" id="kili-atlas-open" aria-expanded="false" aria-controls="kili-atlas">Explore Kilimanjaro in 3D</button>
+    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mt-4">
+        <h2 class="fw-bold mb-3">Compare all seven climbing routes</h2>
+        <p class="text-muted">Typical ranges, not a confirmed itinerary. Choose a guide for its stages and practical planning notes.</p>
+        <div class="table-responsive kili-route-table-wrap" tabindex="0" role="region" aria-label="Route comparison table">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Route</th><th scope="col">Approach</th><th scope="col">Overnights</th><th scope="col">Typical duration</th></tr></thead>
+                <tbody>@foreach ($atlasRoutes as $slug => $routeInfo)
+                    <tr><th scope="row"><a href="{{ route('kilimanjaro.route.show', $slug) }}">{{ $routeInfo['name'] }}</a></th><td>{{ $routeInfo['approach'] }}</td><td>{{ $routeInfo['stay'] }}</td><td>{{ $routeInfo['duration'] }}</td></tr>
+                @endforeach</tbody>
+            </table>
         </div>
-        <p class="mt-2 mb-0" id="kili-atlas-status" role="status"></p>
-    </form>
-
-    <div id="kili-atlas" class="mt-4" hidden>
-        <div class="d-flex flex-wrap gap-2 mb-2" role="group" aria-label="Atlas controls">
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="oblique">Oblique</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="side">Side profile</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="top">Top-down</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="left" aria-label="Rotate left">↶</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="right" aria-label="Rotate right">↷</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="in" aria-label="Zoom in">+</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="out" aria-label="Zoom out">−</button>
-            <button type="button" class="btn btn-outline-dark" data-atlas-action="reset">Reset view</button>
-            <button type="button" class="btn btn-outline-dark" id="kili-atlas-close">Close map</button>
-        </div>
-        <p id="kili-atlas-help" class="small text-muted">Drag to rotate or tilt. With the map focused, use the arrow keys, +, − or Home. Touchscreen users can drag and use the zoom buttons.</p>
-        <canvas class="w-100 rounded-3 d-block" style="height: clamp(280px, 55vw, 520px); touch-action: none;"
-            tabindex="0" aria-label="3D elevation map of Mount Kilimanjaro with illustrative climbing routes" aria-describedby="kili-atlas-help kili-atlas-note">Use the route comparison above to explore each approach.</canvas>
-        <ul class="list-inline small mt-2 mb-1" aria-label="Route colours">
-            @foreach ($atlasRoutes as $slug => $routeInfo)
-                <li class="list-inline-item px-2 rounded text-dark" style="background: {{ $routeInfo['color'] }}" data-atlas-route="{{ $slug }}">{{ $routeInfo['name'] }}</li>
-            @endforeach
-        </ul>
-        <p id="kili-atlas-note" class="small text-muted mb-0">The mountain uses measured SRTM elevations with slight vertical exaggeration. Trail lines and vegetation colours are illustrative. Use official park maps and your guide for navigation. <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>, SRTM data courtesy of the U.S. Geological Survey.</p>
     </div>
 </section>
-<script>
-(() => {
-    const form = document.getElementById('kili-atlas-form');
-    const route = document.getElementById('kili-atlas-route');
-    const open = document.getElementById('kili-atlas-open');
-    const panel = document.getElementById('kili-atlas');
-    const status = document.getElementById('kili-atlas-status');
-    const canvas = panel.querySelector('canvas');
-    let atlas;
-
-    form.hidden = false;
-    form.addEventListener('submit', async event => {
-        event.preventDefault();
-        open.disabled = true;
-        status.textContent = 'Loading atlas…';
-        try {
-            const { createAtlas } = await import(form.dataset.module);
-            panel.hidden = false;
-            atlas ??= createAtlas(panel, route);
-            atlas.update();
-            open.setAttribute('aria-expanded', 'true');
-            status.textContent = '';
-            canvas.focus();
-        } catch {
-            panel.hidden = true;
-            status.textContent = 'The 3D atlas is unavailable. You can still compare routes or enquire below.';
-        } finally {
-            open.disabled = false;
-        }
-    });
-    route.addEventListener('change', () => {
-        if (!panel.hidden) atlas.update();
-    });
-    document.getElementById('kili-atlas-close').addEventListener('click', () => {
-        panel.hidden = true;
-        open.setAttribute('aria-expanded', 'false');
-        open.focus();
-    });
-})();
-</script>
+<script type="module" src="{{ asset('js/kilimanjaro-atlas.js') }}"></script>

@@ -48,6 +48,26 @@ class KilimanjaroReleaseTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertDontSee('/kilimanjaro/success-calculator');
     }
 
+    public function test_review_atlas_has_seven_routes_and_local_interactive_terrain(): void
+    {
+        $response = $this->get('/kilimanjaro?atlas=lemosho')->assertOk();
+        $response->assertSee('Kilimanjaro Trail Atlas')
+            ->assertSee('id="kili-atlas-terrain"', false)
+            ->assertSee('id="kili-atlas-scrub"', false)
+            ->assertSee('id="kili-atlas-zoom-in"', false)
+            ->assertSee('Play ascent')
+            ->assertSee('Planning preview only')
+            ->assertSee('js/kilimanjaro-atlas.js')
+            ->assertDontSee('5/5');
+        foreach (array_keys(config('kilimanjaro')) as $slug) {
+            $response->assertSee(route('kilimanjaro.route.show', $slug));
+        }
+        $this->assertFileExists(public_path('js/kilimanjaro-elevation.js'));
+        $this->assertFileExists(public_path('css/kilimanjaro-atlas.css'));
+        $this->get('/kilimanjaro/group-departures')->assertOk()->assertDontSee('Jun 15, 2026');
+        $this->get('/kilimanjaro/why-us')->assertOk()->assertDontSee('100% Money-Back');
+    }
+
     public function test_renaming_a_package_preserves_its_url_cover_and_structured_itinerary(): void
     {
         $itinerary = [['day' => 1, 'title' => 'Forest walk', 'description' => 'Walk to camp.']];

@@ -4,18 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
-        // Primary target: "7 day Machame route Kilimanjaro cost"
-        // Supporting:     "budget Kilimanjaro climb Machame route"
-        $seoTitle = 'Kilimanjaro Trekking Routes & Climbing Packages | Go Deep Africa';
-        $seoDescription = 'Compare seven Mount Kilimanjaro routes, explore the terrain in 3D and plan a guided climb with Go Deep Africa Safari.';
-        $seoKeywords = '7 day Machame route Kilimanjaro cost, budget Kilimanjaro climb Machame route, Kilimanjaro trekking packages, climb Kilimanjaro from Arusha, Machame route price';
+        $isKiliUpload = static fn ($path) => is_string($path)
+            && preg_match('~^images/kilimanjaro/[a-z0-9][a-z0-9_.-]*[.](?:jpe?g|png|gif|webp)$~iD', $path)
+            && is_file(public_path($path));
+        $seoTitle = 'Climb Kilimanjaro: 7 Routes, 3D Map & Trekking Tours';
+        $seoDescription = 'Plan a Mount Kilimanjaro climb in Tanzania. Compare seven trekking routes, explore the interactive 3D map, and request a private or group itinerary.';
+        $seoKeywords = 'climb Kilimanjaro, Kilimanjaro climbing routes, Kilimanjaro trekking tours, Kilimanjaro 3D map, Tanzania mountain climb';
 
         // Single source of truth for the visible FAQ AND the FAQPage schema.
         $kiliFaqs = [
-            ['q' => 'How much does a Kilimanjaro climb cost?', 'a' => 'Your quote depends on the route, group size, dates and inclusions. Ask us for a current price and an itemised itinerary.'],
+            ['q' => 'How much does a Kilimanjaro climb cost?', 'a' => 'Your quote depends on the route, group size, dates and inclusions. Ask for a written USD quote with the itinerary, park fees, lodging, meals, guides, transfers and exclusions clearly identified.'],
+            ['q' => 'How many days does it take to climb Kilimanjaro?', 'a' => 'Common trekking itineraries range from five to nine days depending on the route. Your total Tanzania trip also needs time for arrival, briefing, recovery and transfers. Choose the ascent profile with your guide.'],
             ['q' => 'Can a beginner climb Kilimanjaro?', 'a' => 'First-time trekkers should prepare for consecutive hiking days and compare itineraries with time to adjust to altitude. Ask us which routes suit your experience and how your guide monitors the group.'],
-            ['q' => 'When is the best time to climb Kilimanjaro?', 'a' => 'Late December to early March and mid-June to late October are the best times to climb, when Kilimanjaro’s weather is nearly ideal for summiting.'],
-            ['q' => 'How do I get to Kilimanjaro?', 'a' => 'Kilimanjaro International Airport (JRO) serves the region. Ask us to confirm the meeting point and transfer arrangements for your itinerary.'],
+            ['q' => 'When is the best time to climb Kilimanjaro?', 'a' => 'The drier periods are usually June to September and December to early March. Weather can change at any elevation and no summit conditions are guaranteed.'],
+            ['q' => 'How do I get to Kilimanjaro?', 'a' => 'Kilimanjaro International Airport (JRO) serves the region. Plan to arrive at JRO for a stay in Moshi or Arusha before the climb. Confirm your pre-trek hotel, pickup, trailhead transfer, and return transport.'],
         ];
 
         $kiliSchema = [
@@ -28,12 +30,12 @@
                     'position' => $i + 1,
                     'item' => [
                         '@type' => 'Product',
-                        'name' => $pkg->title,
+                        'name' => $pkg->title === config('kilimanjaro_package_editorial.'.$pkg->slug.'.original_title') ? config('kilimanjaro_package_editorial.'.$pkg->slug.'.title') : $pkg->title,
                         'url' => route('kilimanjaro.show', $pkg->slug),
-                        'image' => asset($pkg->image),
+
                         // No Offer node for unpriced packages — "price": "0" in
                         // structured data is a data-quality problem at Google.
-                    ] + ($pkg->has_price ? ['offers' => ['@type' => 'Offer', 'price' => (string) (int) $pkg->price, 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock']] : []),
+                    ] + ($isKiliUpload($pkg->image) ? ['image' => asset($pkg->image)] : []) + ($pkg->has_price ? ['offers' => ['@type' => 'Offer', 'price' => (string) (int) $pkg->price, 'priceCurrency' => 'USD']] : []),
                 ])->all(),
             ],
             [
@@ -65,68 +67,75 @@
 <body>
     @include('partials.header')
 
-    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset('images/images/4-Kilimanjaro-Jane-at-summit-SC_JW.jpg') }}');">
+    <section class="page-header animate__animated animate__fadeIn" style="background: linear-gradient(135deg,#213326,#3E2723);">
         <div class="container text-center">
-            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">Mount Kilimanjaro Trekking &amp; Climbing</h1>
-            <p class="lead animate__animated animate__fadeInUp animate__delay-1s">Climb the Roof of Africa via the Machame route and more — budget group climbs to private treks, with expert local guides from Arusha.</p>
+            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">Climb Mount Kilimanjaro</h1>
+            <p class="lead animate__animated animate__fadeInUp animate__delay-1s">Choose your route to Africa’s highest summit, Uhuru Peak (19,340 ft / 5,895 m). Explore seven trekking routes in 3D, then plan a guided Tanzania climb around your experience and dates.</p>
         </div>
     </section>
 
     <section class="py-5 bg-light">
         <div class="container py-4">
+            @include('kilimanjaro.atlas')
             <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-terrain">
                 <h2 class="fw-bold" id="kili-terrain">From montane forest to Uhuru Peak</h2>
-                <p>Kilimanjaro grew from three volcanic centres: Shira, Mawenzi and Kibo. Uhuru Peak, on Kibo’s crater rim, reaches 5,895 metres. The western plateau preserves the shape of the older Shira volcano, and the saddle between Kibo and Mawenzi opens onto high, exposed terrain.</p>
+                <p>Kilimanjaro grew from three volcanic centers: Shira, Mawenzi and Kibo. Uhuru Peak, on Kibo’s crater rim, reaches 5,895 meters (19,340 feet). The western plateau preserves the shape of the older Shira volcano, and the saddle between Kibo and Mawenzi opens onto high, exposed terrain.</p>
                 <p class="mb-0">The approach changes with elevation. Montane forest gives way to heath and moorland, then alpine desert and the rocky summit zone. The routes below let you compare where you start and which side of the mountain you explore.</p>
             </section>
 
-            @include('kilimanjaro.atlas')
 
             <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-prepare">
                 <h2 class="fw-bold" id="kili-prepare">Choose an itinerary and prepare for altitude</h2>
-                <p>Compare the daily elevation gain, sleeping elevations and time allowed for acclimatisation. Consider whether you prefer huts or camping, and leave room in your plans for a slower pace on the mountain. Train for back-to-back walking days and bring layers for the shift from damp forest to cold, exposed slopes.</p>
+                <p>Compare the daily elevation gain, sleeping elevations and time allowed for acclimatization. Consider whether you prefer huts or camping, and leave room in your plans for a slower pace on the mountain. Train for back-to-back walking days and bring layers for the shift from damp forest to cold, exposed slopes.</p>
                 <div class="d-flex gap-2 flex-wrap">
                     <a href="{{ route('kilimanjaro.packing-list') }}" class="btn btn-outline-dark">View the packing list</a>
-                    <a class="btn btn-earth" href="{{ url('/contact') }}">Enquire about your climb</a>
+                    <a class="btn btn-earth" href="{{ url('/contact') }}">Ask for a climb quote</a>
                 </div>
+            </section>
+            <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-travel-plan">
+                <h2 class="fw-bold" id="kili-travel-plan">How to plan a Kilimanjaro trip from the United States</h2>
+                <div class="row g-4">
+                    <div class="col-md-6"><h3 class="h5 fw-bold">Arrival in Tanzania</h3><p class="mb-0">Fly into Kilimanjaro International Airport (JRO), then arrange a hotel in Moshi or Arusha, a pre-climb briefing and the transfer to your selected mountain gate. International connections and arrival times vary, so leave time to rest and avoid a same-day trek start. Confirm airport pickup and return transfers in your quote.</p></div>
+                    <div class="col-md-6"><h3 class="h5 fw-bold">Private or group climb?</h3><p class="mb-0">Compare a <a href="{{ route('kilimanjaro.private-tours') }}">private trek and cost breakdown</a> with <a href="{{ route('kilimanjaro.group-departures') }}">group climbing dates and availability</a>. A private itinerary can offer route and date choices; group plans depend on confirmed participants and departures.</p></div>
+                    <div class="col-md-6"><h3 class="h5 fw-bold">Which Kilimanjaro route should I choose?</h3><p class="mb-0">Compare <a href="{{ route('kilimanjaro.route.show', 'lemosho') }}">Lemosho</a> and <a href="{{ route('kilimanjaro.route.show', 'machame') }}">Machame</a> for western and southern approaches, <a href="{{ route('kilimanjaro.route.show', 'marangu') }}">Marangu</a> for huts, and the <a href="{{ route('kilimanjaro.routes') }}">seven-route comparison</a> for the complete set. The most suitable itinerary depends on elevation gain, overnight elevations and your trekking experience.</p></div>
+                    <div class="col-md-6"><h3 class="h5 fw-bold">Kilimanjaro and a Tanzania safari</h3><p class="mb-0">After allowing recovery time, consider a <a href="{{ route('safari') }}">Tanzania wildlife safari</a> or a <a href="{{ route('zanzibar') }}">Zanzibar beach stay</a>. Confirm the sequence, rest days, transfers and any added park fees and lodging in writing.</p></div>
+                </div>
+                <p class="small text-muted mt-3 mb-0">For public planning references, consult <a href="https://tanzaniaparks.go.tz/uploads/publications/en-1633027058-KI.pdf#page=3">Tanzania National Parks visitor information</a> and <a href="https://www.cdc.gov/yellow-book/hcp/africa-middle-east/african-safaris-and-climbing-expeditions.html">CDC guidance on high-altitude expedition travel</a>. Confirm the final health and altitude plan with qualified professionals.</p>
             </section>
             <h3 class="fw-bold mb-4 text-center animate__animated animate__fadeIn" style="font-family: 'Nunito', sans-serif;">Our Expedition Packages</h3>
             <div class="row g-4 mb-5">
-                @foreach($packages as $pkg)
+                @forelse($packages as $pkg)
                 <div class="col-lg-3 col-md-6 animate__animated animate__fadeInUp">
                     <div class="package-card h-100 rounded-4 overflow-hidden border-0 shadow-sm bg-white">
-                        <div class="package-img-wrapper" style="height: 200px; position: relative; overflow: hidden;">
-                            <img src="{{ asset($pkg->image) }}" class="w-100 h-100 object-fit-cover transition-all" alt="{{ $pkg->image_alt ?? $pkg->title }}">
-                            <div class="position-absolute top-0 start-0 m-3">
-                                <span class="badge bg-earth rounded-pill px-3 py-2 shadow-sm">Tanzania</span>
-                            </div>
+                        @if($isKiliUpload($pkg->image))
+                        <div style="height:200px;overflow:hidden;">
+                            <img src="{{ asset($pkg->image) }}" alt="{{ $pkg->image_alt ?: $pkg->title }}" class="w-100 h-100 object-fit-cover" loading="lazy">
                         </div>
+                        @endif
+                        <div class="p-3 text-white" style="background:#304633;"><i class="fas fa-mountain me-2" aria-hidden="true"></i>{{ $pkg->route_name }}<span class="ms-2 small">{{ $pkg->duration_label }}</span></div>
                         <div class="card-body p-4 d-flex flex-column">
                             <h6 class="fw-bold mb-3" style="font-family: 'Nunito', sans-serif; min-height: 2.5rem;">
-                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="text-dark text-decoration-none hover-primary">{{ $pkg->title }}</a>
+                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="text-dark text-decoration-none hover-primary">{{ $pkg->title === config('kilimanjaro_package_editorial.'.$pkg->slug.'.original_title') ? config('kilimanjaro_package_editorial.'.$pkg->slug.'.title') : $pkg->title }}</a>
                             </h6>
                             
-                            <div class="tour-rating mb-3">
-                                <div class="stars d-inline-block text-warning small">
-                                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                                </div>
-                                <span class="fw-bold ms-2 small">5/5</span>
-                            </div>
+
 
                             <div class="price-section mb-4 mt-auto">
                                 <div class="d-flex align-items-baseline gap-1">
-                                    <span class="text-muted small">from</span>
+                                    @if($pkg->has_price)<span class="text-muted small">Indicative price</span>@endif
                                     <span class="fw-bold fs-4 text-earth">{{ $pkg->price_label }}</span>
                                 </div>
                             </div>
                             
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-earth flex-grow-1 py-2 rounded-pill text-white small" data-bs-toggle="modal" data-bs-target="#bookingModal" data-tour-title="{{ $pkg->title }}" data-tour-id="{{ $pkg->id }}">Book Now</button>
+                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="btn btn-earth flex-grow-1 py-2 rounded-pill text-white small">View itinerary &amp; enquire</a>
                             </div>
                         </div>
                     </div>
                 </div>
-                @endforeach
+                @empty
+                    <div class="col-12"><p class="text-center mb-0 text-muted">Request a personalized itinerary for your chosen route and dates.</p></div>
+                @endforelse
             </div>
 
             <div class="text-center mb-5">
@@ -140,7 +149,7 @@
             </div>
 
             <!-- Detailed Information Section -->
-            <div class="row g-5 mt-5">
+            <div class="row g-4 g-lg-5 mt-5">
                 <div class="col-lg-8">
                     <div class="info-content-card bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4">
                         <h3 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Altitude and planning</h3>
@@ -148,12 +157,12 @@
                         
                         <div class="mt-5">
                             <h4 class="fw-bold mb-3">Best Time to Climb</h4>
-                            <p class="text-muted">Late December to early March and mid-June to late October are the best times for a Kilimanjaro climb. This is when the Kilimanjaro weather is nearly ideal. Although other months have rain, it doesn't mean there are constant heavy showers.</p>
+                            <p class="text-muted">June to September and December to early March are generally drier climbing periods, but conditions vary at altitude. Ask about the typical weather on your dates.</p>
                         </div>
 
                         <div class="mt-5">
                             <h4 class="fw-bold mb-3">Training & Preparation</h4>
-                            <p class="text-muted">A moderate fitness level is key. You should be able to run 5 km (3 mi) without difficulty and hike 10 km (6+ mi) in a day. Best training includes swimming, cycling, running, and hiking.</p>
+                            <p class="text-muted">Build endurance with gradually longer hikes, practice walking consecutive days and prepare for cold, exposed conditions. Consult your health professional about high-altitude travel.</p>
                         </div>
                     </div>
 
@@ -204,9 +213,9 @@
 
                         <div class="bg-dark text-white p-4 rounded-4 shadow-sm">
                             <h5 class="fw-bold mb-3">Need Help?</h5>
-                            <p class="small opacity-75 mb-4">Our expert team is based in Tanzania and ready to help you plan your climb.</p>
+                            <p class="small opacity-75 mb-4">Ask our Tanzania team to plan a suitable route and climb itinerary.</p>
                             <a href="https://wa.me/255794636471" class="btn btn-earth w-100 rounded-pill mb-2"><i class="fab fa-whatsapp me-2"></i> WhatsApp Us</a>
-                            <button class="btn btn-outline-light w-100 rounded-pill" data-bs-toggle="modal" data-bs-target="#bookingModal">Request Custom Quote</button>
+                            <a class="btn btn-outline-light w-100 rounded-pill" href="{{ route('contact') }}">Request Custom Quote</a>
                         </div>
                     </div>
                 </div>
@@ -231,11 +240,11 @@
             <div class="row g-4">
                 @php
                     $kiliGuides = [
-                        ['route' => 'kilimanjaro.routes',             'icon' => 'fa-route',      'title' => 'Compare All Routes',      'text' => 'Machame, Lemosho, Marangu, Rongai, Umbwe and the Northern Circuit side by side.'],
-                        ['route' => 'kilimanjaro.private-tours',      'icon' => 'fa-user',       'title' => 'Private Tours & Pricing', 'text' => 'What a private climb costs, and exactly what is included.'],
-                        ['route' => 'kilimanjaro.group-departures',   'icon' => 'fa-users',      'title' => 'Group Departures',        'text' => 'Join a scheduled climb and share the cost with a small group.'],
+                        ['route' => 'kilimanjaro.routes',             'icon' => 'fa-route',      'title' => 'Compare All Routes',      'text' => 'Machame, Lemosho, Marangu, Rongai, Umbwe, Shira and Northern Circuit side by side.'],
+                        ['route' => 'kilimanjaro.private-tours',      'icon' => 'fa-user',       'title' => 'Private Tours & Pricing', 'text' => 'Understand quote components and confirm inclusions.'],
+                        ['route' => 'kilimanjaro.group-departures',   'icon' => 'fa-users',      'title' => 'Group Departures',        'text' => 'Ask about upcoming group departures and shared costs.'],
                         ['route' => 'kilimanjaro.packing-list',       'icon' => 'fa-suitcase',   'title' => 'Packing List',            'text' => 'Every layer, boot and item of kit — plus what you can rent in Tanzania.'],
-                        ['route' => 'kilimanjaro.why-us',             'icon' => 'fa-trophy',     'title' => 'Why Climb With Us',       'text' => 'Fair porter treatment, seasoned guides and our summit success record.'],
+                        ['route' => 'kilimanjaro.why-us',             'icon' => 'fa-trophy',     'title' => 'Why Climb With Us',       'text' => 'Questions to ask about guide experience, porter welfare and safety arrangements.'],
                         ['route' => 'kilimanjaro.articles',           'icon' => 'fa-book',       'title' => 'Guides & Articles',       'text' => 'Altitude advice, training plans and what to really expect on the mountain.'],
                         ['route' => 'kilimanjaro.other-mountains',    'icon' => 'fa-mountain',   'title' => 'Other Mountains',         'text' => 'Mount Meru, Ol Doinyo Lengai and the Usambara Mountains.'],
                     ];

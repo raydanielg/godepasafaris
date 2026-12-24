@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
-        $seoTitle = 'Cultural Safari Tanzania — Maasai, Hadzabe, Chagga & More | Go Deep Africa';
-        $seoDescription = "Meet Tanzania's people on an authentic cultural safari — Maasai warriors, Hadzabe hunter-gatherers, Chagga coffee farmers, Makonde carvers and more. Village visits, dances, crafts and history.";
+        $seoTitle = config('travel_planning.cultural-index.title');
+        $seoDescription = config('travel_planning.cultural-index.description');
     @endphp
     @include('partials.seo')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -16,7 +16,7 @@
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <style>
         .cul-hero{ min-height:60vh; display:flex; align-items:center; color:#fff;
-            background:linear-gradient(rgba(40,25,15,.55), rgba(62,39,35,.85)), url('{{ bg('bg_cultural', 'https://images.unsplash.com/photo-1523805009345-7448845a9e53?auto=format&fit=crop&w=1920&q=80') }}');
+            background:linear-gradient(rgba(40,25,15,.55), rgba(62,39,35,.85)), url('{{ bg('bg_cultural', 'images/logo/logo.png') }}');
             background-size:cover; background-position:center; }
         .cul-card{ transition:transform .35s ease, box-shadow .35s ease; overflow:hidden; }
         .cul-card:hover{ transform:translateY(-8px); box-shadow:0 20px 45px rgba(0,0,0,.14); }
@@ -51,7 +51,7 @@
                                         <i class="fas {{ $exp->icon ?: 'fa-people-group' }} text-white" style="font-size:3rem; opacity:.7;"></i>
                                     </div>
                                 @endif
-                                @if($exp->is_featured)<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2"><i class="fas fa-star me-1"></i>Popular</span>@endif
+                                @if($exp->is_featured)<span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2"><i class="fas fa-star me-1"></i>Featured</span>@endif
                             </div>
                             <div class="card-body p-4">
                                 <small class="text-uppercase fw-bold" style="color:#8B4513; letter-spacing:.5px;">{{ $exp->region }}</small>
@@ -82,6 +82,7 @@
         </div>
     </section>
 
+    @include('partials.travel_planning', ['planningKey' => 'cultural-index'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

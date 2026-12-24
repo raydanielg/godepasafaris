@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
         'seoTitle' => 'Guest Reviews of Our Tanzania Safaris',
-        'seoDescription' => 'Read what travellers say about their Tanzania safaris and Kilimanjaro climbs with Go Deep Africa Safari, a locally owned operator based in Arusha.',
+        'seoDescription' => 'Guest feedback for Tanzania safaris and climbs with Go Deep Africa Safari. Published reviews are shown when available and approved.',
         'seoKeywords' => 'Go Deep Africa Safari reviews, Tanzania safari reviews, Kilimanjaro trek reviews',
     ])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])

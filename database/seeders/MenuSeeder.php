@@ -15,7 +15,7 @@ class MenuSeeder extends Seeder
             ['nav_item' => 'safari', 'title' => 'Tanzania Safari Guide'],
             [
                 'description' => 'Discover the best wildlife experiences in Tanzania. From the Serengeti Great Migration to Ngorongoro Crater, our expert guides will take you on an unforgettable journey through Africa\'s most iconic national parks.',
-                'image' => 'https://images.unsplash.com/photo-1516422213484-21db3332906c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                'image' => 'images/editorial/elephant-herd.jpg',
                 'link_url' => '/safari',
                 'link_text' => 'Explore All Safaris',
                 'badge' => 'New Season',
@@ -32,7 +32,7 @@ class MenuSeeder extends Seeder
             ['title' => 'Selous Game Reserve', 'url' => '/destinations/selous-game-reserve', 'icon' => 'fa-binoculars', 'description' => 'Africa\'s largest game reserve', 'badge' => 'Wild', 'badge_color' => 'warning'],
             ['title' => 'Ruaha National Park', 'url' => '/destinations/ruaha-national-park', 'icon' => 'fa-safari', 'description' => 'Untouched wilderness', 'badge' => null, 'badge_color' => 'secondary'],
             ['title' => 'Private Safari Tours', 'url' => '/safari-styles/private', 'icon' => 'fa-user-shield', 'description' => 'Exclusive experiences', 'badge' => 'VIP', 'badge_color' => 'warning'],
-            ['title' => 'Group Safari Tours', 'url' => '/safari-styles/budget', 'icon' => 'fa-users', 'description' => 'Join fellow travelers', 'badge' => 'Save 20%', 'badge_color' => 'success'],
+            ['title' => 'Group Safari Tours', 'url' => '/safari', 'icon' => 'fa-users', 'description' => 'Join fellow travelers', 'badge' => null, 'badge_color' => 'success'],
         ];
 
         foreach ($safariLinks as $index => $link) {
@@ -47,7 +47,7 @@ class MenuSeeder extends Seeder
             ['nav_item' => 'kilimanjaro', 'title' => 'Climbing Kilimanjaro Guide - 2026/2027'],
             [
                 'description' => 'Compare Kilimanjaro routes and plan your climb with Go Deep Africa Safari.',
-                'image' => 'https://images.unsplash.com/photo-1627894483216-2138af692e32?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                'image' => 'images/logo/logo.png',
                 'link_url' => '/kilimanjaro',
                 'link_text' => 'Read Our Detailed Guide',
                 'display_order' => 1,
@@ -76,25 +76,19 @@ class MenuSeeder extends Seeder
         $impactSection = MenuSection::firstOrCreate(
             ['nav_item' => 'impact', 'title' => 'Giving Back to Tanzania'],
             [
-                'description' => 'Your journey with us directly supports local communities, orphans, and women in need. Every safari makes a difference. Learn how 10% of every booking transforms lives.',
-                'image' => 'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                'description' => 'Explore ways to respect local communities, cultural heritage and wildlife while traveling in Tanzania.',
+                'image' => 'images/editorial/savanna-sunset.jpg',
                 'link_url' => '/impact',
-                'link_text' => 'See Our Impact',
-                'badge' => '12,500+ Helped',
+                'link_text' => 'Responsible Travel',
+                'badge' => 'Responsible Travel',
                 'badge_color' => 'success',
                 'display_order' => 1,
             ]
         );
 
         $impactLinks = [
-            ['title' => 'Our Impact Story', 'url' => '/impact', 'icon' => 'fa-heart', 'description' => 'How we give back', 'badge' => 'Read More', 'badge_color' => 'success'],
-            ['title' => 'Orphanage Support', 'url' => '/impact?section=orphans', 'icon' => 'fa-child', 'description' => '15+ centers supported', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Women Empowerment', 'url' => '/impact?section=women', 'icon' => 'fa-female', 'description' => '850+ women trained', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Street Children', 'url' => '/impact?section=street', 'icon' => 'fa-hands-helping', 'description' => 'Rehabilitation programs', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Success Stories', 'url' => '/impact?section=stories', 'icon' => 'fa-book-open', 'description' => 'Lives transformed', 'badge' => 'New', 'badge_color' => 'info'],
-            ['title' => 'Our Partners', 'url' => '/impact?section=partners', 'icon' => 'fa-handshake', 'description' => 'Collaborating NGOs', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'How It Works', 'url' => '/impact?section=process', 'icon' => 'fa-cogs', 'description' => 'From booking to impact', 'badge' => null, 'badge_color' => 'secondary'],
-            ['title' => 'Get Involved', 'url' => '/impact?section=volunteer', 'icon' => 'fa-hand-holding-heart', 'description' => 'Volunteer or donate', 'badge' => 'Join Us', 'badge_color' => 'warning'],
+            ['title' => 'Responsible Travel', 'url' => '/impact', 'icon' => 'fa-leaf', 'description' => 'Thoughtful travel in Tanzania', 'badge' => null, 'badge_color' => 'success'],
+            ['title' => 'Contact Our Team', 'url' => '/contact', 'icon' => 'fa-envelope', 'description' => 'Ask about responsible experiences', 'badge' => null, 'badge_color' => 'secondary'],
         ];
 
         foreach ($impactLinks as $index => $link) {

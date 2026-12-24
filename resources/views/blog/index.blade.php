@@ -4,8 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Tanzania Safari & Kilimanjaro Blog: Guides, Tips & Stories | Go Deep Africa',
-        'seoDescription' => 'Expert guides on Tanzania safaris, the Great Migration, Kilimanjaro routes and Zanzibar. Practical tips and inspiration from the Go Deep Africa Safari local team.',
+        'seoTitle' => 'Tanzania Safari Travel Blog & Local Guides',
+        'seoDescription' => 'Plan a Tanzania trip with safari travel guides, Kilimanjaro routes and Arusha day trips. Find local culture, practical itinerary tips and travel planning advice.',
+        'seoKeywords' => 'Tanzania safari travel blog, Arusha day trips, Kilimanjaro trekking guide, Tanzania travel planning',
+        'seoSchema' => \App\Support\BlogSeo::json([\App\Support\BlogSeo::breadcrumbs([['Home', '/'], ['Blog', '/blog']])]),
+        'seoRobots' => app()->environment('production') ? 'index, follow' : 'noindex, nofollow',
+        'seoImage' => $guide->image('blog_hero'),
     ])
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
@@ -17,7 +21,7 @@
         .blog-hero {
             min-height: 60vh;
             background: linear-gradient(135deg, rgba(62,39,35,0.9) 0%, rgba(139,69,19,0.85) 100%),
-                        url('https://images.unsplash.com/photo-1489392211049-fc10c97e64b6?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+                        url('{{ $guide->image('blog_hero') }}');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -113,20 +117,27 @@
     <!-- Hero Section -->
     <section class="blog-hero text-white d-flex align-items-center">
         <div class="container text-center" data-aos="fade-up">
+            <nav class="mb-3" aria-label="Breadcrumb"><a class="text-white" href="{{ url('/') }}">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Blog</span></nav>
             <span class="badge bg-warning text-dark px-4 py-2 mb-3">
                 <i class="fas fa-pen-fancy me-2"></i>Stories & Insights
             </span>
             <h1 class="display-3 fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">
-                Our Blog
+                Tanzania Safari Travel Blog
             </h1>
             <p class="lead mx-auto mb-4" style="max-width: 700px;">
-                Expert insights, travel stories, and insider tips from the heart of Tanzania
+                Plan a Tanzania safari, Kilimanjaro climb or Arusha stopover with practical local guides. Learn what to see, how to organize your itinerary and what to confirm before you travel.
             </p>
         </div>
     </section>
 
     <section class="py-5">
         <div class="container py-4">
+            <nav class="d-flex flex-wrap justify-content-center gap-3 mb-4" aria-label="Tanzania planning guides">
+                <a href="{{ route('blog.show', 'discover-arusha') }}" class="btn btn-outline-dark rounded-pill">Arusha day trips</a>
+                <a href="{{ route('kilimanjaro') }}" class="btn btn-outline-dark rounded-pill">Kilimanjaro route planner</a>
+                <a href="{{ route('tours.all') }}" class="btn btn-outline-dark rounded-pill">Tanzania safari itineraries</a>
+                <a href="{{ route('destinations') }}" class="btn btn-outline-dark rounded-pill">Tanzania destinations</a>
+            </nav>
             <!-- Category Filter Bar -->
             <div class="row mb-5">
                 <div class="col-12">
@@ -134,6 +145,11 @@
                         <a href="{{ route('blog') }}" class="filter-btn {{ !request('category') ? 'active' : '' }}">
                             <i class="fas fa-th-large me-2"></i>All Posts
                         </a>
+                        @if(!$categories->contains('category', 'Local Experiences'))
+                            <a href="{{ route('blog', ['category' => 'Local Experiences']) }}" class="filter-btn {{ request('category') === 'Local Experiences' ? 'active' : '' }}">
+                                Local Experiences
+                            </a>
+                        @endif
                         @foreach($categories as $cat)
                             <a href="{{ route('blog', ['category' => $cat->category]) }}" class="filter-btn {{ request('category') == $cat->category ? 'active' : '' }}">
                                 {{ $cat->category }}
@@ -143,12 +159,32 @@
                 </div>
             </div>
 
+            @if(!request('category') || request('category') === 'Local Experiences')
+            <article class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5" aria-labelledby="discover-arusha-feature-title">
+                <div class="row g-0 align-items-stretch">
+                    <div class="col-md-5">
+                        <img src="{{ $guide->image('featured') }}" class="w-100 h-100 object-fit-cover" style="min-height:250px;max-height:360px" alt="{{ $guide->imageAlt('featured') }}">
+                    </div>
+                    <div class="col-md-7 d-flex flex-column justify-content-center p-4 p-lg-5">
+                        <span class="small fw-bold text-uppercase mb-2" style="color:#556B2F">Featured local experience guide</span>
+                        <h2 id="discover-arusha-feature-title" class="fw-bold mb-3" style="color:#3E2723">{{ $guide->title() }}</h2>
+                        <p class="text-muted mb-4">{{ $guide->text('feature_summary') }}</p>
+                        <div><a class="btn rounded-pill px-4 py-2 text-white" style="background:#8B4513" href="{{ route('blog.show', 'discover-arusha') }}">Discover Arusha <i class="fas fa-arrow-right ms-2" aria-hidden="true"></i></a></div>
+                    </div>
+                </div>
+            </article>
+            @endif
+
             <div class="row g-4">
                 @foreach($posts as $post)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">
                     <div class="blog-card card h-100 border-0 shadow-sm rounded-4">
                         <div class="blog-img-wrapper position-relative" style="height: 280px;">
-                            <img src="{{ asset($post->image) }}" class="w-100 h-100 object-fit-cover" alt="{{ $post->title }}">
+                            @if($post->image)
+                                <img src="{{ asset($post->image) }}" class="w-100 h-100 object-fit-cover" alt="{{ $post->title }}" loading="lazy">
+                            @else
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background:#EDE6D9"><i class="fas fa-newspaper fa-3x text-muted" aria-hidden="true"></i></div>
+                            @endif
                             <div class="blog-date-badge">
                                 <span class="day">{{ $post->created_at->format('d') }}</span>
                                 <span class="month">{{ $post->created_at->format('M') }}</span>

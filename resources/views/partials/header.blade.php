@@ -36,13 +36,16 @@
     </div>
 
     <!-- Bottom Header: Navigation Menu & Logo with Mega Menu -->
-    <nav class="bottom-header sticky-top navbar navbar-expand-xl navbar-light shadow-sm py-2 animate__animated animate__fadeIn mx-lg-3 mt-lg-3 rounded-pill" style="background-color: #fdfaf5;">
+    <nav class="bottom-header sticky-top navbar navbar-expand-xxl navbar-light shadow-sm py-2 animate__animated animate__fadeIn mx-lg-3 mt-lg-3 rounded-pill" style="background-color: #fdfaf5;">
         <div class="container-fluid px-lg-3">
             <a href="{{ url('/') }}" class="navbar-brand me-3">
                 <img src="{{ asset('images/logo/logo.png') }}" alt="Go Deep Africa Safari" style="max-height: 55px; width: auto;">
             </a>
 
-            <button class="mobile-sidebar-toggle d-xl-none" type="button" id="mobileSidebarToggle" aria-label="Toggle navigation">
+            <a href="#" class="btn btn-earth btn-sm rounded-pill fw-bold text-white ms-auto me-2 d-none d-sm-inline-flex d-xxl-none align-items-center" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
+                {{ __('messages.nav.inquiry_now') }} <i class="fas fa-paper-plane ms-2 small"></i>
+            </a>
+            <button class="mobile-sidebar-toggle d-xxl-none" type="button" id="mobileSidebarToggle" aria-label="Toggle navigation">
                 <span class="hamburger-icon">
                     <span></span>
                     <span></span>
@@ -90,7 +93,7 @@
                                     'image'       => $safariSection->image_url ?? asset('images/logo/logo.png'),
                                 ];
                             } else {
-                                $allSafariPackages = \App\Models\SafariPackage::latest()->get();
+                                $allSafariPackages = \App\Models\SafariPackage::where('is_active', true)->latest()->get();
                                 // Show a stable set — featured first, then the newest — so images don't change randomly on every load.
                                 $safariPackages = $allSafariPackages->sortByDesc('is_featured')->take(5)->values();
 
@@ -98,7 +101,7 @@
                                     'title'       => $p->title,
                                     'description' => $p->summary,
                                     'url'         => route('safari.show', $p->slug),
-                                    'image'       => asset($p->image),
+                                    'image'       => asset($p->image ?: "images/logo/logo.png"),
                                     'icon'        => 'fa-binoculars',
                                     'badge'       => $p->duration_label,
                                     'badge_hex'   => '#8B4513',
@@ -112,7 +115,7 @@
                                     'description' => Str::limit(tr($first->summary), 100),
                                     'url'         => route('safari.show', $first->slug),
                                     'link_text'   => 'View Details',
-                                    'image'       => asset($first->image),
+                                    'image'       => asset($first->image ?: "images/logo/logo.png"),
                                 ] : null;
                             }
                         @endphp
@@ -249,7 +252,7 @@
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="mega-menu-image rounded-4 overflow-hidden shadow-lg">
-                                                            <img src="{{ $kiliSection->image_url ?? asset('images/images/4-Kilimanjaro-Jane-at-summit-SC_JW.jpg') }}" class="w-100 kili-image" style="height: 220px; object-fit: cover;" alt="{{ $kiliSection->title }}" loading="lazy" decoding="async">
+                                                            <img src="{{ $kiliSection->image_url ?? asset('images/logo/logo.png') }}" class="w-100 kili-image" style="height: 220px; object-fit: cover;" alt="{{ $kiliSection->title }}" loading="lazy" decoding="async">
                                                         </div>
                                                     </div>
                                                 </div>
@@ -412,13 +415,7 @@
                                                 </h6>
                                                 <div class="mega-links-list">
                                                     @php
-                                                        $impactImages = [
-                                                            'images/images/africa_tanzania_serengeti_gallery_leopard_and_cub.jpg',
-                                                            'images/images/Aerial-View-of-stone-town-and-Zanzibar-Island-Easy-Travel-Tanzania-scaled-1.jpg',
-                                                            'images/images/Aerial-view-of-the-crowded-beach-of-Zanzibar-Tanzania.jpg',
-                                                            'images/images/360_F_523956441_jpxzXdIaX30EHkDZ2V2b94gJTEfNy8ud.jpg',
-                                                            'images/images/360_F_619841928_1JmYmR5kZQBuok5mDPkhQFVvntiLwPnr.jpg',
-                                                        ];
+                                                        $impactImages = ['images/editorial/savanna-sunset.jpg'];
                                                     @endphp
                                                     @foreach($impactLinks as $index => $link)
                                                     <a href="{{ $link->url }}" class="mega-link-item d-flex align-items-center p-2 rounded text-decoration-none"
@@ -462,7 +459,7 @@
                                                     </div>
                                                     <div class="col-md-6">
                                                         <div class="mega-menu-image rounded-4 overflow-hidden shadow-lg position-relative">
-                                                            <img src="{{ $impactSection->image_url ?? asset('images/images/africa_tanzania_serengeti_gallery_leopard_and_cub.jpg') }}" class="w-100 impact-image" style="height: 220px; object-fit: cover;" alt="{{ $impactSection->title }}" loading="lazy" decoding="async">
+                                                            <img src="{{ $impactSection->image_url ?? asset('images/editorial/savanna-sunset.jpg') }}" class="w-100 impact-image" style="height: 220px; object-fit: cover;" alt="{{ $impactSection->title }}" loading="lazy" decoding="async">
                                                             <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background: rgba(62,39,35,0.3);">
                                                                 <div class="text-center text-white p-3">
                                                                     <i class="fas fa-heart fa-2x mb-2"></i>
@@ -493,7 +490,7 @@
                 </ul>
                 
                 <div class="auth-buttons d-flex gap-3 align-items-center">
-                    <div class="d-none d-xl-block">
+                    <div class="d-none d-xxl-block">
                         @include('partials.language_switcher', ['variant' => 'compact'])
                     </div>
                     @auth
@@ -709,13 +706,13 @@
                         box-shadow: 0 6px 20px rgba(139, 69, 19, 0.3);
                     }
 
-                    /* Full horizontal menu shows at >=1200px. Distribute the links
+                    /* Full horizontal menu shows at >=1400px. Distribute the links
                        evenly and compact them on smaller desktops so all 10 fit. */
                     .navbar-nav.mx-auto {
                         flex-wrap: nowrap;
                     }
 
-                    @media (min-width: 1200px) and (max-width: 1499px) {
+                    @media (min-width: 1400px) and (max-width: 1499px) {
                         .navbar-nav .nav-link {
                             padding: 8px 8px !important;
                             font-size: 0.8rem;
@@ -730,7 +727,7 @@
                     }
 
                     /* Tablet Responsive */
-                    @media (max-width: 1199px) {
+                    @media (max-width: 1399px) {
                         .mega-menu-wrapper {
                             width: 800px;
                         }
@@ -742,7 +739,7 @@
                     }
 
                     /* Mobile Responsive */
-                    @media (max-width: 1199px) {
+                    @media (max-width: 1399px) {
                         .mega-menu-wrapper {
                             position: static;
                             width: 100%;
@@ -1284,8 +1281,8 @@
             transform: translateY(-2px);
         }
 
-        /* Hide Bootstrap collapse on mobile - using sidebar instead */
-        @media (max-width: 991px) {
+        /* Use the sidebar below the full desktop menu breakpoint. */
+        @media (max-width: 1399px) {
             .navbar-collapse {
                 display: none !important;
             }

@@ -12,6 +12,13 @@
         </a>
     </div>
 
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert">
+            <strong>Please check the highlighted information.</strong>
+            <ul class="mb-0 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+
     <form action="{{ route('admin.posts.update', $post) }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
@@ -45,6 +52,7 @@
                             <option value="Kilimanjaro" {{ old('category', $post->category) == 'Kilimanjaro' ? 'selected' : '' }}>Kilimanjaro</option>
                             <option value="Destinations" {{ old('category', $post->category) == 'Destinations' ? 'selected' : '' }}>Destinations</option>
                             <option value="Tips & Advice" {{ old('category', $post->category) == 'Tips & Advice' ? 'selected' : '' }}>Tips & Advice</option>
+                            <option value="Local Experiences" {{ old('category', $post->category) == 'Local Experiences' ? 'selected' : '' }}>Local Experiences</option>
                             <option value="News" {{ old('category', $post->category) == 'News' ? 'selected' : '' }}>News</option>
                         </select>
                     </div>
@@ -52,7 +60,7 @@
                     <div class="mb-4">
                         <label class="form-label small fw-bold text-muted text-uppercase">Featured Image</label>
                         <div class="image-upload-wrapper border-2 border-dashed rounded-3 p-3 text-center bg-light mb-2" style="border-color: #dee2e6;">
-                            <input type="file" name="image" class="form-control d-none" id="blogImage" accept="image/*">
+                            <input type="file" name="image" class="form-control mb-3" id="blogImage" accept="image/jpeg,image/png,image/gif,image/webp">
                             <label for="blogImage" class="mb-0 cursor-pointer">
                                 <div id="imagePreview" class="{{ $post->image ? 'd-none' : '' }}">
                                     <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-2"></i>
@@ -61,7 +69,7 @@
                                 <img id="previewImg" src="{{ $post->image ? asset($post->image) : '#' }}" alt="Preview" class="img-fluid rounded-3 {{ $post->image ? '' : 'd-none' }}">
                             </label>
                         </div>
-                        <small class="text-muted smaller">Leave empty to keep current image. Max: 2MB</small>
+                        <small class="text-muted smaller">Leave empty to keep current image. Max: 4MB</small>
                     </div>
 
                     <button type="submit" class="btn btn-earth w-100 py-3 rounded-pill fw-bold text-white shadow-sm" style="background-color: #8b4513;">
@@ -107,8 +115,8 @@
             xhr.addEventListener('abort', () => reject());
             xhr.addEventListener('load', () => {
                 const response = xhr.response;
-                if (!response || response.error) {
-                    return reject(response && response.error ? response.error.message : genericErrorText);
+                if (xhr.status < 200 || xhr.status >= 300 || !response || !response.location || response.error) {
+                    return reject(response && (response.message || response.error?.message) ? (response.message || response.error.message) : genericErrorText);
                 }
                 resolve({
                     default: response.location

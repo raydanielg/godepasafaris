@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Kilimanjaro Routes Compared: Machame, Lemosho & More',
-        'seoDescription' => 'Compare all seven Kilimanjaro routes by trekking days, trailhead and accommodation. Review itinerary notes before choosing your climb.',
+        'seoTitle' => 'Kilimanjaro Route Comparison: 7 Climbing Routes',
+        'seoDescription' => 'Compare Kilimanjaro’s seven routes by difficulty, trekking days, acclimatization, huts or camping, trailhead and descent route.',
         'seoKeywords' => 'Kilimanjaro routes, Machame route, Lemosho route, Marangu route, best Kilimanjaro route, Kilimanjaro route comparison',
         'seoSchema' => json_encode([[
             '@context' => 'https://schema.org',
@@ -26,8 +26,7 @@
     <style>
         .routes-hero {
             min-height: 60vh;
-            background: linear-gradient(135deg, rgba(62,39,35,0.9) 0%, rgba(139,69,19,0.85) 100%),
-                        url('{{ bg('bg_kili_routes', 'https://images.unsplash.com/photo-1516422213484-21db3332906c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') }}');
+            background: linear-gradient(135deg, rgba(62,39,35,0.9) 0%, rgba(139,69,19,0.85) 100%);
             background-size: cover;
             background-position: center;
         }
@@ -43,19 +42,19 @@
                 <i class="fas fa-route me-2"></i>Route Comparison
             </span>
             <h1 class="display-3 fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">
-                All Kilimanjaro Routes
+                Compare the 7 Kilimanjaro Climbing Routes
             </h1>
             <p class="lead mx-auto mb-4" style="max-width: 700px;">
-                Compare trailheads, trekking days and overnight stays before choosing your route to Uhuru Peak.
+                Choose between Machame, Lemosho, Marangu, Rongai, Umbwe, Northern Circuit and Shira based on the ascent profile, duration and accommodation.
             </p>
         </div>
     </section>
 
     <section class="py-5" aria-labelledby="route-comparison">
         <div class="container">
-            <h2 id="route-comparison" class="fw-bold mb-3">Compare the Seven Routes</h2>
+            <a class="btn btn-earth mb-4" href="{{ route('kilimanjaro') }}#route-comparison-title">Explore the 3D Trail Atlas</a><h2 id="route-comparison" class="fw-bold mb-3">Compare the Seven Routes</h2>
             <p class="text-muted">Trekking days are typical ranges. Confirm the exact itinerary and overnight stops for your dates.</p>
-            <div class="table-responsive" tabindex="0" role="region" aria-labelledby="route-comparison">
+            <div class="table-responsive" style="max-width:100%;overflow-x:auto" tabindex="0" role="region" aria-labelledby="route-comparison">
                 <table class="table table-bordered align-middle">
                     <thead class="table-light">
                         <tr>
@@ -78,7 +77,17 @@
                 </table>
             </div>
 
-            <h2 id="planning" class="fw-bold mt-5 mb-3">What to Ask About Each Itinerary</h2>
+            <section class="bg-white rounded-4 shadow-sm p-4 mt-4">
+            <h2 class="h3 fw-bold">Which Kilimanjaro route is best for your trip?</h2>
+            <dl class="mb-0">
+                <dt>Compare a week on the mountain</dt><dd>Review <a href="{{ route('kilimanjaro.route.show','machame') }}">six vs seven days on Machame</a> and <a href="{{ route('kilimanjaro.route.show','lemosho') }}">seven vs eight days on Lemosho</a> for their different starts and camp schedules.</dd>
+                <dt>Prefer mountain huts over tents</dt><dd><a href="{{ route('kilimanjaro.route.show','marangu') }}">Marangu</a> uses shared huts. It still includes high altitude and a demanding summit push.</dd>
+                <dt>Want a northern or western approach</dt><dd>Compare the <a href="{{ route('kilimanjaro.route.show','rongai') }}">Rongai</a> entry, <a href="{{ route('kilimanjaro.route.show','northern') }}">Northern Circuit</a> traverse, and the higher <a href="{{ route('kilimanjaro.route.show','shira') }}">Shira</a> start.</dd>
+                <dt>Steep early ascent</dt><dd><a href="{{ route('kilimanjaro.route.show','umbwe') }}">Umbwe</a> gains altitude rapidly early in the trek. Discuss your experience and compare alternatives before choosing it.</dd>
+            </dl>
+            <p class="small text-muted mb-0">There is no universally easiest route or guaranteed summit. The number of walking days alone does not establish a safe altitude profile. Compare the confirmed overnight elevations and rest days, and ask about guide and health arrangements.</p>
+            </section>
+            <h2 id="planning" class="fw-bold mt-5 mb-3">What to ask about each itinerary</h2>
             <div class="row g-3">
                 @foreach(config('kilimanjaro') as $slug => $info)
                     <div class="col-md-6">
@@ -98,7 +107,7 @@
             <h2 class="fw-bold mb-3" style="font-family: 'Nunito', sans-serif;">Need Help Choosing?</h2>
             <p class="lead mb-4 opacity-75">Tell us your dates and the routes you are considering.</p>
             <a href="{{ route('contact') }}" class="btn btn-lg rounded-pill px-5 fw-bold" style="background: linear-gradient(135deg, #DEB887 0%, #D2691E 100%); color: #3E2723;">
-                <i class="fas fa-comments me-2"></i>Talk to an Expert
+                <i class="fas fa-comments me-2"></i>Request a route quote
             </a>
         </div>
     </section>

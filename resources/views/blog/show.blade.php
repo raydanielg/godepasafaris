@@ -5,25 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
         $seoTitle = $post->title . ' | Go Deep Africa Safari Blog';
-        $seoDescription = \Illuminate\Support\Str::limit(strip_tags($post->summary ?: $post->content), 155);
-        $seoImage = asset($post->image);
+        $seoDescription = \Illuminate\Support\Str::limit(\App\Support\BlogSeo::plain($post->summary ?: $post->content), 158);
+        $seoImage = asset($post->image ?: 'images/logo/logo.png');
         $seoType = 'article';
-        $seoSchema = json_encode([
-            '@context' => 'https://schema.org',
-            '@type' => 'BlogPosting',
-            'headline' => $post->title,
-            'image' => asset($post->image),
-            'datePublished' => optional($post->created_at)->toIso8601String(),
-            'dateModified' => optional($post->updated_at)->toIso8601String(),
-            'author' => ['@type' => 'Organization', 'name' => 'Go Deep Africa Safari'],
-            'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'Go Deep Africa Safari',
-                'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo/logo.png')],
-            ],
-            'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => url()->current()],
-            'description' => \Illuminate\Support\Str::limit(strip_tags($post->summary ?: $post->content), 200),
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $seoKeywords = $post->title . ', ' . $post->category;
+        $seoRobots = app()->environment('production') ? 'index, follow' : 'noindex, nofollow';
+        $articlePath = '/blog/'.rawurlencode($post->slug);
+        $seoSchema = \App\Support\BlogSeo::json([
+            \App\Support\BlogSeo::article($post->title, $seoDescription, $articlePath, $post->image ? asset($post->image) : null, optional($post->created_at)->toIso8601String()),
+            \App\Support\BlogSeo::breadcrumbs([['Home', '/'], ['Blog', '/blog'], [$post->title, $articlePath]]),
+        ]);
     @endphp
     @include('partials.seo')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -59,12 +50,13 @@
 <body>
     @include('partials.header')
 
-    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset($post->image) }}');">
+    <section class="page-header animate__animated animate__fadeIn" style="background-color:#3E2723; @if($post->image) background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset($post->image) }}'); @endif">
         <div class="container text-center">
+            <nav aria-label="Breadcrumb" class="mb-3 text-white"><a href="{{ url('/') }}" class="text-white">Home</a> <span aria-hidden="true">/</span> <a href="{{ route('blog') }}" class="text-white">Blog</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ $post->title }}</span></nav>
             <span class="badge bg-primary text-uppercase mb-3 animate__animated animate__fadeInDown">{{ $post->category }}</span>
             <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">{{ $post->title }}</h1>
             <div class="d-flex justify-content-center gap-4 mt-3 text-white opacity-75 animate__animated animate__fadeInUp animate__delay-1s">
-                <span><i class="far fa-calendar-alt me-2"></i>{{ $post->created_at->format('M d, Y') }}</span>
+                <span><i class="far fa-calendar-alt me-2"></i><time datetime="{{ $post->created_at->toIso8601String() }}">{{ $post->created_at->format('M d, Y') }}</time></span>
                 <span><i class="far fa-eye me-2"></i>{{ $post->views }} Views</span>
             </div>
         </div>
@@ -75,7 +67,7 @@
             <div class="row g-5">
                 <!-- Main Content -->
                 <div class="col-lg-8">
-                    <div class="blog-details-content animate__animated animate__fadeIn">
+                    <article class="blog-details-content animate__animated animate__fadeIn" aria-label="{{ $post->title }}">
                         <style>
                             .blog-details-content {
                                 font-size: 1.15rem;
@@ -132,21 +124,18 @@
                                 list-style-type: decimal;
                             }
                         </style>
+                        @if($post->summary)
+                            <p class="lead fw-semibold text-muted">{{ \Illuminate\Support\Str::limit(\App\Support\BlogSeo::plain($post->summary), 500) }}</p>
+                        @endif
                         <div class="content-body">
-                            @php
-                                $content = $post->content;
-                                // Badilisha \n kuwa mistari mipya kabla ya kuitibu kama Markdown
-                                $content = str_replace('\n', "\n", $content);
-                                
-                                // Angalia kama ni HTML au Markdown.
-                                if (strip_tags($content) === $content) {
-                                    echo \Michelf\Markdown::defaultTransform($content);
-                                } else {
-                                    echo $content;
-                                }
-                            @endphp
+                            {!! \App\Support\BlogContent::render($post->content) !!}
                         </div>
-                    </div>
+                    </article>
+                    <nav class="d-flex flex-wrap gap-2 mt-4" aria-label="Related trip planning">
+                        <a class="btn btn-outline-dark rounded-pill" href="{{ route('blog.show', 'discover-arusha') }}">Discover Arusha day trips</a>
+                        <a class="btn btn-outline-dark rounded-pill" href="{{ route('tours.all') }}">Explore Tanzania safaris</a>
+                        <a class="btn btn-outline-dark rounded-pill" href="{{ route('kilimanjaro') }}">Kilimanjaro route planner</a>
+                    </nav>
 
                     <!-- Comment Section -->
                     <div class="comment-section mt-5 pt-5 border-top">
@@ -229,7 +218,11 @@
                                 @foreach($relatedPosts as $rp)
                                 <div class="d-flex gap-3 mb-4 align-items-center group">
                                     <div class="flex-shrink-0 overflow-hidden rounded-3" style="width: 85px; height: 65px;">
-                                        <img src="{{ asset($rp->image) }}" class="w-100 h-100 object-fit-cover transition-all" alt="{{ $rp->title }}" style="transition: transform 0.3s ease;">
+                                        @if($rp->image)
+                                            <img src="{{ asset($rp->image) }}" class="w-100 h-100 object-fit-cover transition-all" alt="{{ $rp->title }}" style="transition: transform 0.3s ease;" loading="lazy">
+                                        @else
+                                            <div class="bg-light w-100 h-100 d-flex align-items-center justify-content-center"><i class="fas fa-newspaper text-muted" aria-hidden="true"></i></div>
+                                        @endif
                                     </div>
                                     <div>
                                         <h6 class="small fw-bold mb-1 line-clamp-2">

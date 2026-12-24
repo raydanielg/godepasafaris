@@ -12,6 +12,22 @@
         </a>
     </div>
 
+    @if(session('success'))
+        <div class="alert alert-success" role="status">{{ session('success') }}</div>
+    @endif
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <img src="{{ $guide->image('featured') }}" alt="{{ $guide->imageAlt('featured') }}" class="rounded-3" style="width:110px;height:85px;object-fit:cover">
+            <div class="flex-grow-1">
+                <span class="badge rounded-pill text-bg-success mb-2">Interactive guide</span>
+                <h2 class="h5 fw-bold mb-1">{{ $guide->title() }}</h2>
+                <p class="text-muted small mb-0">Edit the guide wording, photography and seven itineraries.</p>
+            </div>
+            <a href="{{ route('admin.posts.guide.edit') }}" class="btn rounded-pill px-4 fw-bold text-white" style="background:#8B4513">Edit Discover Arusha</a>
+            <a href="{{ route('blog.show', 'discover-arusha') }}" target="_blank" rel="noopener" class="btn btn-outline-dark rounded-pill">View</a>
+        </div>
+    </div>
+
     <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
         <div class="card-header border-0 py-3 d-flex align-items-center" style="background-color: #3E2723;">
             <i class="fas fa-newspaper text-white me-2"></i>

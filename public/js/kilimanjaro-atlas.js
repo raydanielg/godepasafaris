@@ -1,288 +1,200 @@
-import { DEM } from './kilimanjaro-elevation.js';
+import { atlasDEM } from './kilimanjaro-elevation.js';
 
-const bounds = DEM.bounds;
-const kmPerDegree = 111.2;
-const kmPerLongitude = kmPerDegree * Math.cos(bounds.north * Math.PI / 180);
-const eastSpan = (bounds.east - bounds.west) * kmPerLongitude;
-const southSpan = (bounds.north - bounds.south) * kmPerDegree;
-const verticalScale = 1.35;
-const background = [28, 39, 41];
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-const mix = (start, end, fraction) => start + (end - start) * fraction;
-const toWorld = ([longitude, latitude]) => [
-    (longitude - bounds.west) * kmPerLongitude - eastSpan / 2,
-    (bounds.north - latitude) * kmPerDegree - southSpan / 2,
-];
-
-// Approximate corridors traced from the park route map and published itinerary stages.
-// These points are an illustration for comparing approaches, not a record of GPS tracks.
-const uhuru = [37.3556, -3.0674];
-const shira2 = [37.282, -3.068];
-const barranco = [37.332, -3.095];
-const kiboHut = [37.395, -3.080];
-const southernTraverse = [[37.305, -3.066], [37.320, -3.068], [37.321, -3.083], barranco];
-const barafuApproach = [[37.343, -3.099], [37.355, -3.106], [37.367, -3.106], [37.380, -3.099], [37.372, -3.086], [37.362, -3.071], uhuru];
-const easternRim = [[37.383, -3.074], [37.371, -3.065], [37.363, -3.069], uhuru];
-const westernForest = [[37.102, -3.037], [37.140, -3.047], [37.167, -3.059], [37.213, -3.061], [37.246, -3.061], shira2];
-const paths = {
-    machame: [[37.241, -3.169], [37.243, -3.140], [37.245, -3.113], [37.252, -3.091], [37.245, -3.075], shira2, ...southernTraverse, ...barafuApproach],
-    lemosho: [...westernForest, ...southernTraverse, ...barafuApproach],
-    marangu: [[37.518, -3.224], [37.502, -3.200], [37.510, -3.180], [37.494, -3.166], [37.466, -3.158], [37.436, -3.137], [37.424, -3.110], [37.411, -3.091], kiboHut, ...easternRim],
-    rongai: [[37.488, -2.975], [37.467, -2.995], [37.447, -3.019], [37.444, -3.033], [37.455, -3.047], [37.450, -3.077], [37.429, -3.084], kiboHut, ...easternRim],
-    umbwe: [[37.309, -3.193], [37.311, -3.170], [37.315, -3.142], [37.318, -3.123], [37.325, -3.107], barranco, ...barafuApproach],
-    northern: [...westernForest, [37.290, -3.055], [37.299, -3.040], [37.307, -3.020], [37.333, -3.010], [37.365, -3.010], [37.394, -3.019], [37.411, -3.035], [37.399, -3.054], [37.385, -3.061], ...easternRim],
-    shira: [[37.162, -3.019], [37.195, -3.027], [37.216, -3.041], [37.242, -3.052], [37.263, -3.059], shira2, ...southernTraverse, ...barafuApproach],
+'use strict';
+const nodes={
+ startMar:['Marangu Gate',4.6,4.4],mand:['Mandara Huts',4.0,3.4],horo:['Horombo Huts',3.3,2.2],saddle:['The Saddle',2.9,1.03],kibo:['Kibo Hut',1.53,.45],gil:['Gilman’s Point',.62,.28],uhuru:['Uhuru Peak',-.53,.22],
+ startMach:['Machame Gate',-4.5,4.5],mach:['Machame Camp',-4.33,3.09],sh2:['Shira 2 area',-3.78,-.52],lava:['Lava Tower area',-2.55,.12],bar:['Barranco Camp',-1.93,2.07],kar:['Karanga Camp',-.7,2.28],barafu:['Barafu Camp',.38,1.52],stella:['Stella Point',.06,.54],
+ startLem:['Lemosho trailhead',-6.15,-1.5],mti:['Mti Mkubwa Camp',-5.34,-.95],sh1:['Shira 1 area',-4.52,-.52],
+ startRon:['Rongai trailhead',2.1,-4.9],simba:['Simba Camp',2.0,-3.62],second:['Second Cave area',2.03,-2.43],maw:['Mawenzi Tarn',3.6,-.72],
+ startUmb:['Umbwe Gate',-1.85,5.1],umb:['Umbwe Cave Camp',-1.91,3.5],
+ moir:['Moir Hut area',-3.56,-1.83],buffalo:['Buffalo Camp',-1.27,-2.9],third:['Third Cave Camp',.81,-2.1],school:['School Hut',1.37,-.46],
+ startShi:['Shira Plateau start',-5.37,-2.65]
 };
-const landmarks = [
-    ['Shira Plateau', [37.230, -3.066]],
-    ['Kibo · Uhuru Peak', uhuru],
-    ['Mawenzi', [37.455, -3.093]],
+const routes=[
+ {name:'Marangu',side:'Southeast · mountain huts',color:'#ffc574',ids:'startMar mand horo saddle kibo gil uhuru',desc:'A southeastern approach with mountain huts, rising through forest and moorland before the upper Saddle.'},
+ {name:'Machame',side:'Southwest · camping',color:'#f8a188',ids:'startMach mach sh2 lava bar kar barafu stella uhuru',desc:'A southwestern forest approach that joins the southern traverse before climbing the crater rim.'},
+ {name:'Lemosho',side:'West · camping',color:'#d0ed96',ids:'startLem mti sh1 sh2 lava bar kar barafu stella uhuru',desc:'Start in the western forest, cross the Shira Plateau, then join a southern approach to the summit.'},
+ {name:'Rongai',side:'North · camping',color:'#a1ddd1',ids:'startRon simba second maw kibo gil uhuru',desc:'A northern entry; this example takes in Mawenzi Tarn before crossing toward Kibo Hut.'},
+ {name:'Umbwe',side:'South · camping',color:'#f1aeca',ids:'startUmb umb bar kar barafu stella uhuru',desc:'A steep southern approach through forest, connecting with the southern trail system at Barranco.'},
+ {name:'Northern Circuit',side:'West to north · camping',color:'#bed5ff',ids:'startLem mti sh1 sh2 moir buffalo third school gil uhuru',desc:'Begin on the western side, then traverse the quieter northern slopes rather than following the southern circuit.'},
+ {name:'Shira',side:'West · high starting point',color:'#ececb0',ids:'startShi sh1 sh2 lava bar kar barafu stella uhuru',desc:'A higher western start on the Shira side. Ask how your actual itinerary handles the early altitude gain.'}
 ];
-const palette = [
-    [1000, [139, 142, 104]],
-    [1550, [111, 128, 85]],
-    [1900, [58, 101, 67]],
-    [2500, [48, 87, 57]],
-    [3100, [113, 116, 75]],
-    [3700, [153, 135, 97]],
-    [4500, [145, 128, 110]],
-    [5350, [151, 140, 128]],
-    [5800, [198, 191, 179]],
+routes.forEach((r,i)=>{r.points=r.ids.split(' ').map(k=>nodes[k]);r.slug=['marangu','machame','lemosho','rongai','umbwe','northern','shira'][i];});
+const root=document.querySelector('[data-kili-atlas]');
+const $=id=>root.querySelector('#kili-atlas-'+id);
+const rt=$('routes'), cv=$('terrain'), ctx=cv.getContext('2d'), mq=matchMedia('(prefers-reduced-motion: reduce)');
+const routeSelect=$('route');
+for(const r of routes){const opt=[...routeSelect.options].find(o=>o.value===r.slug);if(opt){r.color=opt.dataset.color;r.name=opt.textContent;r.side=opt.dataset.approach+' | '+opt.dataset.stay+' | '+opt.dataset.duration;r.desc=opt.dataset.overview;r.href=opt.dataset.guide;}}
+if(!ctx)throw new Error('Canvas is not available');
+let active=0,yaw=-.17,progress=0,playing=false,frame=0,stage=-1,pointer=null,dpr=1,w=680,h=420,labels=[];
+const peakGeo=[37.35250,-3.07583], shiraGeo=[37.226,-3.056], mawenziGeo=[37.454,-3.094];
+const raw=atob(atlasDEM.cells), samples=new Uint16Array(atlasDEM.width*atlasDEM.height);
+for(let i=0;i<samples.length;i++)samples[i]=raw.charCodeAt(i*2)+256*raw.charCodeAt(i*2+1);
+const W=7.45,Z=6.10,terrain=[], PI=Math.PI;
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const ease=(lo,hi,v)=>{const t=clamp((v-lo)/(hi-lo),0,1);return t*t*(3-2*t)};
+const geo=(lon,lat)=>[lerp(-W,W,(lon-atlasDEM.west)/(atlasDEM.east-atlasDEM.west)),lerp(-Z,Z,(atlasDEM.north-lat)/(atlasDEM.north-atlasDEM.south))];
+const peak=geo(...peakGeo),shira=geo(...shiraGeo),mawenzi=geo(...mawenziGeo);
+// Rounded illustration anchors, not GPS waypoints. The drawn links are not surveyed trail geometry.
+const notePositions={
+ startMar:[37.517,-3.243],mand:[37.513,-3.182],horo:[37.439,-3.140],saddle:[37.415,-3.100],kibo:[37.389,-3.082],gil:[37.368,-3.075],uhuru:peakGeo,
+ startMach:[37.239,-3.173],mach:[37.266,-3.096],sh2:[37.281,-3.063],lava:[37.327,-3.069],bar:[37.330,-3.096],kar:[37.353,-3.111],barafu:[37.379,-3.100],stella:[37.363,-3.078],
+ startLem:[37.166,-2.973],mti:[37.176,-2.997],sh1:[37.231,-3.016],startRon:[37.424,-2.936],simba:[37.420,-2.970],second:[37.414,-3.001],maw:[37.446,-3.081],
+ startUmb:[37.301,-3.191],umb:[37.312,-3.130],moir:[37.310,-3.047],buffalo:[37.373,-3.019],third:[37.405,-3.040],school:[37.394,-3.063],
+ startShi:[37.188,-2.998]
+};
+Object.entries(notePositions).forEach(([key,loc])=>{[nodes[key][1],nodes[key][2]]=geo(...loc);});
+const views={
+ oblique:{name:'Oblique',pitch:35,yaw:-.17,f:.99},
+ profile:{name:'Side profile',pitch:15,yaw:-.12,f:1.04},
+ top:{name:'Top-down',pitch:90,yaw:0,f:.85}
+};
+let preset='oblique',pitch=views.oblique.pitch,cameraScale=1,sceneDirty=true;
+yaw=views.oblique.yaw;
+const behind=document.createElement('canvas'),ground=behind.getContext('2d');
+const hgt=(m)=>Math.max(-.25,(m-995)*.00105);
+function elevation(x,z){
+ const gx=clamp((x+W)/(2*W),0,1)*(atlasDEM.width-1),gy=clamp((z+Z)/(2*Z),0,1)*(atlasDEM.height-1);
+ const i=Math.min(atlasDEM.width-2,Math.floor(gx)),j=Math.min(atlasDEM.height-2,Math.floor(gy)),tx=gx-i,ty=gy-j,p=j*atlasDEM.width+i;
+ return lerp(lerp(samples[p],samples[p+1],tx),lerp(samples[p+atlasDEM.width],samples[p+atlasDEM.width+1],tx),ty);
+}
+const colors=[
+ [850,[143,139,92]],[1300,[126,130,79]],[1660,[70,102,56]],[2020,[41,83,51]],[2400,[49,95,56]],
+ [2800,[64,102,59]],[3160,[98,112,70]],[3650,[131,124,83]],[4110,[141,113,87]],
+ [4650,[124,106,89]],[5200,[159,136,114]],[5895,[171,146,127]]
 ];
-
-function unpackTerrain() {
-    const bytes = Uint8Array.from(atob(DEM.samples), character => character.charCodeAt(0));
-    if (bytes.length !== DEM.columns * DEM.rows * 2) throw new Error('Incomplete elevation data');
-    return new DataView(bytes.buffer);
+function surface(x,z,m,dx,dz){
+ const slope=Math.hypot(dx,dz),coarse=Math.sin(x*3.6+z*.9)*Math.cos(z*4.9-x*1.3),
+  detail=Math.cos(x*32.9-z*21)*Math.sin(z*25+x*19.7),south=ease(-3,2,z),
+  alt=m+(coarse*116+detail*44)+(1-south)*140;
+ let i=0;while(i<colors.length-2&&alt>colors[i+1][0])i++;
+ const a=colors[i],b=colors[i+1],t=ease(a[0],b[0],alt);
+ let rgb=a[1].map((v,k)=>lerp(v,b[1][k],t));
+ const exposed=ease(.40,1.60,slope)*ease(2600,4900,m)*.20;
+ rgb=rgb.map((n,k)=>lerp(n,[154,119,95][k],exposed));
+ const rx=x-peak[0],rz=z-peak[1], iceRadius=Math.hypot(rx*1.16,rz),
+  iceContour=Math.sin(rx*12.6+rz*8.2)*.12+Math.cos(rz*15.3-rx*4.9)*.11+detail*.075,
+  ice=ease(5460,5770,m)*(1-ease(.25,.89,iceRadius+iceContour))*
+   ease(-.18,.30,Math.sin(rz*6.4-rx*2.1)+.49*Math.cos(rx*9.05+rz*5.1)+detail*.22);
+ rgb=rgb.map((n,k)=>lerp(n,[210,225,226][k],ice*.98));
+ const normalLen=Math.hypot(dx,1,dz);
+ const sun=clamp((dx*.56+.69+dz*.45)/normalLen,-.14,1);
+ const shade=.63+sun*.41+detail*.05+coarse*.033;
+ const haze=ease(3,-3,z)*.047;
+ return 'rgb('+rgb.map((v,k)=>Math.round(clamp(v*shade+haze*[117,153,164][k],0,255))).join(',')+')';
+}
+for(let j=0;j<atlasDEM.height-1;j++) for(let i=0;i<atlasDEM.width-1;i++){
+ const f=atlasDEM.width,p=j*f+i, x=lerp(-W,W,i/(f-1)),z=lerp(-Z,Z,j/(atlasDEM.height-1));
+ const xp=lerp(-W,W,(i+1)/(f-1)),zp=lerp(-Z,Z,(j+1)/(atlasDEM.height-1));
+ const A=samples[p],B=samples[p+1],D=samples[p+f],C=samples[p+f+1];
+ const corners=[[x,z,hgt(A)],[xp,z,hgt(B)],[xp,zp,hgt(C)],[x,zp,hgt(D)]];
+ const each=[[0,1,2,(A+B+C)/3,(hgt(B)-hgt(A))/(xp-x),(hgt(C)-hgt(B))/(zp-z)],[0,2,3,(A+C+D)/3,(hgt(C)-hgt(D))/(xp-x),(hgt(D)-hgt(A))/(zp-z)]];
+ for(const [a,b,c,m,dx,dz] of each)terrain.push({t:[corners[a],corners[b],corners[c]],color:surface((x+xp)*.5,(z+zp)*.5,m,dx,dz)});
+}
+function projection(X,Z,Y){
+ const c=Math.cos(yaw),s=Math.sin(yaw),rx=X*c-Z*s,depth=X*s+Z*c,t=pitch*PI/180;
+ const groundDepth=depth*Math.sin(t)-Y*Math.cos(t);
+ const f=Math.min(w/18.65,h/(preset==='top'?12.9:9.2))*cameraScale,zoom=preset==='top'?1:1+depth*.011;
+ const center=preset==='top'?.51:(preset==='profile'?.64:.61);
+ return [w*.5+rx*f*zoom,h*center+groundDepth*f*zoom,depth*Math.cos(t)+Y*Math.sin(t)];
+}
+function onTerrain(x,z){return projection(x,z,hgt(elevation(x,z))+.06);}
+function projectTrail(x,z){return onTerrain(x,z);}
+function drawTerrain(){
+ ground.setTransform(dpr,0,0,dpr,0,0);
+ const sky=ground.createLinearGradient(0,0,0,h);
+ if(preset==='top'){sky.addColorStop(0,'#23322c');sky.addColorStop(1,'#151f1b');}
+ else{sky.addColorStop(0,'#304e5a');sky.addColorStop(.34,'#688079');sky.addColorStop(.62,'#9c9a76');sky.addColorStop(1,'#314633');}
+ ground.fillStyle=sky;ground.fillRect(0,0,w,h);
+ if(preset!=='top'){
+  for(const [x,y,rx,ry,a] of [[.12,.22,.28,.11,.17],[.65,.19,.28,.10,.12],[.40,.35,.58,.13,.22],[.88,.40,.38,.09,.11]]){
+   ground.save();ground.translate(x*w,y*h);ground.scale(rx*w,ry*h);
+   const cl=ground.createRadialGradient(0,0,0,0,0,1);cl.addColorStop(0,'rgba(255,237,202,'+a+')');cl.addColorStop(1,'rgba(255,237,202,0)');
+   ground.fillStyle=cl;ground.fillRect(-1,-1,2,2);ground.restore();
+  }
+ }
+ const projected=terrain.map(({t,color})=>{const p=t.map(a=>projection(...a));return {p,color,d:(p[0][2]+p[1][2]+p[2][2])/3};}).sort((a,b)=>a.d-b.d);
+ for(const {p,color} of projected){
+  ground.beginPath();ground.moveTo(p[0][0],p[0][1]);ground.lineTo(p[1][0],p[1][1]);ground.lineTo(p[2][0],p[2][1]);ground.closePath();ground.fillStyle=color;ground.strokeStyle=color;ground.lineWidth=.64;ground.fill();ground.stroke();
+ }
+ sceneDirty=false;
+}
+function landmark(point,name,dy,dx){
+ const [x,y]=onTerrain(...point),dir=dx<0?'right':'left';ctx.font=(name==='Uhuru Peak · Kibo'?'750':'650')+' 13px system-ui';
+ const tw=ctx.measureText(name).width, tx=clamp(x+dx,dir==='right'?tw+7:7,dir==='right'?w-7:w-tw-7),ty=clamp(y+dy,44,h-17);
+ ctx.textAlign=dir;ctx.lineWidth=3.4;ctx.strokeStyle='#182317';ctx.strokeText(name,tx,ty);ctx.fillStyle='#fff7e1';ctx.fillText(name,tx,ty);
+ ctx.textAlign='left';
 }
 
-function terrainSurface() {
-    const data = unpackTerrain();
-    const { columns, rows } = DEM;
-    const stepX = eastSpan / (columns - 1);
-    const stepZ = southSpan / (rows - 1);
-    const heightAt = (column, row) => data.getUint16((row * columns + column) * 2);
-
-    function elevation(x, z) {
-        const column = clamp((x + eastSpan / 2) / stepX, 0, columns - 1);
-        const row = clamp((z + southSpan / 2) / stepZ, 0, rows - 1);
-        const left = Math.min(columns - 2, Math.floor(column));
-        const top = Math.min(rows - 2, Math.floor(row));
-        const north = mix(heightAt(left, top), heightAt(left + 1, top), column - left);
-        const south = mix(heightAt(left, top + 1), heightAt(left + 1, top + 1), column - left);
-        return mix(north, south, row - top);
-    }
-
-    const surfaceHeight = (metres) => (metres - 1150) * verticalScale / 1000;
-    const vertices = [];
-    const faces = [];
-    for (let row = 0; row < rows; row++) {
-        for (let column = 0; column < columns; column++) {
-            const x = column * stepX - eastSpan / 2;
-            const z = row * stepZ - southSpan / 2;
-            const corner = row * columns + column;
-            const height = heightAt(column, row);
-            vertices.push([x, surfaceHeight(height), z]);
-            if (column === columns - 1 || row === rows - 1) continue;
-
-            const east = heightAt(column + 1, row);
-            const south = heightAt(column, row + 1);
-            const southeast = heightAt(column + 1, row + 1);
-            const average = (height + east + south + southeast) / 4;
-            const nx = surfaceHeight((height + south - east - southeast) / 2 + 1150) / stepX;
-            const nz = surfaceHeight((height + east - south - southeast) / 2 + 1150) / stepZ;
-            const northWestLight = (-0.56 * nx + 0.76 - 0.32 * nz) / Math.hypot(nx, 1, nz);
-            const shade = 0.53 + 0.60 * Math.max(0, northWestLight);
-            const edgeDistance = Math.min(eastSpan / 2 - Math.abs(x + stepX / 2), southSpan / 2 - Math.abs(z + stepZ / 2));
-            const fade = clamp(edgeDistance / 3.2, 0, 1);
-            const vegetationShift = 135 * Math.sin(x * 0.41) * Math.cos(z * 0.35);
-            const color = terrainColor(average + vegetationShift * (average < 3500), shade, fade);
-            faces.push({ index: [corner, corner + 1, corner + columns + 1, corner + columns], color });
-        }
-    }
-
-    const toSurface = ([x, z], lift = 0) => [x, surfaceHeight(elevation(x, z)) + lift, z];
-    return { vertices, faces, toSurface };
+function poly(points,style,width,alpha=1){
+ if(points.length<2)return;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle=style;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let j=1;j<points.length;j++)ctx.lineTo(points[j][0],points[j][1]);ctx.stroke();ctx.globalAlpha=1;
 }
-
-function terrainColor(height, shade, opacity) {
-    const boundary = palette.findIndex(([altitude]) => altitude >= height);
-    const upper = boundary < 0 ? palette.length - 1 : Math.max(1, boundary);
-    const [low, start] = palette[upper - 1];
-    const [high, end] = palette[upper];
-    const fraction = clamp((height - low) / (high - low), 0, 1);
-    const channels = start.map((channel, i) => Math.round(mix(background[i], mix(channel, end[i], fraction) * shade, opacity)));
-    return 'rgb(' + channels.join(',') + ')';
+function trail(rr,n=1){
+ const p=rr.points,result=[],v=clamp(n,0,1)*(p.length-1);
+ for(let j=0;j<=Math.ceil(v*10);j++){
+  const u=Math.min(v,j/10),k=Math.min(p.length-2,Math.floor(u)),q=u-k;
+  const aa=p[k],bb=p[k+1],bend=Math.sin(q*PI)*.09*(k%2?1:-1);
+  result.push(projectTrail(aa[1]+(bb[1]-aa[1])*q+bend,aa[2]+(bb[2]-aa[2])*q));
+ }
+ return result;
 }
-
-function makeRouteSegments(toSurface) {
-    return Object.entries(paths).flatMap(([route, coordinates]) => {
-        const points = coordinates.map(toWorld);
-        return points.slice(1).flatMap(([x, z], index) => {
-            const [fromX, fromZ] = points[index];
-            const count = Math.max(1, Math.ceil(Math.hypot(x - fromX, z - fromZ) / 0.22));
-            const interpolate = fraction => toSurface([mix(fromX, x, fraction), mix(fromZ, z, fraction)], 0.19);
-            return Array.from({ length: count }, (_, i) => ({
-                route,
-                points: [interpolate(i / count), interpolate((i + 1) / count)],
-            }));
-        });
-    });
+function dot([x,y],color,rad,stroke='#15241b'){ctx.beginPath();ctx.arc(x,y,rad,0,PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}
+function paint(){
+ if(!ctx||!ground)return;
+ if(sceneDirty)drawTerrain();
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(behind,0,0,w,h);
+ for(let j=0;j<routes.length;j++)if(j!==active){const path=trail(routes[j]);poly(path,'#142118',3,.75);poly(path,routes[j].color,1.7,.84);}
+ const rr=routes[active],line=trail(rr),lived=trail(rr,progress);
+ poly(line,'#101c15',6.3,.98);poly(line,rr.color,3.65,.98);poly(lived,'#fff4da',8.1,.85);poly(lived,'#142116',6.4,.96);poly(lived,rr.color,4.3);
+ labels=rr.points.map(([label,x,z])=>({label,p:projectTrail(x,z)}));
+ for(const {p} of labels)dot(p,rr.color,3.4);
+ const end=onTerrain(...peak),marker=lived[lived.length-1];dot(end,'#fff6df',4.8);
+ if(marker)dot(marker,rr.color,5.8,'#fff9df');
+ landmark(shira,'Shira Plateau',-16,-11);landmark(mawenzi,'Mawenzi',-19,12);landmark(peak,'Uhuru Peak · Kibo',-18,-9);
+ const n=onTerrain(0,-5.46);ctx.font='750 13px system-ui';ctx.strokeStyle='#142118';ctx.lineWidth=3;ctx.fillStyle='#fff1ce';
+ ctx.strokeText('N',n[0]-4,n[1]-13);ctx.fillText('N',n[0]-4,n[1]-13);
 }
-
-export function createAtlas(panel, select) {
-    const canvas = panel.querySelector('canvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) throw new Error('Canvas unavailable');
-
-    const { vertices, faces, toSurface } = terrainSurface();
-    const segments = makeRouteSegments(toSurface);
-    const labels = landmarks.map(([label, coordinate]) => [label, toSurface(toWorld(coordinate), 0.28)]);
-    const colors = Object.fromEntries([...select.options].map(option => [option.value, option.dataset.color]));
-    const initial = { yaw: -0.12, pitch: 0.58, zoom: 1 };
-    const view = { ...initial };
-    let frame;
-    let drag;
-
-    function draw() {
-        if (panel.hidden) return;
-        const { width, height } = canvas.getBoundingClientRect();
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const pixelWidth = Math.round(width * ratio);
-        const pixelHeight = Math.round(height * ratio);
-        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-            canvas.width = pixelWidth;
-            canvas.height = pixelHeight;
-        }
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        ctx.fillStyle = 'rgb(' + background.join(',') + ')';
-        ctx.fillRect(0, 0, width, height);
-
-        const scale = Math.min(width / 61, height / 32) * view.zoom;
-        const sinYaw = Math.sin(view.yaw);
-        const cosYaw = Math.cos(view.yaw);
-        const sinPitch = Math.sin(view.pitch);
-        const cosPitch = Math.cos(view.pitch);
-        function project([x, y, z]) {
-            const across = x * cosYaw - z * sinYaw;
-            const forward = x * sinYaw + z * cosYaw;
-            return [
-                width / 2 + across * scale,
-                height * 0.56 + (forward * sinPitch - y * cosPitch) * scale,
-                forward * cosPitch + y * sinPitch,
-            ];
-        }
-
-        const projected = vertices.map(project);
-        const selected = select.value;
-        const objects = faces.map(({ index, color }) => {
-            const points = index.map(vertex => projected[vertex]);
-            const depth = (points[0][2] + points[1][2] + points[2][2] + points[3][2]) / 4;
-            return { points, depth, color };
-        });
-        for (const { route, points } of segments) {
-            const [from, to] = points.map(project);
-            const depth = (from[2] + to[2]) / 2;
-            objects.push({ points: [from, to], depth, route, color: colors[route] });
-        }
-        objects.sort((a, b) => a.depth - b.depth || Number(a.route === selected) - Number(b.route === selected));
-
-        for (const item of objects) {
-            const [[x, y], ...remaining] = item.points;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            for (const [px, py] of remaining) ctx.lineTo(px, py);
-            if (item.route) {
-                const highlighted = item.route === selected;
-                ctx.globalAlpha = highlighted ? 1 : 0.65;
-                ctx.strokeStyle = item.color;
-                ctx.lineWidth = highlighted ? 3.4 : 1.7;
-                ctx.lineCap = 'round';
-                ctx.stroke();
-                ctx.globalAlpha = 1;
-            } else {
-                ctx.closePath();
-                ctx.fillStyle = item.color;
-                ctx.strokeStyle = item.color;
-                ctx.lineWidth = 0.65;
-                ctx.fill();
-                ctx.stroke();
-            }
-        }
-
-        ctx.textAlign = 'center';
-        ctx.lineJoin = 'round';
-        ctx.font = '600 ' + (width < 500 ? 10 : 13) + 'px system-ui';
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = '#20282a';
-        ctx.fillStyle = '#fff9ec';
-        for (const [label, position] of labels) {
-            const [x, y] = project(position);
-            ctx.strokeText(label, x, y - 9);
-            ctx.fillText(label, x, y - 9);
-        }
-        const northX = width - 30;
-        const northY = 34;
-        ctx.beginPath();
-        ctx.moveTo(northX - sinYaw * 9, northY + cosYaw * 9);
-        ctx.lineTo(northX + sinYaw * 10, northY - cosYaw * 10);
-        ctx.strokeStyle = '#fff9ec';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.fillText('N', northX + sinYaw * 17, northY - cosYaw * 17 + 4);
-    }
-
-
-    function update() {
-        for (const label of panel.querySelectorAll('[data-atlas-route]')) {
-            const active = label.dataset.atlasRoute === select.value;
-            label.classList.toggle('fw-bold', active);
-            label.setAttribute('aria-current', active ? 'true' : 'false');
-        }
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(draw);
-    }
-
-    const actions = {
-        oblique: () => { view.pitch = initial.pitch; },
-        side: () => { view.pitch = 0.11; },
-        top: () => { view.pitch = Math.PI / 2; view.yaw = 0; },
-        left: () => { view.yaw -= 0.24; },
-        right: () => { view.yaw += 0.24; },
-        up: () => { view.pitch = clamp(view.pitch + 0.12, 0.08, Math.PI / 2); },
-        down: () => { view.pitch = clamp(view.pitch - 0.12, 0.08, Math.PI / 2); },
-        in: () => { view.zoom = clamp(view.zoom * 1.18, 0.75, 3); },
-        out: () => { view.zoom = clamp(view.zoom / 1.18, 0.75, 3); },
-        reset: () => Object.assign(view, initial),
-    };
-    panel.querySelectorAll('[data-atlas-action]').forEach(button => {
-        button.addEventListener('click', () => {
-            actions[button.dataset.atlasAction]();
-            update();
-        });
-    });
-
-    const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '+': 'in', '=': 'in', '-': 'out', Home: 'reset' };
-    canvas.addEventListener('keydown', event => {
-        if (!Object.hasOwn(keys, event.key)) return;
-        event.preventDefault();
-        actions[keys[event.key]]();
-        update();
-    });
-    canvas.addEventListener('pointerdown', event => {
-        if (drag || event.button !== 0) return;
-        drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        canvas.setPointerCapture(drag.id);
-    });
-    canvas.addEventListener('pointermove', event => {
-        if (drag?.id !== event.pointerId) return;
-        view.yaw += (event.clientX - drag.x) * 0.012;
-        view.pitch = clamp(view.pitch + (event.clientY - drag.y) * 0.01, 0.08, Math.PI / 2);
-        drag.x = event.clientX;
-        drag.y = event.clientY;
-        update();
-    });
-    canvas.addEventListener('lostpointercapture', () => { drag = undefined; });
-    new ResizeObserver(update).observe(canvas);
-    return { update };
+function fit(){const box=cv.getBoundingClientRect();w=box.width||680;h=box.height||420;dpr=Math.min(1.6,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);behind.width=cv.width;behind.height=cv.height;sceneDirty=true;paint();}
+function stop(){playing=false;if(frame)cancelAnimationFrame(frame);frame=0;$('play').textContent=progress>=1?'Replay ascent':'Play ascent';}
+function set(n, force=false){
+ progress=clamp(n,0,1);const rr=routes[active],at=Math.min(rr.points.length-1,Math.floor(progress*(rr.points.length-1)+.00001));$('scrub').value=Math.round(progress*100);$('pct').value=Math.round(progress*100)+'%';
+ if(at!==stage||force){stage=at;$('stage-caption').textContent=(stage===rr.points.length-1?'Summit: ':'Checkpoint: ')+rr.points[stage][0];$('stages').querySelectorAll('button').forEach((b,j)=>{if(j===stage)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
+ paint();
 }
+function select(i){stop();active=i;const rr=routes[i];routeSelect.value=rr.slug;$('guide').href=rr.href;rt.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('approach').textContent=rr.side;$('route-name').textContent=rr.name;$('desc').textContent=rr.desc; $('stages').replaceChildren();
+ rr.points.forEach(([label],index)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{stop();set(index/(rr.points.length-1));};li.append(b);$('stages').append(li);});
+ set(0,true);stop();
+}
+routes.forEach((r,i)=>{
+ const b=document.createElement('button'),sw=document.createElement('span');b.type='button';sw.className='swatch';sw.setAttribute('aria-hidden','true');b.append(sw,document.createTextNode(r.name));b.style.setProperty('--rc',r.color);b.onclick=()=>select(i);rt.append(b);
+ const row=document.createElement('div'),head=document.createElement('strong');head.textContent=r.name+': ';row.append(head,document.createTextNode(r.points.map(p=>p[0]).join(' → ')));$('legend').append(row);
+});
+$('play').onclick=()=>{
+ if(mq.matches){stop();set(progress>=1?0:1);stop();return;}
+ if(playing){stop();return;}if(progress>=1)set(0);
+ let prev=null;playing=true;$('play').textContent='Pause ascent';
+ const tick=now=>{if(!playing)return;if(prev!==null)set(progress+Math.min(50,now-prev)/10500);prev=now;if(progress>=1)stop();else frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
+};
+$('summit').onclick=()=>{stop();set(1);stop();};
+$('scrub').addEventListener('input',()=>{stop();set(Number($('scrub').value)/100);stop();});
+function rotate(d){yaw+=d;sceneDirty=true;paint();}
+function zoom(mult){cameraScale=clamp(cameraScale*mult,.65,2.6);sceneDirty=true;paint();}
+$('zoom-in').onclick=()=>zoom(1.2);
+$('zoom-out').onclick=()=>zoom(1/1.2);
+cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();rotate(-PI/8);}else if(e.key==='ArrowRight'){e.preventDefault();rotate(PI/8);}else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.2);}else if(e.key==='-'){e.preventDefault();zoom(1/1.2);}else if(e.key==='Home'){e.preventDefault();camera('oblique');}});
+routeSelect.addEventListener('change',()=>{const i=routes.findIndex(r=>r.slug===routeSelect.value);if(i!==-1)select(i);});
+function camera(key){
+ preset=key;const v=views[key];yaw=v.yaw;pitch=v.pitch;cameraScale=v.f;
+ Object.keys(views).forEach(k=>$(k).setAttribute('aria-pressed',String(k===key)));
+ sceneDirty=true;paint();motionStatus();
+}
+Object.keys(views).forEach(k=>$(k).onclick=()=>camera(k));
+$('left').onclick=()=>rotate(-PI/8);$('right').onclick=()=>rotate(PI/8);
+$('reset').onclick=()=>{stop();camera('oblique');set(0,true);stop();};
+cv.addEventListener('pointerdown',e=>{pointer={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};});
+cv.addEventListener('pointermove',e=>{if(!pointer||pointer.id!==e.pointerId)return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;if(!pointer.drag&&Math.abs(dx)<6&&Math.abs(dy)<6)return;if(!pointer.drag&&Math.abs(dy)>Math.abs(dx)){pointer=null;return;}if(!pointer.drag){pointer.drag=true;cv.setPointerCapture?.(e.pointerId);}rotate(dx*.012);pointer.x=e.clientX;pointer.y=e.clientY;});
+cv.addEventListener('pointerup',()=>pointer=null);cv.addEventListener('pointercancel',()=>pointer=null);
+function motionStatus(){$('view-status').textContent=views[preset].name+(mq.matches?' · Reduced motion':' · Drag to rotate');}
+function motion(){stop();motionStatus();}
+mq.addEventListener?.('change',motion);window.addEventListener('resize',fit);select(Math.max(0,routes.findIndex(r=>r.slug===routeSelect.value)));camera('oblique');motion();fit();$('interactive').hidden=false;$('fallback').hidden=true;fit();

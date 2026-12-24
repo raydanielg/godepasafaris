@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Walking Safaris in Tanzania | Explore the Bush on Foot | Go Deep Africa',
-        'seoDescription' => 'Walking safaris that put you on the ground with expert armed guides, tracking wildlife and reading the bush across Tanzania with Go Deep Africa Safari.',
+        'seoTitle' => config('travel_planning.walking.title'),
+        'seoDescription' => config('travel_planning.walking.description'),
     ])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -19,7 +19,7 @@
 <body class="bg-light">
     @include('partials.header')
     
-    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ bg('bg_style_walking', 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80') }}'); height: 450px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
+    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ bg('bg_style_walking', 'images/editorial/savanna-sunset.jpg') }}'); height: 450px; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; color: white;">
         <div class="container text-center">
             <h1 class="display-3 fw-bold animate__animated animate__fadeInUp">Walking Safaris</h1>
             <p class="lead fs-4 animate__animated animate__fadeInUp animate__delay-1s">A Footprint in the Wild - Experience Africa Up Close</p>
@@ -66,6 +66,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'walking'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
 </body>

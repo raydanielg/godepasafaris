@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Cultural Safaris in Tanzania | Meet Maasai, Hadzabe & More | Go Deep Africa',
-        'seoDescription' => 'Combine wildlife with authentic culture: meet the Maasai, Hadzabe and other Tanzanian communities on a respectful cultural safari with Go Deep Africa Safari.',
+        'seoTitle' => config('travel_planning.cultural.title'),
+        'seoDescription' => config('travel_planning.cultural.description'),
     ])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -66,6 +66,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'cultural'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
 </body>

@@ -3,38 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Support\BlogPhoto;
+use App\Support\DiscoverArushaGuide;
 use Illuminate\Http\Request;
 
 class BlogController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Post::latest();
+        $query = Post::where('slug', '!=', 'discover-arusha')->latest();
 
         if ($request->has('category')) {
             $query->where('category', $request->category);
         }
 
-        $posts = $query->paginate(6);
+        $posts = $query->paginate(6)->withQueryString();
         $categories = Post::select('category')->distinct()->whereNotNull('category')->get();
 
-        return view('blog.index', compact('posts', 'categories'));
+        $guide = DiscoverArushaGuide::load();
+        return view('blog.index', compact('posts', 'categories', 'guide'));
     }
 
     public function show($slug)
     {
+        // Editorial guide: the interactive local-experience planner is maintained in version control.
+        if ($slug === 'discover-arusha') {
+            return view('blog.discover-arusha', ['guide' => DiscoverArushaGuide::load()]);
+        }
+
         $post = Post::where('slug', $slug)->with(['comments' => function($query) {
             $query->where('is_approved', true)->latest();
         }])->firstOrFail();
         
-        $post->increment('views');
+        // A visit changes the view count, not the article publication metadata.
+        Post::withoutTimestamps(fn () => $post->increment('views'));
         
         $relatedPosts = Post::where('category', $post->category)
+            ->where('slug', '!=', 'discover-arusha')
             ->where('id', '!=', $post->id)
             ->limit(3)
             ->get();
 
         return view('blog.show', compact('post', 'relatedPosts'));
+    }
+
+    public function media(string $filename)
+    {
+        return BlogPhoto::response($filename);
     }
 
     public function comment(Request $request, $id)

@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
         // Primary target: "Tanzania safari and Zanzibar beach holiday package"
-        $seoTitle = 'Tanzania Safari & Zanzibar Beach Holiday Packages | Go Deep Africa';
-        $seoDescription = 'Combine a Serengeti safari with a Zanzibar beach holiday. Tailor-made Tanzania safari and Zanzibar beach packages from $2,450 — Stone Town, spice tours, dolphins and white-sand beaches. Free quote in 24 hours.';
+        $seoTitle = config('travel_planning.zanzibar.title');
+        $seoDescription = config('travel_planning.zanzibar.description');
         $seoKeywords = 'Tanzania safari and Zanzibar beach holiday package, Serengeti and Zanzibar package, safari and beach Tanzania, Zanzibar holiday packages, Zanzibar beach honeymoon';
         $seoImage = $z['hero_image'];
         $waNumber = preg_replace('/\D/', '', $z['whatsapp']);
 
         // Combo-focused FAQ — shown on-page AND emitted as FAQPage schema.
         $znzFaqs = [
-            ['q' => 'How much is a Tanzania safari and Zanzibar beach holiday package?', 'a' => 'Our safari and Zanzibar beach combos start from around $2,450 per person, pairing a Northern Tanzania safari (Serengeti, Ngorongoro, Tarangire) with a beach stay in Zanzibar. The final price depends on the number of days, season and accommodation level — every itinerary is tailor-made and we send a free quote within 24 hours.'],
-            ['q' => 'How many days do you need for a safari and Zanzibar trip?', 'a' => 'Most travellers choose 9–12 days: about 3–5 days on safari in the Serengeti and Ngorongoro, then 4–7 days relaxing on Zanzibar’s beaches with optional Stone Town, spice and dolphin tours.'],
+            ['q' => 'How much is a Tanzania safari and Zanzibar beach holiday package?', 'a' => 'Your written quote depends on season, safari days, party size, hotel and transportation. Ask for the USD total, the rate basis and all inclusions before booking.'],
+            ['q' => 'How many days do you need for a safari and Zanzibar trip?', 'a' => 'A planning example is 9–12 days: about 3–5 days on safari in the Serengeti and Ngorongoro, then 4–7 days relaxing on Zanzibar’s beaches with optional Stone Town, spice and dolphin tours.'],
             ['q' => 'When is the best time for a Tanzania safari and Zanzibar beach holiday?', 'a' => 'June to October gives the best game viewing plus dry, sunny beach weather — ideal for combining safari and Zanzibar. December to February is also excellent, with calm seas and green-season wildlife.'],
-            ['q' => 'Is it easy to travel from the safari to Zanzibar?', 'a' => 'Yes — short domestic flights connect Arusha, Kilimanjaro and the Serengeti directly to Zanzibar, so you can go from game drives to the beach in a couple of hours. We arrange all flights and transfers.'],
+            ['q' => 'Is it easy to travel from the safari to Zanzibar?', 'a' => 'Ask about domestic flight options and transfer timing from your safari route for your actual travel dates. Confirm whether flights and baggage charges are included in your quote.'],
         ];
 
         $seoSchema = json_encode([
@@ -38,10 +38,9 @@
                     '@type' => 'ListItem',
                     'position' => $i + 1,
                     'item' => [
-                        '@type' => 'Product',
+                        '@type' => 'TouristTrip',
                         'name' => $pkg['name'],
                         'url' => url()->current() . '#packages',
-                        'offers' => ['@type' => 'Offer', 'price' => (string) (int) ($pkg['from'] ?? 0), 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock'],
                     ],
                 ])->all(),
             ],
@@ -340,7 +339,7 @@
                 <h2 class="znz-heading mt-2">Choose Your Safari &amp; Zanzibar Experience</h2>
                 <div class="znz-rule mx-auto mt-3"></div>
                 <p class="text-muted mt-3">
-                    Indicative from-prices per person — tailor any itinerary with our team. Want the full combo? Pair your beach days with a
+                    Request a written USD quote for your dates — tailor any itinerary with our team. Want the full combo? Pair your beach days with a
                     <a href="{{ route('safari') }}" class="fw-semibold text-decoration-none" style="color:var(--coral,#8B4513);">Tanzania safari</a>
                     or a <a href="{{ route('kilimanjaro') }}" class="fw-semibold text-decoration-none" style="color:var(--coral,#8B4513);">Kilimanjaro climb</a>.
                 </p>
@@ -359,9 +358,7 @@
                         </div>
                         <div class="p-4 d-flex flex-column flex-grow-1">
                             <div class="mb-3">
-                                <span class="text-muted small">From</span>
-                                <span class="pkg-price h4 ms-1">${{ number_format($pkg['from']) }}</span>
-                                <span class="text-muted small">/ person</span>
+                                <span class="pkg-price h5">Request a quote</span>
                             </div>
                             <ul class="list-unstyled small mb-4">
                                 @foreach($pkg['includes'] as $inc)
@@ -433,6 +430,7 @@
         </div>
     </section>
 
+    @include('partials.travel_planning', ['planningKey' => 'zanzibar'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
 

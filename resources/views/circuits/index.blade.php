@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
-        $seoTitle = 'Tanzania Safari Circuits — Northern, Southern & Eastern | Go Deep Africa';
-        $seoDescription = "Compare Tanzania's safari circuits — the Northern Circuit (Serengeti, Ngorongoro, Kilimanjaro), the wild Southern Circuit (Nyerere, Ruaha) and the coastal Eastern Circuit (Saadani, Zanzibar). Maps, parks and best times to visit.";
+        $seoTitle = config('travel_planning.circuits.title');
+        $seoDescription = config('travel_planning.circuits.description');
     @endphp
     @include('partials.seo')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -32,7 +32,7 @@
     <section class="circuits-hero d-flex align-items-center text-white text-center">
         <div class="container" data-aos="fade-up">
             <h1 class="display-3 fw-bold mb-3" style="font-family:'Nunito', sans-serif;">Tanzania Safari Circuits</h1>
-            <p class="lead mx-auto mb-0" style="max-width:760px;">Three distinct ways to experience Tanzania — from the famous Northern plains to the wild south and the Swahili coast.</p>
+            <p class="lead mx-auto mb-0" style="max-width:760px;">Explore the Northern, Southern and coastal routes, and ask about remote western Tanzania adventures.</p>
         </div>
     </section>
 
@@ -65,6 +65,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'circuits'])
     @include('partials.footer')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>AOS.init({ duration: 700, once: true });</script>

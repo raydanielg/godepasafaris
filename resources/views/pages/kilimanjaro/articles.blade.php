@@ -1,177 +1,53 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('partials.seo', [
-        'seoTitle' => 'Kilimanjaro Trekking Articles, Guides & Climbing Tips',
-        'seoDescription' => 'Kilimanjaro advice from Tanzanian guides: route selection, altitude sickness prevention, training plans, gear tips and what to really expect on the mountain.',
-        'seoKeywords' => 'Kilimanjaro tips, Kilimanjaro guide, Kilimanjaro altitude sickness, Kilimanjaro training',
-        'seoSchema' => json_encode([[
-            '@context' => 'https://schema.org',
-            '@type' => 'BreadcrumbList',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Kilimanjaro', 'item' => route('kilimanjaro')],
-                ['@type' => 'ListItem', 'position' => 3, 'name' => 'Articles & Guides', 'item' => route('kilimanjaro.articles')],
-            ],
-        ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-    ])
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link href="https://fonts.bunny.net/css?family=Nunito:400,600,700,800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <style>
-        .articles-hero {
-            min-height: 60vh;
-            background: linear-gradient(135deg, rgba(62,39,35,0.9) 0%, rgba(139,69,19,0.85) 100%),
-                        url('{{ bg('bg_kili_articles', 'https://images.unsplash.com/photo-1516422213484-21db3332906c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') }}');
-            background-size: cover;
-            background-position: center;
-        }
-        .article-card {
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-        .article-card:hover {
-            transform: translateY(-10px);
-            border-color: #8B4513;
-        }
-    </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+@include('partials.seo', [
+    'seoTitle' => 'Kilimanjaro Climbing Guide: Training, Weather & Arrival',
+    'seoDescription' => 'Prepare for your Kilimanjaro trek: hiking training, altitude planning, seasonal weather, Moshi or Arusha arrival, and safari extensions.',
+    'seoSchema' => json_encode([[
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Kilimanjaro', 'item' => route('kilimanjaro')],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => 'Kilimanjaro Climbing Guide: Training, Weather and Travel', 'item' => url()->current()],
+        ],
+    ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+])
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+@vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-<body>
-    @include('partials.header')
-
-    <!-- Hero -->
-    <section class="articles-hero text-white d-flex align-items-center">
-        <div class="container text-center" data-aos="fade-up">
-            <span class="badge bg-warning text-dark px-4 py-2 mb-3">
-                <i class="fas fa-book me-2"></i>Tips & Insights
-            </span>
-            <h1 class="display-3 fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">
-                Kilimanjaro Articles
-            </h1>
-            <p class="lead mx-auto mb-4" style="max-width: 700px;">
-                Expert guides, training tips, and insider knowledge to help you prepare for your Kilimanjaro adventure.
-            </p>
-        </div>
-    </section>
-
-    <!-- Articles Grid -->
-    <section class="py-5">
+<body class="bg-light">
+@include('partials.header')
+<main>
+    <section class="py-5 text-white" style="background:linear-gradient(135deg,#213326,#3E2723)">
         <div class="container py-4">
-            <div class="row g-4">
-                <div class="col-lg-4 col-md-6" data-aos="fade-up">
-                    <div class="article-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Training">
-                        <div class="card-body p-4">
-                            <span class="badge bg-light text-dark mb-2">Training</span>
-                            <h5 class="fw-bold mb-2" style="color: #3E2723;">How to Prepare for Kilimanjaro</h5>
-                            <p class="text-muted small mb-3">Essential training tips and preparation guide for your summit attempt.</p>
-                            <a href="#" class="btn btn-sm rounded-pill" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;">Read More</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
-                    <div class="article-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1504173010664-32509aeebb62?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Altitude">
-                        <div class="card-body p-4">
-                            <span class="badge bg-light text-dark mb-2">Health</span>
-                            <h5 class="fw-bold mb-2" style="color: #3E2723;">Altitude Sickness Prevention</h5>
-                            <p class="text-muted small mb-3">How to avoid and manage altitude sickness for a safe climb.</p>
-                            <a href="#" class="btn btn-sm rounded-pill" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;">Read More</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-                    <div class="article-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1533240332313-0db49b459ad6?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Weather">
-                        <div class="card-body p-4">
-                            <span class="badge bg-light text-dark mb-2">Planning</span>
-                            <h5 class="fw-bold mb-2" style="color: #3E2723;">Best Time to Climb Kilimanjaro</h5>
-                            <p class="text-muted small mb-3">Seasonal guide for optimal climbing conditions and weather.</p>
-                            <a href="#" class="btn btn-sm rounded-pill" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;">Read More</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-                    <div class="article-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1516422213484-21db3332906c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Summit">
-                        <div class="card-body p-4">
-                            <span class="badge bg-light text-dark mb-2">Summit Day</span>
-                            <h5 class="fw-bold mb-2" style="color: #3E2723;">What to Expect on Summit Day</h5>
-                            <p class="text-muted small mb-3">A detailed guide to the final ascent to Uhuru Peak.</p>
-                            <a href="#" class="btn btn-sm rounded-pill" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;">Read More</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
-                    <div class="article-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Packing">
-                        <div class="card-body p-4">
-                            <span class="badge bg-light text-dark mb-2">Gear</span>
-                            <h5 class="fw-bold mb-2" style="color: #3E2723;">Packing Tips for Kilimanjaro</h5>
-                            <p class="text-muted small mb-3">How to pack efficiently for your climb with essential gear.</p>
-                            <a href="#" class="btn btn-sm rounded-pill" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;">Read More</a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
-                    <div class="article-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1504173010664-32509aeebb62?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Photography">
-                        <div class="card-body p-4">
-                            <span class="badge bg-light text-dark mb-2">Photography</span>
-                            <h5 class="fw-bold mb-2" style="color: #3E2723;">Kilimanjaro Photography Guide</h5>
-                            <p class="text-muted small mb-3">Capture your adventure with stunning photos and videos.</p>
-                            <a href="#" class="btn btn-sm rounded-pill" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white;">Read More</a>
-                        </div>
-                    </div>
-                </div>
+            <nav aria-label="Breadcrumb"><a href="{{ route('kilimanjaro') }}" class="text-white">Kilimanjaro</a> / Kilimanjaro Climbing Guide: Training, Weather and Travel</nav>
+            <h1 class="display-5 fw-bold mt-3">Kilimanjaro Climbing Guide: Training, Weather and Travel</h1>
+            <p class="lead mb-0">Use these planning guides to prepare for a Mount Kilimanjaro climb in Tanzania, from route choice and hiking preparation to airport arrival and a possible wildlife safari after your trek.</p>
+        </div>
+    </section>
+    <div class="container py-5">
+        <div class="row g-4">
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">How should I train for Kilimanjaro?</h2><p class="mb-0">Develop endurance progressively with longer hikes, consecutive walking days and practice with your daypack. Include suitable footwear and layers. Fitness does not prevent altitude illness; discuss your trek, prior experience and any health concerns with a qualified professional.</p></div></section>
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">Why do climbing days and altitude matter?</h2><p class="mb-0">Kilimanjaro rises to 5,895 meters (19,340 feet). Extra time and a more gradual ascent can help your body adjust, but it is important to review sleeping elevations, not merely how many days are advertised. Compare <a href="{{ route('kilimanjaro.route.show','lemosho') }}">Lemosho</a> and <a href="{{ route('kilimanjaro.route.show','northern') }}">Northern Circuit</a> as different western-start itinerary examples.</p></div></section>
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">When is the best time to climb Kilimanjaro?</h2><p class="mb-0">Tanzania National Parks describes generally drier periods from June to September and December to early March. Rain, cold, wind and summit weather vary by elevation and day. Ask about conditions on your specific dates and plan for wet and cold layers regardless of season.</p></div></section>
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">What should I pack?</h2><p class="mb-0">Check clothing layers, rain protection, broken-in boots, insulation, a headlamp and a daypack. Review our <a href="{{ route('kilimanjaro.packing-list') }}">printable packing checklist</a> and confirm gear arranged by the operator.</p></div></section>
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">Arriving from North America</h2><p class="mb-0">Kilimanjaro International Airport (JRO) serves the region. Allow time for the international arrival, ground transfer, briefing and rest before beginning the trek. Confirm whether your itinerary starts in Moshi or Arusha and whether accommodations and airport pickups are included.</p></div></section>
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">Can I combine a Kilimanjaro climb with safari?</h2><p class="mb-0">A <a href="{{ route('safari') }}">Tanzania wildlife safari</a> or <a href="{{ route('zanzibar') }}">Zanzibar beach stay</a> can be considered around a climbing itinerary. Keep time for rest and transfers, then confirm added nights, park fees and transportation separately.</p></div></section>
+            <section class="col-md-6"><div class="bg-white rounded-4 shadow-sm p-4 h-100"><h2 class="h4 fw-bold">Authoritative travel planning resources</h2><p class="mb-0">The <a href="https://tanzaniaparks.go.tz/uploads/publications/en-1633027058-KI.pdf#page=3">Tanzania National Parks visitor guide</a> gives general park information. The <a href="https://www.cdc.gov/yellow-book/hcp/africa-middle-east/african-safaris-and-climbing-expeditions.html">CDC Yellow Book</a> covers high-altitude travel considerations. Review individual medical concerns with a qualified health professional.</p></div></section>
+        </div>
+        <section class="bg-white rounded-4 shadow-sm p-4 mt-4">
+            <h2 class="h4 fw-bold">Continue planning your Tanzania trek</h2>
+            <ul class="mb-3"><li><a href="{{ route('kilimanjaro.routes') }}">Explore the seven routes</a></li><li><a href="{{ route('kilimanjaro.packing-list') }}">Print the packing checklist</a></li><li><a href="{{ route('kilimanjaro.why-us') }}">Questions to ask your mountain operator</a></li></ul>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-earth" href="{{ route('contact') }}">Request an itinerary and quote</a>
+                <a class="btn btn-outline-dark" href="{{ route('kilimanjaro') }}#route-comparison-title">Explore the 3D Trail Atlas</a>
             </div>
-        </div>
-    </section>
-
-    <!-- Featured Article -->
-    <section class="py-5 bg-light">
-        <div class="container py-4">
-            <div class="card border-0 rounded-4 shadow-lg overflow-hidden" data-aos="fade-up">
-                <div class="row g-0">
-                    <div class="col-lg-6">
-                        <img src="https://images.unsplash.com/photo-1533240332313-0db49b459ad6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="w-100 h-100" style="object-fit: cover;" alt="Featured">
-                    </div>
-                    <div class="col-lg-6 p-5 d-flex flex-column justify-content-center">
-                        <span class="badge bg-warning text-dark mb-3" style="width: fit-content;">Featured Article</span>
-                        <h2 class="fw-bold mb-3" style="color: #3E2723; font-family: 'Nunito', sans-serif;">Why Climb Kilimanjaro With Us</h2>
-                        <p class="text-muted mb-4">See how Go Deep Africa Safari plans guided Kilimanjaro climbs.</p>
-                        <a href="{{ route('kilimanjaro.why-us') }}" class="btn rounded-pill px-4" style="background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%); color: white; width: fit-content;">
-                            Read Full Article
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="py-5" style="background: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);">
-        <div class="container py-4 text-center text-white">
-            <h2 class="fw-bold mb-3" style="font-family: 'Nunito', sans-serif;">Still Have Questions?</h2>
-            <p class="lead mb-4 opacity-75">Our team is here to help you prepare for your adventure</p>
-            <a href="{{ route('contact') }}" class="btn btn-lg rounded-pill px-5 fw-bold" style="background: linear-gradient(135deg, #DEB887 0%, #D2691E 100%); color: #3E2723;">
-                <i class="fas fa-comments me-2"></i>Contact Us
-            </a>
-        </div>
-    </section>
-
-    @include('partials.footer')
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>AOS.init({ duration: 800, once: true });</script>
+        </section>
+    </div>
+</main>
+@include('partials.footer')
 </body>
 </html>

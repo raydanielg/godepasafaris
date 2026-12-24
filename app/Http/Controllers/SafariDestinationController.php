@@ -43,8 +43,11 @@ class SafariDestinationController extends Controller
             ->with('activities')
             ->firstOrFail();
 
-        $relatedPackages = SafariPackage::where('title', 'like', '%' . $destination->name . '%')
-            ->orWhere('summary', 'like', '%' . $destination->name . '%')
+        $relatedPackages = SafariPackage::where('is_active', true)
+            ->where(function ($query) use ($destination) {
+                $query->where('title', 'like', '%' . $destination->name . '%')
+                    ->orWhere('summary', 'like', '%' . $destination->name . '%');
+            })
             ->limit(3)
             ->get();
 

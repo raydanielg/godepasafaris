@@ -6,27 +6,28 @@
     @php
         // Primary target: "affordable Tanzania safari packages from Arusha"
         // Supporting:     "3 day Serengeti safari from Arusha"
-        $seoTitle = 'Affordable Tanzania Safari Packages from Arusha | Go Deep Africa';
-        $seoDescription = 'Book affordable Tanzania safari packages from Arusha — from 3-day Serengeti & Ngorongoro trips to luxury tours. Private, all-inclusive, expert local guides. Free quote in 24 hours.';
+        $packages = collect($packages)->filter(fn ($package) => (bool) $package->is_active)->values();
+        $seoTitle = config('travel_planning.safari-index.title');
+        $seoDescription = config('travel_planning.safari-index.description');
         $seoKeywords = 'affordable Tanzania safari packages from Arusha, 3 day Serengeti safari from Arusha, Tanzania safari tours, Serengeti Ngorongoro safari, budget safari Arusha, Tanzania safari cost';
 
         // FAQ shown on-page AND emitted as FAQPage schema (kept in sync).
         $safariFaqs = [
             [
                 'q' => 'How much does a Tanzania safari from Arusha cost?',
-                'a' => 'Affordable Tanzania safari packages from Arusha start from around $240 for a 1-day trip, while a popular 3-day Serengeti and Ngorongoro safari typically ranges from a few hundred dollars per person per day depending on season, group size and accommodation. Joining a shared group departure is the cheapest option — we send exact current pricing in your free quote within 24 hours.',
+                'a' => 'Rates vary with travel dates, party size, route and accommodation. Request a written USD quote with per-person or per-party rate basis and the exact inclusions and exclusions.',
             ],
             [
-                'q' => 'What is the best short safari from Arusha?',
-                'a' => 'Our most popular short option is the 3-day Serengeti safari from Arusha, combining the Serengeti plains and the Ngorongoro Crater with up to four game drives. Park fees, a 4x4 game-drive vehicle, a professional guide, meals and accommodation are all included.',
+                'q' => 'What is a good short safari from Arusha?',
+                'a' => 'Select the parks that fit your travel days without excessive driving. Compare Tarangire and Ngorongoro for a shorter trip, and allow additional time for Serengeti if practical.',
             ],
             [
                 'q' => 'What is included in your Tanzania safari packages?',
-                'a' => 'Every package includes national park entry fees, a 4x4 safari vehicle with a pop-up roof, a professional English-speaking guide, and the accommodation and meals stated in the itinerary. International flights and personal items are excluded. We confirm every detail before you pay.',
+                'a' => 'Inclusions are specific to the actual itinerary and written quote. Confirm park fees, vehicle, guide, accommodation, meals, transfers, flights and any optional activities before booking.',
             ],
             [
                 'q' => 'When is the best time to go on a Tanzania safari?',
-                'a' => 'June to October is the peak dry season with the best wildlife viewing and the Great Migration river crossings in the Serengeti. The green season (November to March) is quieter, greener and better value, with excellent resident game and birdlife.',
+                'a' => 'June to October is generally drier, while greener months offer different landscapes and birding opportunities. Serengeti migration timing varies with rainfall and grazing; no crossing or sighting is guaranteed.',
             ],
         ];
 
@@ -34,25 +35,16 @@
             [
                 '@context' => 'https://schema.org',
                 '@type' => 'ItemList',
-                'name' => 'Tanzania Safari Packages from Arusha',
+                'name' => 'Tanzania Safari Packages',
                 'itemListElement' => collect($packages)->values()->map(function ($pkg, $i) {
                     return [
                         '@type' => 'ListItem',
                         'position' => $i + 1,
                         'item' => [
-                            '@type' => 'Product',
+                            '@type' => 'TouristTrip',
                             'name' => $pkg->title,
                             'url' => route('safari.show', $pkg->slug),
-                            'image' => asset($pkg->image),
-                            // Omit the Offer entirely when a package has no price
-                            // yet. Publishing "price": "0" to Google is worse than
-                            // publishing no price at all.
-                        ] + ($pkg->has_price ? ['offers' => [
-                            '@type' => 'Offer',
-                            'price' => (string) (int) $pkg->price,
-                            'priceCurrency' => 'USD',
-                            'availability' => 'https://schema.org/InStock',
-                        ]] : []),
+                        ] + ($pkg->image ? ['image' => asset($pkg->image)] : []),
                     ];
                 })->all(),
             ],
@@ -79,7 +71,7 @@
         .safari-hero {
             min-height: 70vh;
             background: linear-gradient(135deg, rgba(62,39,35,0.9) 0%, rgba(139,69,19,0.85) 100%),
-                        url('{{ bg('bg_safari', 'https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') }}');
+                        url('{{ bg('bg_safari', 'images/editorial/wildebeest-herd.jpg') }}');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -151,20 +143,20 @@
                 <i class="fas fa-binoculars me-2"></i>Explore Tanzania
             </span>
             <h1 class="display-3 fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">
-                Affordable Tanzania Safari Packages from Arusha
+                Tanzania Safari Tours and Vacation Packages
             </h1>
             <p class="lead mx-auto mb-4" style="max-width: 720px;">
-                Locally owned and based in Arusha, we run private and small-group Tanzania safaris to the Serengeti, Ngorongoro Crater and Tarangire — from quick 3-day getaways to luxury adventures. Find your trip below and get a free quote in 24 hours.
+                Explore Tanzania from Arusha with wildlife-focused itineraries, private safari options and accommodations to match your priorities. Request a written quote for your dates.
             </p>
             <div class="d-flex justify-content-center gap-3 flex-wrap">
                 <span class="badge bg-light text-dark px-3 py-2">
                     <i class="fas fa-check-circle text-success me-2"></i>Expert Guides
                 </span>
                 <span class="badge bg-light text-dark px-3 py-2">
-                    <i class="fas fa-check-circle text-success me-2"></i>Luxury Vehicles
+                    <i class="fas fa-check-circle text-success me-2"></i>Vehicle options
                 </span>
                 <span class="badge bg-light text-dark px-3 py-2">
-                    <i class="fas fa-check-circle text-success me-2"></i>Best Locations
+                    <i class="fas fa-check-circle text-success me-2"></i>Route planning
                 </span>
             </div>
         </div>
@@ -174,13 +166,10 @@
     <section class="py-5 bg-white">
         <div class="container" style="max-width: 920px;" data-aos="fade-up">
             <h2 class="fw-bold mb-3" style="color: #3E2723; font-family: 'Nunito', sans-serif;">
-                Tanzania Safari Packages from Arusha — for Every Budget
+                Compare Tanzania Safari Packages
             </h2>
             <p class="text-muted mb-3">
-                Arusha is the gateway to Northern Tanzania's legendary parks, and every safari below departs from here.
-                Whether you want an <strong>affordable 3-day Serengeti safari from Arusha</strong>, a week-long Northern Circuit,
-                or a private luxury adventure, our locally born guides handle everything — park permits, a 4x4 game-drive
-                vehicle, meals and comfortable accommodation — so you just enjoy the wildlife.
+                Arusha is a gateway to Northern Tanzania's parks. Choose the travel days, accommodation and wildlife interests that suit your party. Compare written itineraries and confirm the departure point, transfers, park fees, accommodation and meal inclusions before you book.
             </p>
             <p class="text-muted mb-0">
                 Popular routes take in the <a href="{{ route('destinations') }}" class="fw-semibold text-decoration-none" style="color:#8B4513;">Serengeti, Ngorongoro Crater and Tarangire</a>.
@@ -220,7 +209,7 @@
                     <div class="package-card card h-100 border-0 rounded-4 shadow-sm bg-white position-relative">
                         <a href="{{ route('safari.show', $pkg->slug) }}" class="text-decoration-none">
                             <div class="package-img-wrapper" style="height: 280px; position: relative;">
-                                <img src="{{ asset($pkg->image) }}" class="w-100 h-100 object-fit-cover" alt="{{ $pkg->title }}" loading="lazy" decoding="async">
+                                <img src="{{ $pkg->image ? asset($pkg->image) : asset('images/logo/logo.png') }}" class="w-100 h-100" style="object-fit: {{ $pkg->image ? 'cover' : 'contain' }};background:#fdfaf5;" alt="{{ $pkg->image ? $pkg->title : 'Go Deep Africa Safari logo' }}" loading="lazy" decoding="async">
                                 <button class="wishlist-btn position-absolute top-0 end-0 m-3 border-0 bg-white rounded-circle shadow-sm d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
                                     <i class="far fa-heart text-dark"></i>
                                 </button>
@@ -238,13 +227,6 @@
                                 @else
                                 <span></span>
                                 @endif
-                                <div class="rating">
-                                    <i class="fas fa-star text-warning"></i>
-                                    <i class="fas fa-star text-warning"></i>
-                                    <i class="fas fa-star text-warning"></i>
-                                    <i class="fas fa-star text-warning"></i>
-                                    <i class="fas fa-star text-warning"></i>
-                                </div>
                             </div>
                             <a href="{{ route('safari.show', $pkg->slug) }}" class="text-decoration-none">
                                 <h5 class="fw-bold mb-3" style="color: #3E2723; font-family: 'Nunito', sans-serif; min-height: 3rem;">{{ tr($pkg->title) }}</h5>
@@ -278,10 +260,11 @@
             <h2 class="display-5 fw-bold mb-4 text-center" style="color: #3E2723; font-family: 'Nunito', sans-serif;" data-aos="fade-up">
                 Featured Destinations
             </h2>
+            <p class="text-center text-muted small mb-4">Wildlife photography is illustrative; exact viewing locations and sightings vary.</p>
             <div class="row g-4">
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
                     <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Serengeti">
+                        <img src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Illustrative safari photograph">
                         <div class="card-body p-3 text-center">
                             <h5 class="fw-bold mb-0" style="color: #3E2723;">Serengeti National Park</h5>
                             <small class="text-muted">Great Migration</small>
@@ -290,7 +273,7 @@
                 </div>
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
                     <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Ngorongoro">
+                        <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Illustrative safari photograph">
                         <div class="card-body p-3 text-center">
                             <h5 class="fw-bold mb-0" style="color: #3E2723;">Ngorongoro Crater</h5>
                             <small class="text-muted">World's Wonder</small>
@@ -299,7 +282,7 @@
                 </div>
                 <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
                     <div class="card border-0 rounded-4 shadow-sm overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Tarangire">
+                        <img src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100" style="height: 200px; object-fit: cover;" alt="Illustrative safari photograph">
                         <div class="card-body p-3 text-center">
                             <h5 class="fw-bold mb-0" style="color: #3E2723;">Tarangire National Park</h5>
                             <small class="text-muted">Elephant Paradise</small>
@@ -345,6 +328,7 @@
         </div>
     </section>
 
+    @include('partials.travel_planning', ['planningKey' => 'safari-index'])
     @include('partials.footer')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>

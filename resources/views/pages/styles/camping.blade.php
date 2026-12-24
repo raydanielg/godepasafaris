@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('partials.seo', ['title' => 'Camping Safaris - Go Deep Africa Safari'])
+    @include('partials.seo', ['seoTitle' => config('travel_planning.camping.title'), 'seoDescription' => config('travel_planning.camping.description')])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
@@ -40,6 +40,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'camping'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <style>.text-earth { color: #8b4513; } .btn-earth { background: #8b4513; color: white; border: none; }</style>

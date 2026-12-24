@@ -44,6 +44,15 @@
 
     <section class="py-5">
         <div class="container py-4">
+            <section class="bg-white p-4 rounded-4 shadow-sm mb-4">
+                @if($category === 'safari')
+                    <h2 class="h5 fw-bold">Safari packing essentials</h2><p class="mb-0">Bring easy-to-layer neutral clothing, sun protection, binoculars and a warm layer for early drives. Confirm domestic flight baggage restrictions before settling on your luggage.</p>
+                @elseif($category === 'kilimanjaro')
+                    <h2 class="h5 fw-bold">Prepare for changing altitude and weather</h2><p class="mb-0">Use the <a href="{{ route('kilimanjaro.packing-list') }}">climbing packing checklist</a> and confirm what equipment the trek quote includes. Test your boots and layers before departure.</p>
+                @else
+                    <h2 class="h5 fw-bold">General Tanzania travel checklist</h2><p class="mb-0">Keep passport, visa, travel insurance, airline details, personal medicines and a copy of your itinerary available. The <a href="{{ route('faq') }}">travel FAQs</a> link to official entry and health guidance.</p>
+                @endif
+            </section>
             <div class="row g-4">
                 @forelse($packingLists as $list)
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ $loop->index * 100 }}">

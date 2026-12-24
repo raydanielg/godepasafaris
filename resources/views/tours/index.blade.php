@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Tanzania Safari Tours & Packages — Serengeti, Ngorongoro & Kilimanjaro | Go Deep Africa',
-        'seoDescription' => 'Browse all Tanzania safari tours and Kilimanjaro packages — private, group, budget and luxury trips across the Serengeti, Ngorongoro Crater, Tarangire and beyond. Get a free custom safari quote.',
+        'seoTitle' => config('travel_planning.tours.title'),
+        'seoDescription' => config('travel_planning.tours.description'),
     ])
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
@@ -49,11 +49,11 @@
 
     <div class="container py-5">
         <div class="intro-text mb-5 p-4 bg-white rounded-4 shadow-sm animate__animated animate__fadeInUp">
-            <p class="mb-0 text-muted">Looking for the best Tanzania safari packages? Whether you dream of a classic African safari tour in Tanzania, a luxury private safari in the Serengeti, or a budget-friendly safari trip to Ngorongoro, we've got you covered. Our handpicked safari tours in Tanzania include thrilling wildlife encounters, breathtaking landscapes, and expert local guides who bring every moment to life. From Tanzania safari private tours to group adventures, from short tour safaris in Tanzania to multi-day Tanzania safaris across the country, you’ll find the perfect journey here. If you don’t see the Tanzania safari package you’re looking for, simply request a free custom safari quote — we’ll design a tailor‑made safari Africa Tanzania experience just for you</p>
+            <p class="mb-0 text-muted">Compare the routes below by safari duration, budget, destinations and accommodation. If your dates or travel needs require a different combination, tell us your group size and travel month and request a written USD itinerary quote.</p>
         </div>
 
         <div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeIn">
-            <h5 class="fw-bold mb-0">Showing 1 - {{ $tours->count() }} of 76</h5>
+            <h5 class="fw-bold mb-0" id="tourResultCount" aria-live="polite">{{ $tours->count() }} trips to explore</h5>
             <button class="btn btn-earth d-lg-none rounded-pill px-4" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar" aria-controls="filterSidebar">
                 <i class="fas fa-filter me-2"></i> Filters
             </button>
@@ -98,6 +98,7 @@
         </div>
     </div>
 
+    @include('partials.travel_planning', ['planningKey' => 'tours'])
     @include('partials.footer')
     @include('partials.ai_chatbot')
     
@@ -203,6 +204,8 @@
             .then(response => response.text())
             .then(html => {
                 tourContainer.innerHTML = html;
+                const resultCount = document.getElementById('tourResultCount');
+                if (resultCount) resultCount.textContent = tourContainer.querySelectorAll('.package-card').length + ' trips to explore';
                 tourContainer.style.opacity = '1';
                 // Re-attach event listeners to new elements
                 reattachEventListeners();

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'About Go Deep Africa Safari | Locally-Owned Tanzania Safari Experts in Arusha',
-        'seoDescription' => 'Meet Go Deep Africa Safari, a locally-owned Arusha team crafting authentic Tanzania safaris and Kilimanjaro treks while supporting local communities. Our story, values and expert guides.',
+        'seoTitle' => 'Arusha Safari Tour Operator | Go Deep Africa Safari',
+        'seoDescription' => 'Meet our locally based Arusha safari team. Learn how we plan private Tanzania safaris, Kilimanjaro routes and Zanzibar vacations around your needs.',
     ])
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -20,9 +20,9 @@
     @include('partials.header')
 
     <!-- Page Header -->
-    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset('images/images/4-Kilimanjaro-Jane-at-summit-SC_JW.jpg') }}');">
+    <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset('images/editorial/savanna-sunset.jpg') }}');">
         <div class="container">
-            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">About Us</h1>
+            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">Meet Our Arusha Safari Team</h1>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-white">Home</a></li>
@@ -41,12 +41,12 @@
                     <h2 class="display-5 fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">A Journey Born from Passion</h2>
                     <p class="lead text-dark fw-bold mb-4">Go Deep Africa Safari was born out of a passion for the raw, untamed beauty of Tanzania.</p>
                     <p class="mb-4">Based in Arusha, the gateway to Africa's most iconic wildlife destinations, we are a locally owned tour operator dedicated to providing authentic and immersive safari experiences. Our founders, born and raised in the shadow of Mount Kilimanjaro, envisioned a company that doesn't just "show" Africa, but allows travelers to "Go Deep" into its soul.</p>
-                    <p class="mb-4">Our team of expert guides has spent decades exploring the Serengeti, Ngorongoro, and the peaks of Kilimanjaro. We understand that a safari is more than just a holiday—it's a transformative experience that stays with you forever.</p>
+                    <p class="mb-4">We help travelers explore the Serengeti, Ngorongoro, and Kilimanjaro. We understand that a safari is more than just a holiday—it's a transformative experience that stays with you forever.</p>
                     <div class="row g-4 mt-2">
                         <div class="col-6">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="fas fa-check-circle text-earth"></i>
-                                <span class="fw-bold">100% Local Guides</span>
+                                <span class="fw-bold">Local Guides</span>
                             </div>
                         </div>
                         <div class="col-6">
@@ -59,8 +59,8 @@
                 </div>
                 <div class="col-lg-6 animate__animated animate__fadeInRight position-relative">
                     <div class="image-stack">
-                        <img src="{{ asset('images/images/4GyurGeCrKkxo9FvCd8bnc-1000-80.jpg') }}" alt="Safari Experience" class="img-fluid rounded-4 shadow-lg main-img">
-                        <img src="{{ asset('images/images/3-Days-Serengeti-Balloon-Safaris.webp') }}" alt="Balloon Safari" class="img-fluid rounded-4 shadow-lg sub-img d-none d-md-block">
+                        <img src="{{ asset('images/editorial/elephant-herd.jpg') }}" alt="Safari Experience" class="img-fluid rounded-4 shadow-lg main-img">
+                        <img src="{{ asset('images/editorial/zebra-herd.jpg') }}" alt="Zebras in the plains" class="img-fluid rounded-4 shadow-lg sub-img d-none d-md-block">
                     </div>
                 </div>
             </div>
@@ -103,7 +103,7 @@
                             </div>
                             <div>
                                 <h5 class="fw-bold mb-1">High-Altitude Trekking</h5>
-                                <p class="text-muted">Our mountain guides are certified and highly trained in altitude safety and first aid.</p>
+                                <p class="text-muted">Ask about your guide, safety planning and acclimatization for your chosen trek.</p>
                             </div>
                         </div>
                         <div class="d-flex gap-3 mb-4">
@@ -127,7 +127,7 @@
                     </div>
                 </div>
                 <div class="col-lg-6 animate__animated animate__fadeInLeft">
-                    <img src="{{ asset('images/images/Elephants Maryam Laura Moazedi.jpg') }}" alt="Expertise" class="img-fluid rounded-4 shadow-lg">
+                    <img src="{{ asset('images/editorial/elephant.jpg') }}" alt="Expertise" class="img-fluid rounded-4 shadow-lg">
                 </div>
             </div>
         </div>
@@ -232,7 +232,7 @@
                             </h2>
                             <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
                                 <div class="accordion-body">
-                                    The best time for wildlife viewing is during the dry season from late June to October. For the Great Migration, July to September is peak. Kilimanjaro can be climbed year-round, but January-March and June-October offer the best weather.
+                                    The dry-season months of June to October are popular for wildlife viewing. The Great Migration moves through different parts of the Serengeti ecosystem throughout the year; crossings are unpredictable. January to March and June to October are commonly chosen climbing periods, but mountain weather varies.
                                 </div>
                             </div>
                         </div>
@@ -244,7 +244,7 @@
                             </h2>
                             <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
                                 <div class="accordion-body">
-                                    Most visitors require a visa. You can obtain an e-visa online before your trip or a visa on arrival at major airports like Kilimanjaro International (JRO) or Dar es Salaam (DAR).
+                                    Entry rules depend on your passport. For US passport holders traveling as tourists, Tanzania’s Immigration Department currently specifies a multiple-entry visa. Check the <a href="https://visa.immigration.go.tz/guidelines">official visa guidance</a> before booking.
                                 </div>
                             </div>
                         </div>

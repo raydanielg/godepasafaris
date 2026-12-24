@@ -81,11 +81,12 @@ class AdminBookingToolsTest extends TestCase
     public function test_test_notification_goes_to_both_configured_inboxes(): void
     {
         Mail::fake();
+        config(['mail.booking_recipients' => ['office@example.invalid', 'owner@example.invalid']]);
 
         $recipients = config('mail.booking_recipients');
         $this->assertIsArray($recipients);
-        $this->assertContains('info@godeepafricasafari.com', $recipients);
-        $this->assertContains('exaudlaizer501@gmail.com', $recipients);
+        $this->assertContains('office@example.invalid', $recipients);
+        $this->assertContains('owner@example.invalid', $recipients);
 
         $response = $this->actingAs($this->admin())
             ->post(route('admin.bookings.test-email'), [], ['Accept' => 'application/json']);
@@ -93,14 +94,15 @@ class AdminBookingToolsTest extends TestCase
         $response->assertOk()->assertJson(['success' => true]);
 
         Mail::assertSent(BookingInquiry::class, function ($mail) {
-            return $mail->hasTo('info@godeepafricasafari.com')
-                && $mail->hasTo('exaudlaizer501@gmail.com');
+            return $mail->hasTo('office@example.invalid')
+                && $mail->hasTo('owner@example.invalid');
         });
     }
 
     public function test_public_booking_notifies_both_inboxes_and_customer(): void
     {
         Mail::fake();
+        config(['mail.booking_recipients' => ['office@example.invalid', 'owner@example.invalid']]);
 
         // Build a form-timing token dated a few seconds ago so it clears the
         // "submitted too fast" gate (a real visitor takes longer than 3s).
@@ -110,7 +112,7 @@ class AdminBookingToolsTest extends TestCase
 
         $this->from('/')->post('/booking/store', [
             'name'               => 'Real Customer',
-            'email'              => 'real@customer.example',
+            'email'              => 'guest@example.invalid',
             'phone_country_code' => '+255',
             'phone'              => '700000000',
             'travel_date'        => now()->addMonths(2)->toDateString(),
@@ -121,17 +123,17 @@ class AdminBookingToolsTest extends TestCase
         ])->assertRedirect('/');
 
         // Saved to the bookings system.
-        $this->assertDatabaseHas('bookings', ['email' => 'real@customer.example']);
+        $this->assertDatabaseHas('bookings', ['email' => 'guest@example.invalid']);
 
         // Company notification sent to BOTH configured inboxes.
         Mail::assertSent(BookingInquiry::class, function ($mail) {
-            return $mail->hasTo('info@godeepafricasafari.com')
-                && $mail->hasTo('exaudlaizer501@gmail.com');
+            return $mail->hasTo('office@example.invalid')
+                && $mail->hasTo('owner@example.invalid');
         });
 
         // Customer gets their confirmation ("your booking has been sent").
         Mail::assertSent(\App\Mail\CustomerConfirmation::class, function ($mail) {
-            return $mail->hasTo('real@customer.example');
+            return $mail->hasTo('guest@example.invalid');
         });
     }
 

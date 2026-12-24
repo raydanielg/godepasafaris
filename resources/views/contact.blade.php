@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Contact Go Deep Africa Safari | Arusha, Tanzania',
-        'seoDescription' => 'Talk to our Arusha-based safari team about Tanzania safaris, Kilimanjaro treks and Zanzibar. Call, WhatsApp or send an enquiry and we reply within 24 hours.',
+        'seoTitle' => 'Request a Tanzania Safari Quote | Contact Go Deep Africa',
+        'seoDescription' => 'Contact our Arusha team for a custom Tanzania safari, Kilimanjaro climb or Zanzibar vacation. Share dates, group size and lodging preferences for a quote.',
         'seoKeywords' => 'contact Go Deep Africa Safari, Tanzania safari enquiry, Arusha tour operator contact',
     ])
     <!-- Favicon -->
@@ -25,7 +25,7 @@
     <!-- Page Header -->
     <section class="page-header animate__animated animate__fadeIn" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{{ asset('images/images/4GyurGeCrKkxo9FvCd8bnc-1000-80.jpg') }}');">
         <div class="container">
-            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">Contact Us</h1>
+            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">Plan Your Tanzania Safari With Us</h1>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-white">Home</a></li>
@@ -137,7 +137,7 @@
                             </h2>
                             <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#contactFaq">
                                 <div class="accordion-body">
-                                    Booking is simple! Start by sending us an inquiry through our contact form or directly via WhatsApp. One of our safari specialists will get back to you within 24 hours to discuss your preferences and help you create a tailored itinerary. Once you're happy with the plan, we'll guide you through the secure booking process.
+                                    Send an inquiry with your preferred dates, departure airport, group size and accommodation tier. We will discuss the details and provide a written itinerary with availability, cost, inclusions and next steps before you confirm a booking.
                                 </div>
                             </div>
                         </div>
@@ -149,7 +149,7 @@
                             </h2>
                             <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#contactFaq">
                                 <div class="accordion-body">
-                                    We understand that plans can change. Our cancellation policy is designed to be as flexible as possible while respecting our commitments to local lodges and staff. Generally, cancellations made more than 60 days before departure receive a full refund minus a small administrative fee. Detailed terms are provided during the booking stage.
+                                    Cancellation terms depend on the arrangements confirmed for your trip. Read our <a href="{{ route('terms') }}">booking terms</a> and ask for any lodge, flight or park-specific conditions in your written quotation before paying a deposit.
                                 </div>
                             </div>
                         </div>
@@ -161,7 +161,7 @@
                             </h2>
                             <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#contactFaq">
                                 <div class="accordion-body">
-                                    Tanzania is one of Africa's most peaceful and stable countries. We prioritize your safety above all else. All our guides are highly trained in safety protocols, and we use well-maintained 4x4 vehicles. We also provide 24/7 support throughout your entire stay in Tanzania.
+                                    Ask us about your assigned guide, vehicle, transfer arrangements and emergency contacts before travel. Review current <a href="https://travel.state.gov/en/international-travel/travel-advisories/tanzania.html">US travel advice for Tanzania</a> and arrange suitable travel insurance, including medical and evacuation coverage for your planned activities.
                                 </div>
                             </div>
                         </div>

@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
-        $seoTitle = 'Tanzania Safari Destinations — National Parks & Circuits | Go Deep Africa';
-        $seoDescription = "Explore Tanzania's top safari destinations — Serengeti, Ngorongoro Crater, Tarangire, Lake Manyara, Zanzibar and more across the Northern, Southern and Western circuits.";
+        $seoTitle = config('travel_planning.destinations.title');
+        $seoDescription = config('travel_planning.destinations.description');
     @endphp
     @include('partials.seo')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -92,9 +92,12 @@
     <section class="py-5 bg-light">
         <div class="container py-4">
             <div class="row g-0 featured-card shadow-lg" data-aos="fade-up">
-                <div class="col-lg-7">
+                <div class="col-lg-7 position-relative">
                     <img src="{{ $featured->display_image }}"
-                         class="w-100 h-100 object-fit-cover" style="min-height: 450px;" alt="{{ $featured->name }}" loading="lazy" decoding="async">
+                         class="w-100 h-100 object-fit-cover" style="min-height: 450px;" alt="{{ $featured->featured_image ? $featured->name : 'Illustrative destination photograph' }}" loading="lazy" decoding="async">
+                    @unless($featured->featured_image)
+                        <small class="position-absolute bottom-0 start-0 m-2 px-2 py-1 rounded bg-dark text-white">Illustrative image</small>
+                    @endunless
                 </div>
                 <div class="col-lg-5 d-flex align-items-center">
                     <div class="p-5 w-100" style="background: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);">
@@ -208,7 +211,10 @@
                     <div class="destination-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
                         <div class="position-relative overflow-hidden" style="height: 250px;">
                             <img src="{{ $destination->display_image }}"
-                                 class="card-img w-100 h-100 object-fit-cover" alt="{{ $destination->name }}" loading="lazy" decoding="async">
+                                 class="card-img w-100 h-100 object-fit-cover" alt="{{ $destination->featured_image ? $destination->name : 'Illustrative destination photograph' }}" loading="lazy" decoding="async">
+                            @unless($destination->featured_image)
+                                <small class="position-absolute bottom-0 start-0 m-2 px-2 py-1 rounded bg-dark text-white">Illustrative image</small>
+                            @endunless
                             @if($destination->badge)
                             <div class="position-absolute top-0 end-0 m-3">
                                 <span class="badge" style="background: {{ $destination->badge_color == 'danger' ? '#dc3545' : ($destination->badge_color == 'warning' ? '#ffc107' : '#6c757d') }}; color: {{ $destination->badge_color == 'warning' ? '#000' : '#fff' }};">
@@ -271,6 +277,7 @@
         </div>
     </section>
 
+    @include('partials.travel_planning', ['planningKey' => 'destinations'])
     @include('partials.footer')
     
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

@@ -45,6 +45,7 @@ class PackingListController extends Controller
             'general' => 'General Travel',
         ];
 
+        abort_unless(isset($categoryNames[$category]) || $packingLists->isNotEmpty(), 404);
         $categoryTitle = $categoryNames[$category] ?? ucfirst($category);
 
         return view('pages.packing-list.category', compact('packingLists', 'category', 'categoryTitle'));

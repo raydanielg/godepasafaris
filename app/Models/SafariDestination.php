@@ -33,6 +33,7 @@ class SafariDestination extends Model
 
     protected $appends = ['display_image', 'hero_display_image'];
 
+    // Historical destination images are illustrative unless an admin supplies a verified photograph.
     private static array $fallbackImages = [
         'serengeti'         => 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1200&q=80',
         'ngorongoro'        => 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1200&q=80',

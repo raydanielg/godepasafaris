@@ -19,8 +19,8 @@
     @include('partials.header')
     <div class="container py-5 mt-5">
         <div class="text-center mb-5">
-            <h1 class="display-4 fw-bold">How It Works</h1>
-            <p class="text-muted">Your journey from dream to destination in 4 simple steps.</p>
+            <h1 class="display-4 fw-bold">How to Book Your Tanzania Safari</h1>
+            <p class="text-muted">From choosing an itinerary to confirming your travel arrangements in four clear steps.</p>
         </div>
         
         <div class="row g-4">
@@ -28,28 +28,28 @@
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
                     <div class="step-number mx-auto">1</div>
                     <h4 class="fw-bold">Explore & Choose</h4>
-                    <p class="text-muted small">Browse our curated safari and trekking packages to find your perfect adventure.</p>
+                    <p class="text-muted small">Compare the number of safari days, locations, travel dates and accommodation options. <a href="{{ route('tours.all') }}">Explore itineraries</a>.</p>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
                     <div class="step-number mx-auto">2</div>
                     <h4 class="fw-bold">Send Inquiry</h4>
-                    <p class="text-muted small">Fill out our quick inquiry form or chat with us on WhatsApp to discuss your details.</p>
+                    <p class="text-muted small">Send your approximate dates, total party size, arrival airport and budget range. Your inquiry is a request, not a booking confirmation.</p>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
                     <div class="step-number mx-auto">3</div>
                     <h4 class="fw-bold">Customize & Confirm</h4>
-                    <p class="text-muted small">Our experts will tailor the itinerary to your needs. Once happy, confirm with a deposit.</p>
+                    <p class="text-muted small">Review the written itinerary, available dates, US-dollar quote, inclusions, exclusions and cancellation conditions. Confirm only when you agree to the quoted terms.</p>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 text-center">
                     <div class="step-number mx-auto">4</div>
                     <h4 class="fw-bold">Start Adventure</h4>
-                    <p class="text-muted small">Pack your bags! We'll meet you at the airport and start your once-in-a-lifetime experience.</p>
+                    <p class="text-muted small">Confirm your pick-up details and emergency contacts, then prepare your travel documents and insurance. Check the <a href="{{ route('packing-list.index') }}">packing list</a>.</p>
                 </div>
             </div>
         </div>

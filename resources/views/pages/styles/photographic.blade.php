@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
-        'seoTitle' => 'Photographic Safaris in Tanzania | Capture the Wild | Go Deep Africa',
-        'seoDescription' => 'Photographic safaris designed for great light, low angles and unhurried sightings across Tanzania. Capture the Great Migration and Big Five with Go Deep Africa Safari.',
+        'seoTitle' => config('travel_planning.photographic.title'),
+        'seoDescription' => config('travel_planning.photographic.description'),
     ])
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -22,7 +22,7 @@
 
     <!-- Hero Section -->
     <section class="position-relative" style="min-height: 60vh;">
-        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(62,39,35,0.7)), url('{{ bg('bg_style_photographic', 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80') }}'); background-size: cover; background-position: center;"></div>
+        <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(62,39,35,0.7)), url('{{ bg('bg_style_photographic', 'images/editorial/savanna-sunset.jpg') }}'); background-size: cover; background-position: center;"></div>
         <div class="container position-relative text-white d-flex flex-column justify-content-center" style="min-height: 60vh;">
             <h1 class="display-3 fw-bold mb-3" style="font-family: 'Nunito', sans-serif;">Photographic Safaris</h1>
             <p class="lead fs-4 mb-4">Capture the Untamed Beauty of Africa</p>
@@ -41,16 +41,16 @@
                 <div class="col-lg-6" data-aos="fade-right">
                     <h2 class="display-5 fw-bold mb-4" style="font-family: 'Nunito', sans-serif; color: #3E2723;">Focus on the Perfect Shot</h2>
                     <p class="lead text-muted mb-4">Our Photographic Safaris are specialized journeys designed for both amateur and professional photographers. We provide the patience, expertise, and equipment necessary to capture Africa's wildlife in its most stunning moments.</p>
-                    <p class="text-muted mb-4">We use specially modified 4x4 vehicles with 360-degree views and lower mounts for the perfect angle. Our guides are trained to position the vehicle according to the light and animal behavior, ensuring you never miss a beat.</p>
+                    <p class="text-muted mb-4">Tell our team your photography objectives. Ask about vehicle configuration, equipment support and route flexibility before booking.</p>
                     <ul class="list-unstyled">
-                        <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Customized vehicles for photography</li>
-                        <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Expert photography guides</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Discuss vehicle arrangements</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Discuss guide requirements</li>
                         <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Golden hour scheduling</li>
-                        <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Bean bags and lens support</li>
+                        <li class="mb-3"><i class="fas fa-check-circle text-earth me-3"></i>Ask about equipment support</li>
                     </ul>
                 </div>
                 <div class="col-lg-6" data-aos="fade-left">
-                    <img src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&w=1200&q=80" class="img-fluid rounded-4 shadow-lg" alt="Wildlife Photography">
+                    <img src="{{ asset('images/editorial/cheetah.jpg') }}" class="img-fluid rounded-4 shadow-lg" alt="Wildlife Photography">
                 </div>
             </div>
         </div>
@@ -100,60 +100,60 @@
         <div class="container py-4">
             <div class="text-center mb-5">
                 <h2 class="display-5 fw-bold mb-3" style="font-family: 'Nunito', sans-serif; color: #3E2723;">Capture These Moments</h2>
-                <p class="text-muted">Stunning wildlife photography opportunities await you</p>
+                <p class="text-muted">Wildlife photographs from our tour library. Locations and sightings vary by itinerary.</p>
             </div>
             <div class="row g-4">
                 <div class="col-md-6 col-lg-4" data-aos="fade-up">
                     <div class="position-relative overflow-hidden rounded-4 shadow-lg" style="height: 300px;">
-                        <img src="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=800&q=80" class="w-100 h-100 object-fit-cover" alt="Lion in Serengeti">
+                        <img src="{{ asset('images/editorial/lioness.jpg') }}" class="w-100 h-100 object-fit-cover" alt="Lioness walking">
                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
-                            <h5 class="text-white fw-bold mb-0">Big Cats of the Serengeti</h5>
-                            <small class="text-white-75">Lions, leopards, and cheetahs in action</small>
+                            <h5 class="text-white fw-bold mb-0">Big Cats</h5>
+                            <small class="text-white-75">Watch for natural wildlife behavior</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
                     <div class="position-relative overflow-hidden rounded-4 shadow-lg" style="height: 300px;">
-                        <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80" class="w-100 h-100 object-fit-cover" alt="Elephants">
+                        <img src="{{ asset('images/editorial/elephant-herd.jpg') }}" class="w-100 h-100 object-fit-cover" alt="Elephants">
                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
                             <h5 class="text-white fw-bold mb-0">Majestic Elephants</h5>
-                            <small class="text-white-75">Tarangire and Ngorongoro herds</small>
+                            <small class="text-white-75">Observe elephant families</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
                     <div class="position-relative overflow-hidden rounded-4 shadow-lg" style="height: 300px;">
-                        <img src="https://images.unsplash.com/photo-1621414050946-6e2f5a96b4aa?auto=format&fit=crop&w=800&q=80" class="w-100 h-100 object-fit-cover" alt="Kilimanjaro">
+                        <img src="{{ asset('images/editorial/savanna-sunset.jpg') }}" class="w-100 h-100 object-fit-cover" alt="Acacia silhouette at sunset">
                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
-                            <h5 class="text-white fw-bold mb-0">Kilimanjaro Landscapes</h5>
-                            <small class="text-white-75">Dramatic mountain backdrops</small>
+                            <h5 class="text-white fw-bold mb-0">Golden Landscapes</h5>
+                            <small class="text-white-75">Find beautiful evening light</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
                     <div class="position-relative overflow-hidden rounded-4 shadow-lg" style="height: 300px;">
-                        <img src="https://images.unsplash.com/photo-1604599340287-2042e4dc3a84?auto=format&fit=crop&w=800&q=80" class="w-100 h-100 object-fit-cover" alt="Birds">
+                        <img src="{{ asset('images/editorial/crowned-crane.jpg') }}" class="w-100 h-100 object-fit-cover" alt="Birds">
                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
                             <h5 class="text-white fw-bold mb-0">Bird Photography</h5>
-                            <small class="text-white-75">Lake Manyara's flamingos and more</small>
+                            <small class="text-white-75">Cranes and other birdlife</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="400">
                     <div class="position-relative overflow-hidden rounded-4 shadow-lg" style="height: 300px;">
-                        <img src="https://images.unsplash.com/photo-1504173010664-32509aeebb62?auto=format&fit=crop&w=800&q=80" class="w-100 h-100 object-fit-cover" alt="Giraffes">
+                        <img src="{{ asset('images/editorial/giraffe.jpg') }}" class="w-100 h-100 object-fit-cover" alt="Giraffes">
                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
-                            <h5 class="text-white fw-bold mb-0">Giraffe Silhouettes</h5>
-                            <small class="text-white-75">Against golden sunsets</small>
+                            <h5 class="text-white fw-bold mb-0">Giraffe Portraits</h5>
+                            <small class="text-white-75">Capture texture and expression</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
                     <div class="position-relative overflow-hidden rounded-4 shadow-lg" style="height: 300px;">
-                        <img src="https://images.unsplash.com/photo-1559893126-55d04dc7a90d?auto=format&fit=crop&w=800&q=80" class="w-100 h-100 object-fit-cover" alt="Zebras">
+                        <img src="{{ asset('images/editorial/zebra-herd.jpg') }}" class="w-100 h-100 object-fit-cover" alt="Zebras">
                         <div class="position-absolute bottom-0 start-0 w-100 p-4" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
-                            <h5 class="text-white fw-bold mb-0">Great Migration</h5>
-                            <small class="text-white-75">Millions on the move</small>
+                            <h5 class="text-white fw-bold mb-0">Zebras on the Plains</h5>
+                            <small class="text-white-75">Look for striking herd patterns</small>
                         </div>
                     </div>
                 </div>
@@ -172,6 +172,7 @@
         </div>
     </section>
 
+    @include('partials.travel_planning', ['planningKey' => 'photographic'])
     @include('partials.footer')
     @include('partials.general_inquiry_modal')
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>

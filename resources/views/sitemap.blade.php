@@ -131,6 +131,22 @@
         <changefreq>yearly</changefreq>
     </url>
 
+    @foreach($packingCategories as $category)
+    <url>
+        <loc>{{ route('packing-list.category', $category) }}</loc>
+        <priority>0.5</priority>
+        <changefreq>monthly</changefreq>
+    </url>
+    @endforeach
+
+    @foreach($packingLists as $packingList)
+    <url>
+        <loc>{{ route('packing-list.show', $packingList->slug) }}</loc>
+        @if($packingList->updated_at)<lastmod>{{ $packingList->updated_at->tz('UTC')->toAtomString() }}</lastmod>@endif
+        <priority>0.5</priority>
+    </url>
+    @endforeach
+
     @foreach($styles as $style)
     <url>
         <loc>{{ route('styles.' . $style) }}</loc>
@@ -164,7 +180,7 @@
     @foreach($safaris as $safari)
     <url>
         <loc>{{ route('safari.show', $safari->slug) }}</loc>
-        <lastmod>{{ $safari->updated_at->tz('UTC')->toAtomString() }}</lastmod>
+        @if($safari->updated_at)<lastmod>{{ $safari->updated_at->tz('UTC')->toAtomString() }}</lastmod>@endif
         <priority>0.8</priority>
     </url>
     @endforeach
@@ -172,15 +188,22 @@
     @foreach($kilis as $kili)
     <url>
         <loc>{{ route('kilimanjaro.show', $kili->slug) }}</loc>
-        <lastmod>{{ $kili->updated_at->tz('UTC')->toAtomString() }}</lastmod>
+        @if($kili->updated_at)<lastmod>{{ $kili->updated_at->tz('UTC')->toAtomString() }}</lastmod>@endif
         <priority>0.8</priority>
     </url>
     @endforeach
 
+    <url>
+        <loc>{{ route('blog.show', 'discover-arusha') }}</loc>
+        <priority>0.7</priority>
+        <changefreq>monthly</changefreq>
+    </url>
+
     @foreach($posts as $post)
+    @continue($post->slug === 'discover-arusha')
     <url>
         <loc>{{ route('blog.show', $post->slug) }}</loc>
-        <lastmod>{{ $post->updated_at->tz('UTC')->toAtomString() }}</lastmod>
+        @if($post->updated_at)<lastmod>{{ $post->updated_at->tz('UTC')->toAtomString() }}</lastmod>@endif
         <priority>0.7</priority>
     </url>
     @endforeach

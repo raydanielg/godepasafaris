@@ -25,6 +25,30 @@ Route::redirect('/blog/the-great-migration-natures-greatest-show', '/blog', 301)
 // Old "/pages/*" footer paths -> their current top-level routes.
 Route::redirect('/pages/help-center', '/help-center', 301);
 
+// Defensive fallback for old indexed /public URLs when the web server does not
+// apply the Apache THE_REQUEST redirect (for example the local PHP server).
+// Never catch POSTs or turn unknown destinations into a homepage soft 404.
+Route::get('/public/{legacy?}', function (\Illuminate\Http\Request $request, ?string $legacy = null) {
+    $legacy = $legacy ?? '';
+    abort_if(
+        str_starts_with($legacy, '/') || str_contains($legacy, '//') ||
+        str_contains($legacy, '\\') || str_contains($legacy, '%') ||
+        preg_match('/[\x00-\x20\x7f?#]/', $legacy) ||
+        preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $legacy),
+        404
+    );
+
+    // Normalize repeated prefixes instead of introducing a redirect chain.
+    while ($legacy === 'public' || str_starts_with($legacy, 'public/')) {
+        $legacy = $legacy === 'public' ? '' : substr($legacy, 7);
+    }
+    $path = '/' . implode('/', array_map('rawurlencode', explode('/', rtrim($legacy, '/'))));
+    $query = $request->getQueryString();
+
+    // A relative Location always stays on the same origin.
+    return new \Illuminate\Http\RedirectResponse($path . ($query ? '?' . $query : ''), 301);
+})->where('legacy', '.*');
+
 Route::get('/', [App\Http\Controllers\WelcomeController::class, 'index'])->name('welcome');
 
 Route::get('/impact', [App\Http\Controllers\WelcomeController::class, 'impact'])->name('impact');
@@ -36,6 +60,7 @@ Route::get('/about', function () {
 Route::get('/all-tours', [App\Http\Controllers\TourController::class, 'index'])->name('tours.all');
 
 Route::get('/blog', [App\Http\Controllers\BlogController::class, 'index'])->name('blog');
+Route::get('/blog/media/{filename}', [App\Http\Controllers\BlogController::class, 'media'])->where('filename', '[0-9a-f-]{36}\.(jpg|png|gif|webp)')->withoutMiddleware('web')->name('blog.media');
 Route::get('/blog/{slug}', [App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 Route::post('/blog/{id}/comment', [App\Http\Controllers\BlogController::class, 'comment'])->name('blog.comment');
 
@@ -116,13 +141,15 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/kili-packages/{package}', [App\Http\Controllers\Admin\DashboardController::class, 'deleteKili'])->name('admin.kilimanjaro.delete');
 
     // Blog Posts
-    Route::get('/admin/posts', [App\Http\Controllers\Admin\DashboardController::class, 'posts'])->name('admin.posts');
-    Route::get('/admin/posts/create', [App\Http\Controllers\Admin\DashboardController::class, 'createPost'])->name('admin.posts.create');
-    Route::post('/admin/posts', [App\Http\Controllers\Admin\DashboardController::class, 'storePost'])->name('admin.posts.store');
-    Route::get('/admin/posts/{post}/edit', [App\Http\Controllers\Admin\DashboardController::class, 'editPost'])->name('admin.posts.edit');
-    Route::put('/admin/posts/{post}', [App\Http\Controllers\Admin\DashboardController::class, 'updatePost'])->name('admin.posts.update');
-    Route::delete('/admin/posts/{post}', [App\Http\Controllers\Admin\DashboardController::class, 'deletePost'])->name('admin.posts.delete');
-    Route::post('/admin/posts/upload-image', [App\Http\Controllers\Admin\DashboardController::class, 'uploadEditorImage'])->name('admin.posts.image.upload');
+    Route::get('/admin/posts', [App\Http\Controllers\Admin\BlogPostController::class, 'posts'])->name('admin.posts');
+    Route::get('/admin/posts/create', [App\Http\Controllers\Admin\BlogPostController::class, 'createPost'])->name('admin.posts.create');
+    Route::post('/admin/posts', [App\Http\Controllers\Admin\BlogPostController::class, 'storePost'])->name('admin.posts.store');
+    Route::get('/admin/posts/discover-arusha', [App\Http\Controllers\Admin\BlogPostController::class, 'editGuide'])->name('admin.posts.guide.edit');
+    Route::put('/admin/posts/discover-arusha', [App\Http\Controllers\Admin\BlogPostController::class, 'updateGuide'])->name('admin.posts.guide.update');
+    Route::get('/admin/posts/{post}/edit', [App\Http\Controllers\Admin\BlogPostController::class, 'editPost'])->name('admin.posts.edit');
+    Route::put('/admin/posts/{post}', [App\Http\Controllers\Admin\BlogPostController::class, 'updatePost'])->name('admin.posts.update');
+    Route::delete('/admin/posts/{post}', [App\Http\Controllers\Admin\BlogPostController::class, 'deletePost'])->name('admin.posts.delete');
+    Route::post('/admin/posts/upload-image', [App\Http\Controllers\Admin\BlogPostController::class, 'uploadEditorImage'])->name('admin.posts.image.upload');
     
     // User Management
     Route::get('/admin/users', [App\Http\Controllers\Admin\DashboardController::class, 'users'])->name('admin.users');
@@ -256,7 +283,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/cultural-activities/{activity}', [App\Http\Controllers\Admin\CulturalController::class, 'destroyActivity'])->name('admin.cultural.activities.destroy');
 });
 
-Route::post('/booking/store', [App\Http\Controllers\SafariController::class, 'storeBooking'])->middleware(['throttle:8,1', 'block.suspicious'])->name('booking.store');
+Route::post('/booking/store', [App\Http\Controllers\SafariController::class, 'storeBooking'])->middleware(['throttle:web-bookings', 'block.suspicious'])->name('booking.store');
 
 Route::get('/kilimanjaro', [App\Http\Controllers\KilimanjaroController::class, 'index'])->name('kilimanjaro');
 Route::get('/kilimanjaro/why-us', function () { return view('pages.kilimanjaro.why-us'); })->name('kilimanjaro.why-us');
@@ -272,7 +299,7 @@ Route::get('/kilimanjaro/articles', function () { return view('pages.kilimanjaro
 Route::get('/kilimanjaro/other-mountains', function () { return view('pages.kilimanjaro.other-mountains'); })->name('kilimanjaro.other-mountains');
 Route::get('/kilimanjaro/{slug}', [App\Http\Controllers\KilimanjaroController::class, 'show'])->name('kilimanjaro.show');
 Route::get('/kilimanjaro/route/{slug}', [App\Http\Controllers\KilimanjaroController::class, 'routeShow'])->name('kilimanjaro.route.show');
-Route::post('/kilimanjaro/{id}/enquire', [App\Http\Controllers\KilimanjaroController::class, 'enquire'])->middleware(['throttle:8,1', 'block.suspicious'])->name('kilimanjaro.enquire');
+Route::post('/kilimanjaro/{id}/enquire', [App\Http\Controllers\KilimanjaroController::class, 'enquire'])->middleware(['throttle:web-bookings', 'block.suspicious'])->name('kilimanjaro.enquire');
 
 Route::get('/destinations', [App\Http\Controllers\SafariDestinationController::class, 'index'])->name('destinations');
 Route::get('/destinations/{slug}', [App\Http\Controllers\SafariDestinationController::class, 'show'])->name('destinations.show');
@@ -290,7 +317,7 @@ Route::get('/cultural-safari/{cultural}', [App\Http\Controllers\CulturalControll
 
 Route::get('/safari', [App\Http\Controllers\SafariController::class, 'index'])->name('safari');
 Route::get('/safari/{slug}', [App\Http\Controllers\SafariController::class, 'show'])->name('safari.show');
-Route::post('/safari/{id}/enquire', [App\Http\Controllers\SafariController::class, 'enquire'])->middleware(['throttle:8,1', 'block.suspicious'])->name('safari.enquire');
+Route::post('/safari/{id}/enquire', [App\Http\Controllers\SafariController::class, 'enquire'])->middleware(['throttle:web-bookings', 'block.suspicious'])->name('safari.enquire');
 
 Auth::routes(['register' => false]);
 

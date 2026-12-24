@@ -1,10 +1,23 @@
 User-agent: *
 Allow: /
-
-# Keep private/admin & auth areas out of the index
 Disallow: /admin
 Disallow: /login
 Disallow: /home
+Disallow: /register
+Disallow: /password
+Disallow: /api/
+Disallow: /clear-cache
+Disallow: /clear-all-cache
+
+# Public search results only. Keep the same private-area exclusions.
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /home
+Disallow: /register
+Disallow: /password
+Disallow: /api/
 Disallow: /clear-cache
 Disallow: /clear-all-cache
 

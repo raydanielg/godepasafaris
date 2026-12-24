@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.seo', [
         'seoTitle' => 'Tanzania Safari Packing List: What to Pack',
-        'seoDescription' => 'What to pack for a Tanzania safari and Kilimanjaro trek - clothing, colours, camera gear, medication and bush-flight luggage limits, organised by category.',
+        'seoDescription' => 'Prepare for a Tanzania safari or Kilimanjaro trek with packing checklists for clothing, shoes, camera gear, travel documents and light luggage.',
         'seoKeywords' => 'safari packing list, what to pack for Tanzania safari, Tanzania safari clothing, safari luggage',
         'seoSchema' => json_encode([[
             '@context' => 'https://schema.org',
@@ -105,6 +105,14 @@
         </div>
     </section>
 
+    <section class="container py-4">
+        <h2 class="h3 fw-bold" style="color:#3e2723">What to pack for a Tanzania safari vacation</h2>
+        <div class="row g-3">
+            <div class="col-md-4"><h3 class="h5">Clothing & footwear</h3><p>Pack neutral-colored, breathable layers, a warm early-morning layer, comfortable shoes and sun protection. For trekking, use the dedicated <a href="{{ route('kilimanjaro.packing-list') }}">Kilimanjaro list</a>.</p></div>
+            <div class="col-md-4"><h3 class="h5">Luggage & electronics</h3><p>Carry binoculars, camera batteries and chargers. Check the baggage allowance and any soft-bag rules with your domestic carrier before departure.</p></div>
+            <div class="col-md-4"><h3 class="h5">Documents & health</h3><p>Keep passport, visa and insurance details accessible. Pack personal medicines in accordance with entry rules; consult <a href="https://wwwnc.cdc.gov/travel/destinations/traveler/none/tanzania">CDC travel guidance</a> and your clinician.</p></div>
+        </div>
+    </section>
     <!-- All Packing Lists -->
     <section class="py-5">
         <div class="container py-4">

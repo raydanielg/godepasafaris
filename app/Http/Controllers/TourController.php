@@ -10,7 +10,7 @@ class TourController extends Controller
 {
     public function index(Request $request)
     {
-        $safariQuery = SafariPackage::query();
+        $safariQuery = SafariPackage::query()->where('is_active', true);
         $kiliQuery = KilimanjaroPackage::query();
 
         // Price Filter
