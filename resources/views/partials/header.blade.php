@@ -36,19 +36,19 @@
     </div>
 
     <!-- Bottom Header: Navigation Menu & Logo with Mega Menu -->
-    <nav class="bottom-header sticky-top navbar navbar-expand-xxl navbar-light shadow-sm py-2 animate__animated animate__fadeIn mx-lg-3 mt-lg-3 rounded-pill" style="background-color: #fdfaf5;">
+    <nav class="bottom-header sticky-top navbar navbar-expand-lg navbar-light shadow-sm py-2 animate__animated animate__fadeIn mx-lg-3 mt-lg-3 rounded-pill" style="background-color: #fdfaf5;">
         <div class="container-fluid px-lg-3">
             <a href="{{ url('/') }}" class="navbar-brand me-3">
                 <img src="{{ asset('images/logo/logo.png') }}" alt="Go Deep Africa Safari" style="max-height: 55px; width: auto;">
             </a>
 
-            <a href="{{ route('blog.show', 'discover-arusha') }}" class="arusha-quick-nav d-xxl-none ms-auto me-2{{ Request::is('blog/discover-arusha') ? ' active' : '' }}" @if(Request::is('blog/discover-arusha')) aria-current="page" @endif aria-label="{{ __('messages.nav.discover_arusha') }}">
+            <a href="{{ route('blog.show', 'discover-arusha') }}" class="arusha-quick-nav d-lg-none ms-auto me-2{{ Request::is('blog/discover-arusha') ? ' active' : '' }}" @if(Request::is('blog/discover-arusha')) aria-current="page" @endif aria-label="{{ __('messages.nav.discover_arusha') }}">
                 {{ __('messages.nav.arusha') }}
             </a>
-            <a href="#" class="btn btn-earth btn-sm rounded-pill fw-bold text-white me-2 d-none d-sm-inline-flex d-xxl-none align-items-center" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
+            <a href="#" class="btn btn-earth btn-sm rounded-pill fw-bold text-white me-2 d-none d-sm-inline-flex d-lg-none align-items-center" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
                 {{ __('messages.nav.inquiry_now') }} <i class="fas fa-paper-plane ms-2 small"></i>
             </a>
-            <button class="mobile-sidebar-toggle d-xxl-none" type="button" id="mobileSidebarToggle" aria-label="Toggle navigation">
+            <button class="mobile-sidebar-toggle d-lg-none" type="button" id="mobileSidebarToggle" aria-label="Toggle navigation">
                 <span class="hamburger-icon">
                     <span></span>
                     <span></span>
@@ -59,12 +59,12 @@
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link {{ Request::is('/') ? 'active' : '' }} px-3" href="{{ url('/') }}" style="color: #3E2723 !important;">{{ __('messages.nav.home') }}</a>
+                        <a class="nav-link {{ Request::is('/') ? 'active' : '' }} px-3" href="{{ url('/') }}">{{ __('messages.nav.home') }}</a>
                     </li>
 
                     <!-- SAFARI Mega Menu -->
                     <li class="nav-item has-mega-menu position-static">
-                        <a class="nav-link {{ Route::is('tours.all') || Route::is('safari*') ? 'active' : '' }} px-3" href="{{ route('tours.all') }}" style="color: #3E2723 !important;" id="safariMegaMenu">
+                        <a class="nav-link {{ Route::is('tours.all') || Route::is('safari*') ? 'active' : '' }} px-3" href="{{ route('tours.all') }}" id="safariMegaMenu">
                             {{ __('messages.nav.safaris') }} <i class="fas fa-chevron-down ms-1 small"></i>
                         </a>
                         @php
@@ -188,7 +188,7 @@
                     
                     <!-- KILIMANJARO Mega Menu -->
                     <li class="nav-item has-mega-menu position-static">
-                        <a class="nav-link {{ Route::is('kilimanjaro*') ? 'active' : '' }} px-3" href="{{ route('kilimanjaro') }}" style="color: #3E2723 !important;" id="kiliMegaMenu">
+                        <a class="nav-link {{ Route::is('kilimanjaro*') ? 'active' : '' }} px-3" href="{{ route('kilimanjaro') }}" id="kiliMegaMenu">
                             {{ __('messages.nav.kilimanjaro') }} <i class="fas fa-chevron-down ms-1 small"></i>
                         </a>
                         @php
@@ -270,7 +270,7 @@
 
                     <!-- DESTINATIONS Mega Menu -->
                     <li class="nav-item has-mega-menu position-static">
-                        <a class="nav-link {{ Route::is('destinations*') ? 'active' : '' }} px-3" href="{{ route('destinations') }}" style="color: #3E2723 !important;" id="destMegaMenu">
+                        <a class="nav-link {{ Route::is('destinations*') ? 'active' : '' }} px-3" href="{{ route('destinations') }}" id="destMegaMenu">
                             {{ __('messages.nav.destinations') }} <i class="fas fa-chevron-down ms-1 small"></i>
                         </a>
                         @php
@@ -390,16 +390,16 @@
                     </li>
                     
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('zanzibar') ? 'active' : '' }} px-3" href="{{ route('zanzibar') }}" style="color: #3E2723 !important;">Zanzibar</a>
+                        <a class="nav-link {{ Route::is('zanzibar') ? 'active' : '' }} px-3" href="{{ route('zanzibar') }}">Zanzibar</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('cultural*') ? 'active' : '' }} px-3" href="{{ route('cultural.index') }}" style="color: #3E2723 !important;">Cultural Safari</a>
+                        <a class="nav-link {{ Route::is('cultural*') ? 'active' : '' }} px-3" href="{{ route('cultural.index') }}">Cultural Safari</a>
                     </li>
 
                     <!-- IMPACT / GIVING BACK Mega Menu -->
                     <li class="nav-item has-mega-menu position-static">
-                        <a class="nav-link {{ Route::is('impact*') ? 'active' : '' }} px-3" href="{{ route('impact') }}" style="color: #3E2723 !important;" id="impactMegaMenu">
+                        <a class="nav-link {{ Route::is('impact*') ? 'active' : '' }} px-3" href="{{ route('impact') }}" id="impactMegaMenu">
                             {{ __('messages.nav.giving_back') }} <i class="fas fa-chevron-down ms-1 small"></i>
                         </a>
                         @php
@@ -485,18 +485,18 @@
                         <a class="nav-link {{ Request::is('blog/discover-arusha') ? 'active' : '' }} px-3" href="{{ route('blog.show', 'discover-arusha') }}" @if(Request::is('blog/discover-arusha')) aria-current="page" @endif>{{ __('messages.nav.discover_arusha') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('blog*') && !Request::is('blog/discover-arusha') ? 'active' : '' }} px-4" href="{{ route('blog') }}" style="color: #3E2723 !important;">{{ __('messages.nav.blog') }}</a>
+                        <a class="nav-link {{ Route::is('blog*') && !Request::is('blog/discover-arusha') ? 'active' : '' }} px-4" href="{{ route('blog') }}">{{ __('messages.nav.blog') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('about') ? 'active' : '' }} px-4" href="{{ route('about') }}" style="color: #3E2723 !important;">{{ __('messages.nav.about') }}</a>
+                        <a class="nav-link {{ Route::is('about') ? 'active' : '' }} px-4" href="{{ route('about') }}">{{ __('messages.nav.about') }}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('contact') ? 'active' : '' }} px-3" href="{{ route('contact') }}" style="color: #3E2723 !important;">{{ __('messages.nav.contact') }}</a>
+                        <a class="nav-link {{ Route::is('contact') ? 'active' : '' }} px-3" href="{{ route('contact') }}">{{ __('messages.nav.contact') }}</a>
                     </li>
                 </ul>
                 
                 <div class="auth-buttons d-flex gap-3 align-items-center">
-                    <div class="d-none d-xxl-block">
+                    <div class="d-none d-lg-block">
                         @include('partials.language_switcher', ['variant' => 'compact'])
                     </div>
                     @auth
@@ -525,7 +525,7 @@
 
                 <style>
                     /* Base Nav Styles - Compact */
-                    .navbar-nav .nav-link {
+                    .main-header .bottom-header .navbar-nav .nav-link {
                         color: #3E2723 !important;
                         font-weight: 600;
                         transition: all 0.3s ease;
@@ -537,13 +537,17 @@
                         justify-content: center;
                         font-size: 0.85rem;
                         white-space: nowrap;
+                        letter-spacing: 0;
+                        border-radius: 6px;
                     }
 
-                    .navbar-nav .nav-link:hover {
-                        color: #8b4513 !important;
+                    .main-header .bottom-header .navbar-nav .nav-link:hover,
+                    .main-header .bottom-header .navbar-nav .nav-link:focus-visible {
+                        background-color: #f3e8d9;
+                        color: #3E2723 !important;
                     }
 
-                    .navbar-nav .nav-link.active {
+                    .main-header .bottom-header .navbar-nav .nav-link.active {
                         background-color: #8b4513 !important;
                         color: #ffffff !important;
                         border-radius: 4px;
@@ -564,7 +568,8 @@
                         margin-left: 4px !important;
                     }
 
-                    .has-mega-menu:hover > .nav-link i.fa-chevron-down {
+                    .has-mega-menu:hover > .nav-link i.fa-chevron-down,
+                    .has-mega-menu:focus-within > .nav-link i.fa-chevron-down {
                         transform: rotate(180deg);
                     }
 
@@ -582,7 +587,8 @@
                         padding-top: 8px;
                     }
 
-                    .has-mega-menu:hover .mega-menu-wrapper {
+                    .has-mega-menu:hover .mega-menu-wrapper,
+                    .has-mega-menu:focus-within .mega-menu-wrapper {
                         opacity: 1;
                         visibility: visible;
                         transform: translateX(-50%) translateY(0);
@@ -712,40 +718,59 @@
                         box-shadow: 0 6px 20px rgba(139, 69, 19, 0.3);
                     }
 
-                    /* Full horizontal menu shows at >=1400px. Distribute the links
-                       evenly and compact them on smaller desktops so all 10 fit. */
-                    .navbar-nav.mx-auto {
+                    /* Desktop navigation stays visible at normal laptop widths.
+                       At compact desktop sizes, put the brand/actions on one row
+                       and use a full-width second row for the original menu. */
+                    .main-header .bottom-header .navbar-nav.mx-auto {
                         flex-wrap: nowrap;
                     }
 
-                    @media (min-width: 1400px) and (max-width: 1499px) {
-                        .navbar-nav .nav-link {
-                            padding: 8px 8px !important;
-                            font-size: 0.8rem;
+                    @media (min-width: 992px) and (max-width: 1799.98px) {
+                        .main-header .bottom-header {
+                            border-radius: 18px !important;
+                        }
+                        .main-header .bottom-header > .container-fluid {
+                            flex-wrap: wrap;
+                            column-gap: 12px;
+                        }
+                        .main-header .bottom-header #mainNavbar {
+                            display: contents !important;
+                        }
+                        .main-header .bottom-header .navbar-nav.mx-auto {
+                            order: 2;
+                            flex: 1 0 100%;
+                            justify-content: center;
+                            flex-wrap: wrap;
+                            column-gap: 2px;
+                            row-gap: 2px;
+                            margin-top: 5px;
+                            padding-top: 5px;
+                            border-top: 1px solid #e5d6c5;
+                        }
+                        .main-header .bottom-header .navbar-nav .nav-link {
+                            padding: 7px 9px !important;
+                            font-size: .84rem;
                             margin: 0;
                         }
-                        .navbar-brand img {
-                            max-height: 46px !important;
+                        .main-header .bottom-header .navbar-brand img {
+                            max-height: 62px !important;
                         }
-                        .auth-buttons {
-                            gap: 0.5rem !important;
+                        .main-header .bottom-header .auth-buttons {
+                            order: 1;
+                            margin-left: auto;
+                            gap: .75rem !important;
                         }
                     }
 
-                    /* Tablet Responsive */
-                    @media (max-width: 1399px) {
-                        .mega-menu-wrapper {
-                            width: 800px;
-                        }
-                        
-                        .navbar-nav .nav-link {
-                            padding: 8px 10px !important;
-                            font-size: 0.8rem;
+                    @media (min-width: 992px) and (max-width: 1199.98px) {
+                        .main-header .bottom-header .navbar-nav .nav-link {
+                            padding: 7px 5px !important;
+                            font-size: .81rem;
                         }
                     }
 
                     /* Mobile Responsive */
-                    @media (max-width: 1399px) {
+                    @media (max-width: 991.98px) {
                         .mega-menu-wrapper {
                             position: static;
                             width: 100%;
@@ -783,7 +808,7 @@
                             padding: 12px !important;
                         }
 
-                        .navbar-nav .nav-link {
+                        .main-header .bottom-header .navbar-nav .nav-link {
                             padding: 10px 15px !important;
                             font-size: 0.9rem;
                         }
@@ -1306,9 +1331,9 @@
             transform: translateY(-2px);
         }
 
-        /* Use the sidebar below the full desktop menu breakpoint. */
-        @media (max-width: 1399px) {
-            .navbar-collapse {
+        /* Use the sidebar below laptop/desktop widths. */
+        @media (max-width: 991.98px) {
+            .main-header .bottom-header #mainNavbar {
                 display: none !important;
             }
         }
@@ -1342,6 +1367,9 @@
             sidebarToggle.addEventListener('click', openSidebar);
             sidebarClose.addEventListener('click', closeSidebar);
             sidebarOverlay.addEventListener('click', closeSidebar);
+            window.matchMedia('(min-width: 992px)').addEventListener('change', event => {
+                if (event.matches) closeSidebar();
+            });
 
             // Dropdown toggles in sidebar
             const dropdownToggles = document.querySelectorAll('.sidebar-dropdown .dropdown-toggle');
