@@ -50,3 +50,16 @@
 .kili-map-bg::after{content:"";position:absolute;inset:0;z-index:2;background:#091714;opacity:calc(.66 - var(--kili-light)*.60);pointer-events:none}
 .kili-map-veil{z-index:3}.kili-map-haze{z-index:3}
 @media(prefers-reduced-motion:reduce){.kili-map-bg::after{opacity:.06!important}}
+/* First view is a genuine photograph of Kilimanjaro, occupying the same stage.
+   Photo opacity is scroll-linked; the live terrain already exists underneath. */
+.kili-immersive{--kili-photo-opacity:1}
+.kili-map-intro-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 63%;z-index:2;opacity:1;filter:brightness(.98) contrast(1.05) saturate(.91);transform:scale(1.12) translateY(-3%);transform-origin:64% 64%;pointer-events:none}
+.kili-immersive[data-kili-map-ready] .kili-map-intro-photo{opacity:var(--kili-photo-opacity)}
+.kili-map-bg::after{z-index:3;opacity:calc(.22 - var(--kili-light)*.15)}
+.kili-map-veil{z-index:4}.kili-map-haze{z-index:4}
+.kili-mountain-labels,.kili-live-station,.kili-immersive-credit{z-index:5}
+.kili-immersive-terrain-credit{opacity:calc(1 - var(--kili-photo-opacity))}
+.kili-immersive-photo-credit{opacity:var(--kili-photo-opacity)}
+.kili-immersive-photo-credit a{color:inherit;text-underline-offset:2px}
+@media(max-width:850px){.kili-map-intro-photo{object-position:60% 50%;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.kili-map-intro-photo{transform:none}.kili-immersive[data-kili-map-ready] .kili-map-intro-photo{opacity:0!important}.kili-map-bg::after{opacity:.05!important}}

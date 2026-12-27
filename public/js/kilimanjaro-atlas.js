@@ -258,6 +258,8 @@ function updateStory(force=false){
  const t=clamp(-box.top/Math.max(1,box.height-view),0,1);
  const next=manualOverride?journeyState(1,true):journeyState(t,mq.matches);
  root.style.setProperty('--kili-light',String(next.light));
+ root.style.setProperty('--kili-photo-opacity',String(next.photo));
+ root.dataset.photoOpacity=String(Math.round(next.photo*100));
  root.style.setProperty('--kili-route-label',String(next.showLabels));
  root.style.setProperty('--kili-route-progress',String(manualOverride?progress:next.route));
  if(manualOverride){if(force)paint();return;}

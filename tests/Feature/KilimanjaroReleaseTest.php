@@ -64,6 +64,8 @@ class KilimanjaroReleaseTest extends TestCase
             ->assertSee('Five landscapes')
             ->assertSee('kilimanjaro-story.js')
             ->assertSee('NASA Earth Observatory')
+            ->assertSee('Raidarmax')
+            ->assertSee('kili-map-intro-photo')
             ->assertSee('The people behind the journey')
             ->assertSee('The summit begins with preparation')
             ->assertSee('451 × 369')

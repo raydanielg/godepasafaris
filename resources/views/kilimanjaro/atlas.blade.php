@@ -7,6 +7,7 @@
             <div class="kili-map-bg">
                 <img class="kili-map-fallback" src="{{ asset('images/maps/kilimanjaro-nasa-zones-2017.jpg') }}" alt="" fetchpriority="high">
                 <canvas id="kili-atlas-terrain" class="kili-background-terrain" tabindex="0" role="img" aria-label="Kilimanjaro three-dimensional elevation relief and approximate ascent routes. Scroll to reveal each route stage.">The complete route comparison and route guides follow this interactive journey.</canvas>
+                <img class="kili-map-intro-photo" src="{{ asset('images/maps/kilimanjaro-aerial-raidarmax.jpg') }}" alt="Mount Kilimanjaro rising above cloud, seen from the air" width="1280" height="853" fetchpriority="high">
                 <div class="kili-map-veil" aria-hidden="true"></div>
                 <div class="kili-map-haze" aria-hidden="true"></div>
             </div>
@@ -20,14 +21,15 @@
                 <span data-kili-live-progress>Station 1</span>
                 <div class="kili-live-bar"><i></i></div>
             </div>
-            <div class="kili-immersive-credit">Real elevation relief · approximate routes and illustrative vegetation/ice</div>
+            <div class="kili-immersive-credit kili-immersive-terrain-credit">Real elevation relief · approximate routes and illustrative vegetation/ice</div>
+            <div class="kili-immersive-credit kili-immersive-photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Mount_Kilimanjaro_Aerial_View_on_a_Cloudy_Background.JPG">Raidarmax</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (cropped/shaded for display)</div>
         </div>
         <div class="kili-scroll-chapters">
             <article class="kili-scroll-chapter kili-intro-chapter">
                 <div class="kili-scroll-copy">
                     <p class="kili-scroll-eyebrow">Go Deep Africa Safari · Expedition journal 01</p>
                     <h1 id="kili-atlas-title">Climb Mount<br>Kilimanjaro.</h1>
-                    <p class="kili-scroll-lead">A mountain above the clouds. A journey from Tanzania’s forests to Africa’s highest point. Watch the terrain emerge, then follow the footsteps towards Uhuru Peak.</p>
+                    <p class="kili-scroll-lead">A mountain above the clouds. A journey from Tanzania’s forests to Africa’s highest point. Beneath this real view, explore the mountain itself as the terrain emerges with every scroll.</p>
                     <a class="kili-scroll-down" href="#kili-mountain-awakens"><span aria-hidden="true">↓</span> Scroll to begin the ascent</a>
                     <a class="kili-skip-link" href="#kili-route-guide">Skip to routes and itineraries</a>
                 </div>
