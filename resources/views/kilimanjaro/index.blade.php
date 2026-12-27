@@ -69,7 +69,7 @@
 <body>
     @include('partials.header')
 
-    @include('kilimanjaro.story')
+    @include('kilimanjaro.atlas')
 
     <section class="py-5 bg-light">
         <div class="container py-4">
@@ -81,7 +81,6 @@
 
 
             @include('kilimanjaro.story-trail')
-            @include('kilimanjaro.atlas')
             <section class="kili-chapter bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-prepare">
                 <span class="kili-editorial-kicker">05 / Getting ready</span><h2 class="kili-editorial-heading" id="kili-prepare">The summit begins with preparation</h2>
                 <p>The final approach can begin in the dark, on exposed volcanic slopes. The summit is never guaranteed, and safe descent is part of every expedition. Tell your guide about worsening symptoms and seek qualified medical advice before attempting high-altitude travel.</p><p>Compare the daily elevation gain, sleeping elevations and time allowed for acclimatization. Consider whether you prefer huts or camping, and leave room in your plans for a slower pace on the mountain. Train for back-to-back walking days and bring layers for the shift from damp forest to cold, exposed slopes.</p>

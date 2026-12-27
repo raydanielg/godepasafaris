@@ -1,5 +1,6 @@
 import { atlasDEM } from './kilimanjaro-elevation.js';
 import { createNaturalRelief, sampleRelief, reliefMaterialColor } from './kilimanjaro-relief.js';
+import { journeyState } from './kilimanjaro-story.js';
 
 'use strict';
 const nodes={
@@ -22,6 +23,8 @@ const routes=[
 ];
 routes.forEach((r,i)=>{r.points=r.ids.split(' ').map(k=>nodes[k]);r.slug=['marangu','machame','lemosho','rongai','umbwe','northern','shira'][i];});
 const root=document.querySelector('[data-kili-atlas]');
+const sequence=root.querySelector('[data-kili-scroll-sequence]');
+let scrollStory=journeyState(0), manualOverride=false, pendingScroll=0;
 const $=id=>root.querySelector('#kili-atlas-'+id);
 const rt=$('routes'), cv=$('terrain'), ctx=cv.getContext('2d'), mq=matchMedia('(prefers-reduced-motion: reduce)');
 const routeSelect=$('route');
@@ -46,7 +49,7 @@ const notePositions={
 };
 Object.entries(notePositions).forEach(([key,loc])=>{[nodes[key][1],nodes[key][2]]=geo(...loc);});
 const views={
- oblique:{name:'Oblique',pitch:54,yaw:-.21,f:1.09},
+ oblique:{name:'Oblique',pitch:57,yaw:-.21,f:1.24},
  profile:{name:'Side profile',pitch:15,yaw:-.12,f:1.04},
  top:{name:'Top-down',pitch:90,yaw:0,f:.85}
 };
@@ -102,7 +105,7 @@ function projection(X,Z,Y){
  const groundDepth=depth*Math.sin(t)-Y*Math.cos(t);
  const f=Math.min(w/18.65,h/(preset==='top'?12.9:9.2))*cameraScale,zoom=preset==='top'?1:1+depth*.011;
  const center=preset==='top'?.51:(preset==='profile'?.64:.61);
- const offsetX=summitFocus ? (peak[0]*c-peak[1]*s)*f : 0, offsetY=summitFocus ? (peak[0]*s+peak[1]*c)*f : 0; return [w*.5+rx*f*zoom-offsetX,h*center+groundDepth*f*zoom-offsetY,depth*Math.cos(t)+Y*Math.sin(t)];
+ const offsetX=summitFocus ? (peak[0]*c-peak[1]*s)*f : (sequence&&w>=900?-w*.09:0), offsetY=summitFocus ? (peak[0]*s+peak[1]*c)*f : 0; return [w*.5+rx*f*zoom-offsetX,h*center+groundDepth*f*zoom-offsetY,depth*Math.cos(t)+Y*Math.sin(t)];
 }
 function onTerrain(x,z){return projection(x,z,hgt(sampleRelief(x,z))+.06);}
 function projectTrail(x,z){return onTerrain(x,z);}
@@ -121,7 +124,7 @@ function drawTerrain(){
  }
  const c=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(pitch*PI/180),st=Math.sin(pitch*PI/180);
  const top=preset==='top',scale=Math.min(w/18.65,h/(top?12.9:9.2))*cameraScale,center=top?.51:(preset==='profile'?.64:.61);
- const offsetX=summitFocus?(peak[0]*c-peak[1]*si)*scale:0,offsetY=summitFocus?(peak[0]*si+peak[1]*c)*scale:0;
+ const offsetX=summitFocus?(peak[0]*c-peak[1]*si)*scale:(sequence&&w>=900?-w*.09:0),offsetY=summitFocus?(peak[0]*si+peak[1]*c)*scale:0;
  if(!naturalRelief)naturalRelief=createNaturalRelief();
  const relief=naturalRelief.render({w,h,dpr,c,si,ct,st,top,scale,center,offsetX,offsetY});
  if(relief){ground.drawImage(relief,0,0,w,h);sceneDirty=false;return;}
@@ -156,31 +159,52 @@ function paint(){
  if(!ctx||!ground||!readyToPaint)return;
  if(sceneDirty)drawTerrain();
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(behind,0,0,w,h);
- for(let j=0;j<routes.length;j++)if(j!==active){const path=trail(routes[j]);poly(path,'#15251e',2.3,.28);poly(path,routes[j].color,1.1,.46);}
- const rr=routes[active],line=trail(rr),lived=trail(rr,progress);
- poly(line,'#10221b',5,.92);poly(line,rr.color,2.7,.98);poly(lived,'#fff4da',8.1,.85);poly(lived,'#142116',6.4,.96);poly(lived,rr.color,4.3);
+ const inStory=sequence&&!manualOverride, showRoute=inStory?scrollStory.showLabels:1;
+ const otherReveal=inStory?scrollStory.others:.75;
+ if(otherReveal>.001){
+  for(let j=0;j<routes.length;j++)if(j!==active){
+   const path=trail(routes[j],inStory?otherReveal:1);
+   poly(path,'#15251e',2.3,.35*otherReveal);poly(path,routes[j].color,1.45,.74*otherReveal);
+  }
+ }
+ const rr=routes[active],lived=trail(rr,progress);
+ if(!inStory){const line=trail(rr);poly(line,'#10221b',4,.65);poly(line,rr.color,2.1,.7);}
+ if(showRoute>.001){
+  poly(lived,'#fff4da',7.2,.58*showRoute);poly(lived,'#162a20',5.2,.82*showRoute);poly(lived,rr.color,3.7,showRoute);
+ }
  labels=rr.points.map(([label,x,z])=>({label,p:projectTrail(x,z)}));
- labels.forEach(({p,label},j)=>{
-  if(p[0]<10||p[0]>w-10||p[1]<44||p[1]>h-18)return;
+ if(showRoute>.02)labels.forEach(({p,label},j)=>{
+  if((inStory&&j>stage)||p[0]<10||p[0]>w-10||p[1]<32||p[1]>h-18)return;
   const current=j===stage;
-  dot(p,current?'#fff3cf':rr.color,current?9:6.5);
+  dot(p,current?'#fff3cf':rr.color,current?9:5.6);
   ctx.font=(current?'800':'700')+' '+(current?10:9)+'px system-ui';
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#19291f';
   ctx.fillText(String(j+1),p[0],p[1]+.4);
   ctx.textAlign='left';ctx.textBaseline='alphabetic';
  });
- const end=onTerrain(...peak),marker=lived[lived.length-1];dot(end,'#fff6df',4.8);
- if(marker)dot(marker,rr.color,4.2,'#fff9df');
- if(stage>=0 && stage<rr.points.length-1){const point=rr.points[stage];landmark([point[1],point[2]],point[0],-22,12);}
- landmark(shira,'Shira Plateau',-16,-11);landmark(mawenzi,'Mawenzi',-19,12);landmark(peak,'Uhuru Peak · Kibo',-18,-9);
+ if(showRoute>.02){
+  const marker=lived[lived.length-1];
+  if(marker)dot(marker,rr.color,4.2,'#fff9df');
+  if(stage>=0 && stage<rr.points.length-1){const point=rr.points[stage];landmark([point[1],point[2]],point[0],-22,12);}
+ }
+ if(!inStory||scrollStory.light>.75){
+  const end=onTerrain(...peak);dot(end,'#fff6df',4.8);
+  landmark(shira,'Shira Plateau',-17,-11);landmark(mawenzi,'Mawenzi',-19,12);landmark(peak,'Uhuru Peak · Kibo',-18,-9);
+ }
+ if(inStory&&scrollStory.light<.55)return;
  const n=onTerrain(0,-5.46);ctx.font='750 13px system-ui';ctx.strokeStyle='#142118';ctx.lineWidth=3;ctx.fillStyle='#fff1ce';
  ctx.strokeText('N',n[0]-4,n[1]-13);ctx.fillText('N',n[0]-4,n[1]-13);
 }
 function fit(){const box=cv.getBoundingClientRect();w=box.width||680;h=box.height||420;dpr=Math.min(1.6,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);behind.width=cv.width;behind.height=cv.height;sceneDirty=true;paint();}
 function stop(){playing=false;if(frame)cancelAnimationFrame(frame);frame=0;$('play').textContent=progress>=1?'Replay ascent':'Play ascent';}
 function set(n, force=false){
- progress=clamp(n,0,1);const rr=routes[active],at=Math.min(rr.points.length-1,Math.floor(progress*(rr.points.length-1)+.00001));$('scrub').value=Math.round(progress*100);$('pct').value=Math.round(progress*100)+'%'; $('station-meter').value=Math.round(progress*100);
- if(at!==stage||force){stage=at; $('station-progress').textContent='Station '+(stage+1)+' of '+rr.points.length;$('stage-caption').textContent=(stage===rr.points.length-1?'Summit: ':'Checkpoint: ')+rr.points[stage][0];$('stages').querySelectorAll('button').forEach((b,j)=>{b.dataset.completed=String(j<stage);if(j===stage)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
+ progress=clamp(n,0,1);if(manualOverride)root.style.setProperty('--kili-route-progress',String(progress));const rr=routes[active],at=Math.min(rr.points.length-1,Math.floor(progress*(rr.points.length-1)+.00001));$('scrub').value=Math.round(progress*100);$('pct').value=Math.round(progress*100)+'%'; $('station-meter').value=Math.round(progress*100);
+ if(at!==stage||force){stage=at;
+ const liveRoute=root.querySelector('[data-kili-live-route]'),liveName=root.querySelector('[data-kili-live-name]'),liveProgress=root.querySelector('[data-kili-live-progress]');
+ if(liveRoute)liveRoute.textContent=rr.name.toUpperCase()+' · SELECTED ROUTE';
+ if(liveName)liveName.textContent=rr.points[stage][0];
+ if(liveProgress)liveProgress.textContent='Station '+(stage+1)+' of '+rr.points.length;
+ $('station-progress').textContent='Station '+(stage+1)+' of '+rr.points.length;$('stage-caption').textContent=(stage===rr.points.length-1?'Summit: ':'Checkpoint: ')+rr.points[stage][0];$('stages').querySelectorAll('button').forEach((b,j)=>{b.dataset.completed=String(j<stage);if(j===stage)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
  paint();
 }
 function select(i){stop();active=i;const rr=routes[i];routeSelect.value=rr.slug;$('guide').href=rr.href;rt.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -228,15 +252,43 @@ cv.addEventListener('pointerup',e=>{
 function motionStatus(){$('view-status').textContent=(summitFocus?'Above Uhuru Peak':views[preset].name)+(mq.matches?' · Reduced motion':' · Drag to rotate');}
 function motion(){stop();motionStatus();}
 let initialized=false;
+function updateStory(force=false){
+ if(!sequence||!initialized)return;
+ const box=sequence.getBoundingClientRect(),view=sequence.querySelector('.kili-mountain-stage').getBoundingClientRect().height;
+ const t=clamp(-box.top/Math.max(1,box.height-view),0,1);
+ const next=manualOverride?journeyState(1,true):journeyState(t,mq.matches);
+ root.style.setProperty('--kili-light',String(next.light));
+ root.style.setProperty('--kili-route-label',String(next.showLabels));
+ root.style.setProperty('--kili-route-progress',String(manualOverride?progress:next.route));
+ if(manualOverride){if(force)paint();return;}
+ const changed=Math.abs(next.route-scrollStory.route)>.001||Math.abs(next.light-scrollStory.light)>.01||Math.abs(next.others-scrollStory.others)>.005||force;
+ scrollStory=next;
+ if(changed)set(next.route,force);
+ root.dataset.journeyProgress=String(Math.round(t*100));
+ root.dataset.routeReveal=String(Math.round(next.route*100));
+}
+function requestStory(){if(!pendingScroll)pendingScroll=requestAnimationFrame(()=>{pendingScroll=0;updateStory();});}
 function begin(){
  if(initialized)return; initialized=true;
  $('interactive').hidden=false;$('fallback').hidden=true;
  select(Math.max(0,routes.findIndex(r=>r.slug===routeSelect.value)));camera('oblique');motion();
- if(new URLSearchParams(location.search).get('view')==='summit')$('above-summit').click();
- readyToPaint=true;fit();
+ if(new URLSearchParams(location.search).get('view')==='summit'){manualOverride=true;$('above-summit').click();}
+ updateStory(true);
+ readyToPaint=true;fit();root.setAttribute('data-kili-map-ready','');
+ window.addEventListener('scroll',requestStory,{passive:true});
+
 }
-mq.addEventListener?.('change',()=>{if(initialized)motion();});
-window.addEventListener('resize',()=>{if(initialized)fit();},{passive:true});
+mq.addEventListener?.('change',()=>{if(initialized){motion();updateStory(true);}});
+window.addEventListener('resize',()=>{if(initialized){fit();updateStory(true);}},{passive:true});
+const explorer=root.querySelector('.kili-explorer-controls');
+if(explorer){
+ const manual=e=>{if(e.target.matches('button,select,input')||e.target.closest('button')){manualOverride=true;updateStory(true);}};
+ explorer.addEventListener('click',manual,true);
+ explorer.addEventListener('change',manual,true);
+ explorer.addEventListener('input',manual,true);
+}
+root.querySelector('[data-kili-return-to-map]')?.addEventListener('click',()=>{manualOverride=true;updateStory(true);});
+
 if('IntersectionObserver' in window){
  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();begin();}},{rootMargin:'240px'});
  observer.observe(root);

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {journeyState} from '../public/js/kilimanjaro-story.js';
+assert.deepEqual(journeyState(0),{light:0,route:0,others:0,showLabels:0});
+assert.equal(journeyState(.18).route,0);
+assert.ok(journeyState(.18).light>0);
+assert.ok(journeyState(.5).route>0&&journeyState(.5).route<1);
+assert.equal(journeyState(.75).others,0);
+assert.equal(journeyState(.8).route,1);
+assert.ok(journeyState(.9).others>0&&journeyState(.9).others<1);
+assert.deepEqual(journeyState(1),{light:1,route:1,others:1,showLabels:1});
+assert.deepEqual(journeyState(.1,true),{light:1,route:1,others:1,showLabels:1});
+console.log('Scroll progression verified: hidden route → gradual reveal → full selected route and other routes; reduced motion final static state.');

@@ -1,32 +1,104 @@
 @php $atlasRoutes = config('kilimanjaro'); @endphp
 <link rel="stylesheet" href="{{ asset('css/kilimanjaro-atlas.css') }}">
-<section id="route-comparison-title" aria-labelledby="kili-atlas-title" class="kili-chapter mb-5">
-    <div class="kili-visual-atlas" data-kili-atlas>
-        <div class="atlas-heading">
-            <span class="eyebrow">04 / Find your path</span>
-            <h2 id="kili-atlas-title">Kilimanjaro Trail Atlas</h2>
-            <p>Explore Kilimanjaro in 3D: seven approaches to Uhuru Peak, 5,895 m. Select a route, rotate the terrain and see illustrated checkpoints through forest, heath, moorland and rocky summit terrain.</p>
+<link rel="stylesheet" href="{{ asset('css/kilimanjaro-journey.css') }}">
+<section id="route-comparison-title" class="kili-immersive" data-kili-atlas data-kili-scroll-atlas aria-labelledby="kili-atlas-title">
+    <div class="kili-scroll-sequence" data-kili-scroll-sequence>
+        <div class="kili-mountain-stage">
+            <div class="kili-map-bg">
+                <img class="kili-map-fallback" src="{{ asset('images/maps/kilimanjaro-nasa-zones-2017.jpg') }}" alt="" fetchpriority="high">
+                <canvas id="kili-atlas-terrain" class="kili-background-terrain" tabindex="0" role="img" aria-label="Kilimanjaro three-dimensional elevation relief and approximate ascent routes. Scroll to reveal each route stage.">The complete route comparison and route guides follow this interactive journey.</canvas>
+                <div class="kili-map-veil" aria-hidden="true"></div>
+                <div class="kili-map-haze" aria-hidden="true"></div>
+            </div>
+            <div class="kili-mountain-labels" aria-hidden="true">
+                <span>KILIMANJARO NATIONAL PARK · TANZANIA</span>
+                <span>5,895 m / 19,340 ft</span>
+            </div>
+            <div class="kili-live-station" data-kili-live-station aria-hidden="true">
+                <span data-kili-live-route>LEMOSHO</span>
+                <strong data-kili-live-name>Western trailhead</strong>
+                <span data-kili-live-progress>Station 1</span>
+                <div class="kili-live-bar"><i></i></div>
+            </div>
+            <div class="kili-immersive-credit">Real elevation relief · approximate routes and illustrative vegetation/ice</div>
         </div>
-        <p id="kili-atlas-fallback" class="notes">The interactive terrain requires JavaScript and a supported canvas. The route table and detailed guides below are available on every device.</p>
-<div class="visuals" id="kili-atlas-interactive" hidden>
-<section class="viewer" aria-label="Interactive route map"><div class="map-title"><b>Kilimanjaro elevation model</b><span class="key" style="--key:#467148"><i aria-hidden="true"></i>Forest</span><span class="key" style="--key:#7b8254"><i aria-hidden="true"></i>Moorland</span><span class="key" style="--key:#a48b76"><i aria-hidden="true"></i>Rock &amp; scree</span><span class="key" style="--key:#d1e4e7"><i aria-hidden="true"></i>Summit ice, illustrative</span></div><div class="camera camera-top" role="group" aria-label="Camera preset"><span class="camera-label">View</span><button id="kili-atlas-oblique" type="button" aria-pressed="true">Oblique</button><button id="kili-atlas-profile" type="button" aria-pressed="false">Side profile</button><button id="kili-atlas-top" type="button" aria-pressed="false">Top-down</button><button id="kili-atlas-above-summit" type="button" aria-pressed="false">Above Uhuru Peak</button></div><div class="scene"><canvas class="canvas" id="kili-atlas-terrain" tabindex="0" role="img" aria-label="Three-dimensional elevation relief with schematic climbing routes. Select numbered route points, use arrow keys to rotate, and plus or minus to zoom.">A text guide to all routes follows the map.</canvas><span class="map-label">Real terrain · approximate trails</span><span class="map-status" id="kili-atlas-view-status"></span></div>
-<div class="controls"><div class="actions"><button id="kili-atlas-play" class="primary" type="button">Play ascent</button><button id="kili-atlas-summit" type="button">Jump to summit</button><button id="kili-atlas-left" type="button" aria-label="Rotate map left">Rotate left</button><button id="kili-atlas-right" type="button" aria-label="Rotate map right">Rotate right</button><button id="kili-atlas-zoom-in" type="button" aria-label="Zoom in">Zoom +</button><button id="kili-atlas-zoom-out" type="button" aria-label="Zoom out">Zoom -</button><button id="kili-atlas-reset" type="button">Reset view</button></div><label class="scrub" for="kili-atlas-scrub">Ascent <input id="kili-atlas-scrub" type="range" min="0" max="100" step="1" value="0"><output id="kili-atlas-pct" for="kili-atlas-scrub">0%</output></label></div><figure class="kili-satellite-card mb-0"><img src="{{ asset('images/maps/kilimanjaro-nasa-summit-2004.jpg') }}" alt="Historical photograph of Kibo crater and surrounding summit glaciers from space" loading="lazy"><figcaption><strong>See the real summit from above</strong> NASA ISS photograph of Kilimanjaro, 28 June 2004. <a href="https://science.nasa.gov/earth/mount-kilimanjaro-closeup/">Original image and context</a>. Historic reference; no current ice extent or GPS positions are inferred.</figcaption></figure></section>
-<section class="panel" aria-label="Climbing approaches"><div class="micro">Choose an approach</div><label class="micro mt-2" for="kili-atlas-route">Select route</label>
-<select class="form-select" id="kili-atlas-route">
-@foreach ($atlasRoutes as $slug => $routeInfo)
-<option value="{{ $slug }}" data-color="{{ $routeInfo['color'] }}" @selected(request()->query('atlas') === $slug) data-approach="{{ $routeInfo['approach'] }}" data-stay="{{ $routeInfo['stay'] }}" data-duration="{{ $routeInfo['duration'] }}" data-overview="{{ $routeInfo['overview'] }}" data-guide="{{ route('kilimanjaro.route.show', $slug) }}">{{ $routeInfo['name'] }}</option>
-@endforeach
-</select><div class="route-controls" id="kili-atlas-routes"></div><div class="panel-info"><span class="micro" id="kili-atlas-approach">Southeast approaches</span><h2 id="kili-atlas-route-name">Marangu</h2><p id="kili-atlas-desc"></p><p class="atlas-station-progress" id="kili-atlas-station-progress"></p><progress class="stage-meter" id="kili-atlas-station-meter" value="0" max="100" aria-label="Selected ascent checkpoint progress"></progress><p id="kili-atlas-stage-caption" aria-live="polite"></p><ol class="stages" id="kili-atlas-stages" aria-label="Illustrative checkpoints"></ol><a class="guide-link" id="kili-atlas-guide" href="{{ route('kilimanjaro.routes') }}">Read the detailed route guide</a></div></section>
-</div>
-
-        <p class="notes"><strong>Planning preview only.</strong> Real SRTM elevation data with 451 × 369 samples (highest measured grid cell 5,883 m), smoothly shaded with vertical exaggeration. The summit label remains the accepted 5,895 m elevation.  The vegetation and summit ice are illustrative, not satellite or glacier surveys. Station names identify actual camps, huts, gates and summit landmarks, but their mapped positions and connecting trails are approximate; ascent progress does not represent time, elevation or distance. Follow your guide and the confirmed itinerary, not this map.</p>
-        <p class="notes sources mb-0">Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles on AWS</a> (two Skadi HGT tiles, December 2026); SRTM data courtesy of the U.S. Geological Survey. <a href="https://volcano.si.edu/volcano.cfm?vn=222150">Volcanic landmarks</a> and <a href="https://www.tanzaniaparks.go.tz/uploads/publications/en-1633027058-KI.pdf#page=2">Tanzania National Parks trail map</a>.</p>
-        <div id="kili-atlas-legend" hidden></div>
+        <div class="kili-scroll-chapters">
+            <article class="kili-scroll-chapter kili-intro-chapter">
+                <div class="kili-scroll-copy">
+                    <p class="kili-scroll-eyebrow">Go Deep Africa Safari · Expedition journal 01</p>
+                    <h1 id="kili-atlas-title">Climb Mount<br>Kilimanjaro.</h1>
+                    <p class="kili-scroll-lead">A mountain above the clouds. A journey from Tanzania’s forests to Africa’s highest point. Watch the terrain emerge, then follow the footsteps towards Uhuru Peak.</p>
+                    <a class="kili-scroll-down" href="#kili-mountain-awakens"><span aria-hidden="true">↓</span> Scroll to begin the ascent</a>
+                    <a class="kili-skip-link" href="#kili-route-guide">Skip to routes and itineraries</a>
+                </div>
+            </article>
+            <article class="kili-scroll-chapter" id="kili-mountain-awakens">
+                <div class="kili-scroll-copy">
+                    <p class="kili-scroll-eyebrow">02 / A mountain takes shape</p>
+                    <h2>Above the plains, three volcanoes.</h2>
+                    <p>Shira, Mawenzi and Kibo tell a story older than the trails that cross them. As you rise, green foothills and forests open onto moorland, rock and the high summit zone. At the heart of Kibo, Uhuru Peak stands at 5,895 meters.</p>
+                </div>
+            </article>
+            <article class="kili-scroll-chapter kili-route-chapter">
+                <div class="kili-scroll-copy">
+                    <p class="kili-scroll-eyebrow">03 / The first steps</p>
+                    <h2>The climb begins below the clouds.</h2>
+                    <p>Follow the selected route as it appears on the terrain. Every numbered point marks a named trailhead, camp, hut or landmark. Scroll slowly to see each checkpoint reveal itself as the path moves upwards.</p>
+                </div>
+            </article>
+            <article class="kili-scroll-chapter kili-route-chapter">
+                <div class="kili-scroll-copy">
+                    <p class="kili-scroll-eyebrow">04 / Higher ground</p>
+                    <h2>There is no need to hurry the mountain.</h2>
+                    <p>On the higher ridges the landscape changes, and acclimatization matters. Walking time, sleeping elevations and rest depend on your selected itinerary. The line shows a planning route, not walking speed or elevation gain.</p>
+                </div>
+            </article>
+            <article class="kili-scroll-chapter kili-route-chapter">
+                <div class="kili-scroll-copy">
+                    <p class="kili-scroll-eyebrow">05 / Where the sky begins</p>
+                    <h2>Uhuru Peak, 5,895 meters.</h2>
+                    <p>Seven approaches lead towards the crater rim, each with a different rhythm and character. The summit is never guaranteed; a safe descent is part of every successful expedition.</p>
+                    <a class="kili-scroll-primary" href="#kili-route-guide">Compare seven climbing routes <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
+        </div>
     </div>
-    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm mt-4">
-        <h2 class="fw-bold mb-3">Compare all seven climbing routes</h2>
-        <p class="text-muted">Typical ranges, not a confirmed itinerary. Choose a guide for its stages and practical planning notes.</p>
-        <div class="table-responsive kili-route-table-wrap" tabindex="0" role="region" aria-label="Route comparison table">
+    <div class="container kili-route-reading py-5" id="kili-route-guide">
+        <div class="kili-route-guide-intro">
+            <span class="kili-editorial-kicker">06 / Explore the mountain</span>
+            <h2 class="kili-editorial-heading">Seven paths to one summit</h2>
+            <p>Explore Kilimanjaro in 3D and compare the seven approaches. Choose a route and use the optional map controls to study specific stages, or read its detailed route guide.</p>
+            <p id="kili-atlas-fallback">The interactive mountain is an elevation model. If JavaScript or canvas is unavailable, use the route comparison and individual guides below.</p>
+        </div>
+        <div id="kili-atlas-interactive" class="kili-optional-explorer" hidden>
+            <details>
+                <summary>Explore a different route or camera view</summary>
+                <div class="kili-explorer-controls">
+                    <label for="kili-atlas-route">Route</label>
+                    <select class="form-select" id="kili-atlas-route">
+                    @foreach ($atlasRoutes as $slug => $routeInfo)
+                    <option value="{{ $slug }}" data-color="{{ $routeInfo['color'] }}" @selected(request()->query('atlas','lemosho') === $slug) data-approach="{{ $routeInfo['approach'] }}" data-stay="{{ $routeInfo['stay'] }}" data-duration="{{ $routeInfo['duration'] }}" data-overview="{{ $routeInfo['overview'] }}" data-guide="{{ route('kilimanjaro.route.show', $slug) }}">{{ $routeInfo['name'] }}</option>
+                    @endforeach
+                    </select>
+                    <span class="micro" id="kili-atlas-approach"></span>
+                    <div class="route-controls" id="kili-atlas-routes" hidden></div>
+                    <div class="kili-camera-actions" role="group" aria-label="Camera preset">
+                        <button id="kili-atlas-oblique" type="button" aria-pressed="true">Oblique</button><button id="kili-atlas-profile" type="button" aria-pressed="false">Side profile</button><button id="kili-atlas-top" type="button" aria-pressed="false">Top-down</button><button id="kili-atlas-above-summit" type="button" aria-pressed="false">Above Uhuru Peak</button>
+                    </div>
+                    <div class="kili-camera-actions"><button id="kili-atlas-play" type="button">Play ascent</button><button id="kili-atlas-summit" type="button">Jump to summit</button><button id="kili-atlas-left" type="button">Rotate left</button><button id="kili-atlas-right" type="button">Rotate right</button><button id="kili-atlas-zoom-in" type="button">Zoom +</button><button id="kili-atlas-zoom-out" type="button">Zoom −</button><button id="kili-atlas-reset" type="button">Reset view</button></div>
+                    <label for="kili-atlas-scrub">Ascent <input type="range" id="kili-atlas-scrub" min="0" max="100" step="1" value="0"><output id="kili-atlas-pct" for="kili-atlas-scrub">0%</output></label>
+                    <p id="kili-atlas-view-status"></p>
+                    <h3 id="kili-atlas-route-name">Lemosho</h3><p id="kili-atlas-desc"></p>
+                    <p id="kili-atlas-station-progress"></p><progress id="kili-atlas-station-meter" value="0" max="100" aria-label="Approximate ascent progress"></progress><p id="kili-atlas-stage-caption" aria-live="polite"></p>
+                    <ol id="kili-atlas-stages" class="kili-minimal-stages" aria-label="Illustrative checkpoints"></ol><a id="kili-atlas-guide" href="{{ route('kilimanjaro.routes') }}">Read the detailed route guide</a>
+                    <p><a href="#route-comparison-title" data-kili-return-to-map>Return to the mountain view</a></p>
+                </div>
+            </details>
+        </div>
+        <p class="small text-muted"><strong>Planning preview only.</strong> Real SRTM elevation data with 451 × 369 samples (highest sampled cell 5,883 m; accepted summit elevation 5,895 m). Vegetation, ice, and route geometry are illustrative. Station names refer to real places, but their mapped positions and connecting trails are approximate. Follow your guide and confirmed itinerary, not this preview.</p>
+        <p class="small text-muted">Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles on AWS</a> (USGS SRTM); <a href="https://volcano.si.edu/volcano.cfm?vn=222150">volcanic landmarks</a> and <a href="https://www.tanzaniaparks.go.tz/uploads/publications/en-1633027058-KI.pdf#page=2">Tanzania National Parks trail map</a>. Static fallback (2017): <a href="https://science.nasa.gov/earth/earth-observatory/the-zones-of-kilimanjaro-89605/">NASA Earth Observatory / Jesse Allen using EO-1 ALI data</a>, not current snow conditions.</p>
+        <div id="kili-atlas-legend" hidden></div>
+        <div class="kili-route-table-wrap table-responsive" tabindex="0" role="region" aria-label="Route comparison table">
             <table class="table align-middle mb-0">
                 <thead><tr><th scope="col">Route</th><th scope="col">Approach</th><th scope="col">Overnights</th><th scope="col">Typical duration</th></tr></thead>
                 <tbody>@foreach ($atlasRoutes as $slug => $routeInfo)

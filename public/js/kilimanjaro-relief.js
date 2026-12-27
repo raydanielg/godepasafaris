@@ -49,7 +49,7 @@ export function createNaturalRelief(){
    float zoom=u_other.y>0.5?1.0:1.0+d*0.011;float sx=u_size.x*.5+rx*scale*zoom;float py=u_size.y*u_other.z+(d*st-a_point.z*ct)*scale*zoom;
    float ox=u_other.w>0.5?u_view.x*u_size.x*0.0:0.0; // focus supplied separately below
    gl_Position=vec4(2.0*(sx/u_size.x)-1.0,1.0-2.0*(py/u_size.y),-(d*ct+a_point.z*st)/35.0,1.0);v_rgb=a_rgb;v_ground=a_point.xy;}`.replace('uniform vec4 u_other;', 'uniform vec4 u_other;uniform vec2 u_offset;').replace('sx/u_size.x','(sx-u_offset.x)/u_size.x').replace('py/u_size.y','(py-u_offset.y)/u_size.y'));
-   const frag=shader(gl,gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 v_rgb;varying vec2 v_ground;void main(){float grain=sin(v_ground.x*179.0+v_ground.y*112.0)*cos(v_ground.y*156.0-v_ground.x*97.0);vec3 col=v_rgb*(1.0+grain*.022);gl_FragColor=vec4(col,1.0);}`);
+   const frag=shader(gl,gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 v_rgb;varying vec2 v_ground;void main(){float grain=sin(v_ground.x*179.0+v_ground.y*112.0)*cos(v_ground.y*156.0-v_ground.x*97.0);vec3 col=v_rgb*(1.0+grain*.022);float edge=min(1.0-abs(v_ground.x)/7.45,1.0-abs(v_ground.y)/6.10);gl_FragColor=vec4(col,smoothstep(0.0,0.08,edge));}`);
    program=gl.createProgram();gl.attachShader(program,vertex);gl.attachShader(program,frag);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
    const wide=!!gl.getExtension('OES_element_index_uint'), nx=wide?reliefDEM.width:260,nz=wide?reliefDEM.height:210;
    const data=new Float32Array(nx*nz*6),ix=wide?new Uint32Array((nx-1)*(nz-1)*6):new Uint16Array((nx-1)*(nz-1)*6);
@@ -77,9 +77,49 @@ export function createNaturalRelief(){
   }
   rc.putImageData(img,0,0);return raster;
  }
+ let softwareMesh;
+ function smoothOblique(s){
+  // Smooth, depth-tested software relief: interpolate vertex materials across
+  // real elevation triangles instead of drawing conspicuous flat polygons.
+  const {w,h,c,si,ct,st,scale,center,offsetX,offsetY}=s;
+  const factor=Math.min(1,1050/w,900/h),rw=Math.max(1,Math.round(w*factor)),rh=Math.max(1,Math.round(h*factor));
+  raster.width=rw;raster.height=rh;
+  if(!softwareMesh){
+   const nx=w<500?175:231,nz=w<500?143:189,data=new Float32Array(nx*nz*7);
+   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const x=mix(-W,W,i/(nx-1)),z=mix(-Z,Z,j/(nz-1)),m=material(x,z);
+    const edge=Math.min(1-Math.abs(x)/W,1-Math.abs(z)/Z),a=smooth(0,.08,edge);
+    data.set([x,z,m.y,...m.color,a],(j*nx+i)*7);
+   }
+   softwareMesh={nx,nz,data};
+  }
+  const {nx,nz,data}=softwareMesh,verts=new Float32Array(data.length), img=rc.createImageData(rw,rh), pixels=img.data;
+  const depthBuffer=new Float32Array(rw*rh); depthBuffer.fill(-Infinity);
+  for(let i=0;i<data.length;i+=7){
+   const x=data[i],z=data[i+1],y=data[i+2],rx=x*c-z*si,d=x*si+z*c,zoom=1+d*.011;
+   verts.set([(w*.5+rx*scale*zoom-offsetX)*rw/w,(h*center+(d*st-y*ct)*scale*zoom-offsetY)*rh/h,d*ct+y*st,data[i+3],data[i+4],data[i+5],data[i+6]],i);
+  }
+  function tri(ia,ib,ic){
+   const a=ia*7,b=ib*7,c=ic*7,ax=verts[a],ay=verts[a+1],bx=verts[b],by=verts[b+1],cx=verts[c],cy=verts[c+1];
+   const denom=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy); if(Math.abs(denom)<.00001)return;
+   const minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(rw-1,Math.ceil(Math.max(ax,bx,cx)));
+   const minY=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxY=Math.min(rh-1,Math.ceil(Math.max(ay,by,cy)));
+   for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+    const wa=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/denom,wb=((cy-ay)*(x+.5-cx)+(ax-cx)*(y+.5-cy))/denom,wc=1-wa-wb;
+    if(wa<-.00001||wb<-.00001||wc<-.00001)continue;
+    const z=verts[a+2]*wa+verts[b+2]*wb+verts[c+2]*wc,idx=y*rw+x;
+    if(z<depthBuffer[idx])continue;
+    depthBuffer[idx]=z;const pos=idx*4;
+    for(let band=0;band<3;band++)pixels[pos+band]=255*(verts[a+3+band]*wa+verts[b+3+band]*wb+verts[c+3+band]*wc);
+    pixels[pos+3]=255*(verts[a+6]*wa+verts[b+6]*wb+verts[c+6]*wc);
+   }
+  }
+  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const k=j*nx+i;tri(k,k+1,k+nx+1);tri(k,k+nx+1,k+nx);}
+  rc.putImageData(img,0,0);return raster;
+ }
  return {
   render(s){
-   if(!(initialized&&gl&&!gl.isContextLost()))return s.top&&rc?topRaster(s):null;
+   if(!(initialized&&gl&&!gl.isContextLost()))return rc?(s.top?topRaster(s):smoothOblique(s)):null;
    const {w,h,dpr,c,si,ct,st,scale,center,top,offsetX,offsetY}=s;
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);

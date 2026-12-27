@@ -51,7 +51,10 @@ class KilimanjaroReleaseTest extends TestCase
     public function test_review_atlas_has_seven_routes_and_local_interactive_terrain(): void
     {
         $response = $this->get('/kilimanjaro?atlas=lemosho')->assertOk();
-        $response->assertSee('Kilimanjaro Trail Atlas')
+        $response->assertSee('Climb Mount')
+            ->assertSee('data-kili-scroll-atlas', false)
+            ->assertSee('Scroll to begin the ascent')
+            ->assertSee('The climb begins below the clouds')
             ->assertSee('id="kili-atlas-terrain"', false)
             ->assertSee('id="kili-atlas-scrub"', false)
             ->assertSee('id="kili-atlas-zoom-in"', false)
@@ -60,7 +63,7 @@ class KilimanjaroReleaseTest extends TestCase
             ->assertSee('kili-atlas-station-meter')
             ->assertSee('Five landscapes')
             ->assertSee('kilimanjaro-story.js')
-            ->assertSee('Raidarmax')
+            ->assertSee('NASA Earth Observatory')
             ->assertSee('The people behind the journey')
             ->assertSee('The summit begins with preparation')
             ->assertSee('451 × 369')
@@ -73,6 +76,7 @@ class KilimanjaroReleaseTest extends TestCase
         $this->assertFileExists(public_path('js/kilimanjaro-elevation.js'));
         $this->assertFileExists(public_path('css/kilimanjaro-atlas.css'));
         $this->assertFileExists(public_path('css/kilimanjaro-story.css'));
+        $this->assertFileExists(public_path('css/kilimanjaro-journey.css'));
         $this->assertFileExists(public_path('js/kilimanjaro-relief-data.js'));
         $this->assertFileExists(public_path('js/kilimanjaro-relief.js'));
         $this->assertFileExists(public_path('images/maps/kilimanjaro-nasa-summit-2004.jpg'));
