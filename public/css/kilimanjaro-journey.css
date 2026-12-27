@@ -63,3 +63,24 @@
 .kili-immersive-photo-credit a{color:inherit;text-underline-offset:2px}
 @media(max-width:850px){.kili-map-intro-photo{object-position:60% 50%;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.kili-map-intro-photo{transform:none}.kili-immersive[data-kili-map-ready] .kili-map-intro-photo{opacity:0!important}.kili-map-bg::after{opacity:.05!important}}
+/* Ground-level photographic terrain journey: pale morning atmosphere, no framed map. */
+.kili-camera-transition{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;pointer-events:none}
+.kili-map-intro-photo{z-index:3}
+.kili-map-bg::after{z-index:4;opacity:calc(.22*var(--kili-photo-opacity))}
+.kili-map-veil{z-index:5;background:linear-gradient(90deg,#091715ed 0%,#12271cb8 35%,transparent 76%);opacity:var(--kili-photo-opacity);transition:opacity 120ms linear}
+.kili-map-haze{z-index:5;mix-blend-mode:normal;background:linear-gradient(90deg,#e1e8eefa 0%,#e7eef2ed 18%,#e6edf0bb 30%,#e4e9ed70 43%,#e3eaed12 64%,transparent 78%);opacity:calc(1 - var(--kili-photo-opacity));pointer-events:none}
+.kili-scroll-copy h1,.kili-scroll-copy h2,.kili-scroll-copy p{transition:color .35s ease,text-shadow .35s ease}
+.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h1,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h2,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy p{color:#18323f!important;text-shadow:none}
+.kili-immersive[data-kili-daylight=true] .kili-scroll-copy .kili-scroll-eyebrow{color:#2a524b!important}
+.kili-mountain-labels,.kili-live-station,.kili-immersive-credit,.kili-zone-tabs{z-index:6}
+.kili-zone-tabs{position:absolute;left:5%;right:5%;bottom:37px;display:flex;justify-content:center;gap:clamp(4px,.8vw,12px);pointer-events:auto;opacity:calc(1 - var(--kili-photo-opacity));transition:opacity .3s ease;overflow-x:auto;padding:5px 2px;scrollbar-width:thin}
+.kili-zone-tabs button{white-space:nowrap;border:1px solid #e0e7e9b0;color:#203944;background:#e8edf0bc;backdrop-filter:blur(8px);font:700 .75rem/1.2 Nunito,Arial,sans-serif;border-radius:3px;padding:.7rem .9rem;min-height:38px;cursor:pointer;flex:0 0 auto}
+.kili-zone-tabs button[aria-pressed=true]{background:#294e55ed;color:#f6f7ef;border-color:#416f70}
+.kili-immersive[data-kili-daylight=false] .kili-zone-tabs{pointer-events:none}
+.kili-live-station{bottom:clamp(95px,13vh,160px);background:#eff2eae0;color:#27444a;border-color:#dce4df;box-shadow:0 10px 28px #19353634}
+.kili-live-bar{background:#7c9695}.kili-live-bar i{background:#355f61}
+.kili-immersive-credit{color:#f9f8ed;text-shadow:0 2px 7px #263638}
+@media(max-width:850px){.kili-map-haze{background:linear-gradient(0deg,#e7eef2f7 0%,#e7eef2e6 24%,#e7eef2a8 38%,transparent 71%)}.kili-scroll-chapter{padding-bottom:102px}.kili-zone-tabs{bottom:28px;left:10px;right:10px;justify-content:flex-start}.kili-zone-tabs button{font-size:.7rem;padding:.5rem .7rem}.kili-live-station{bottom:auto;top:77px;right:12px}.kili-skip-link{color:#f7dfb7!important}}
+@media(prefers-reduced-motion:reduce){.kili-camera-transition{display:none}.kili-map-haze{opacity:0!important}.kili-zone-tabs{display:none}.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h1,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h2,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy p{color:#fff4dd!important;text-shadow:none}}
+
+.kili-zone-elevation{font-size:.82rem!important;letter-spacing:.06em;font-weight:800;color:#3a5453!important;text-transform:uppercase}.kili-zone-tabs{visibility:hidden}.kili-immersive[data-kili-daylight=true] .kili-zone-tabs{visibility:visible}.kili-immersive[data-terrain-zone="6"] .kili-zone-tabs{opacity:0;pointer-events:none;visibility:hidden}

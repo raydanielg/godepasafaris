@@ -66,6 +66,12 @@ class KilimanjaroReleaseTest extends TestCase
             ->assertSee('NASA Earth Observatory')
             ->assertSee('Raidarmax')
             ->assertSee('kili-map-intro-photo')
+            ->assertSee('Cultivated foothills')
+            ->assertSee('Montane rainforest')
+            ->assertSee('Heath and moorland')
+            ->assertSee('Alpine desert')
+            ->assertSee('Arctic summit')
+            ->assertSee('1.4× vertical scale')
             ->assertSee('The people behind the journey')
             ->assertSee('The summit begins with preparation')
             ->assertSee('451 × 369')
@@ -82,6 +88,7 @@ class KilimanjaroReleaseTest extends TestCase
         $this->assertFileExists(public_path('js/kilimanjaro-relief-data.js'));
         $this->assertFileExists(public_path('js/kilimanjaro-relief.js'));
         $this->assertFileExists(public_path('images/maps/kilimanjaro-nasa-summit-2004.jpg'));
+        $this->assertFileExists(public_path('images/maps/kilimanjaro-nasa-drape-2017.jpg'));
         $this->assertFileExists(public_path('images/maps/kilimanjaro-aerial-raidarmax.jpg'));
         $this->get('/kilimanjaro/group-departures')->assertOk()->assertDontSee('Jun 15, 2026');
         $this->get('/kilimanjaro/why-us')->assertOk()->assertDontSee('100% Money-Back');

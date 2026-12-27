@@ -1,5 +1,5 @@
 import { atlasDEM } from './kilimanjaro-elevation.js';
-import { createNaturalRelief, sampleRelief, reliefMaterialColor } from './kilimanjaro-relief.js';
+import { createNaturalRelief, sampleRelief, reliefMaterialColor, prepareSatelliteTexture, satelliteTextureAvailable } from './kilimanjaro-relief.js';
 import { journeyState } from './kilimanjaro-story.js';
 
 'use strict';
@@ -24,7 +24,8 @@ const routes=[
 routes.forEach((r,i)=>{r.points=r.ids.split(' ').map(k=>nodes[k]);r.slug=['marangu','machame','lemosho','rongai','umbwe','northern','shira'][i];});
 const root=document.querySelector('[data-kili-atlas]');
 const sequence=root.querySelector('[data-kili-scroll-sequence]');
-let scrollStory=journeyState(0), manualOverride=false, pendingScroll=0;
+let scrollStory=journeyState(0), manualOverride=false, pendingScroll=0, viewpoint=null, currentZone=-1;
+const zoneViews=[{name:"Cultivated foothills",at:0,route:.0,pitch:10,yaw:-.95,zoom:1.27,distance:13,shift:.40,offset:.055,center:.68},{name:"Montane rainforest",at:.215,route:.12,pitch:11,yaw:-.94,zoom:1.58,distance:12,shift:.30,offset:.075,center:.66},{name:"Heath and moorland",at:.357,route:.35,pitch:13,yaw:-.82,zoom:1.95,distance:11,shift:.19,offset:.085,center:.63},{name:"Alpine desert",at:.5,route:.67,pitch:12,yaw:-.69,zoom:2.5,distance:10,shift:.11,offset:.10,center:.58},{name:"Arctic summit",at:.642,route:.89,pitch:17,yaw:-.48,zoom:2.5,distance:9.5,shift:.06,offset:.11,center:.57},{name:"Route journey",at:.74,route:.38,pitch:25,yaw:-.70,zoom:1.13,distance:18,shift:.22,offset:.085,center:.64}];
 const $=id=>root.querySelector('#kili-atlas-'+id);
 const rt=$('routes'), cv=$('terrain'), ctx=cv.getContext('2d'), mq=matchMedia('(prefers-reduced-motion: reduce)');
 const routeSelect=$('route');
@@ -57,7 +58,7 @@ let summitFocus=false; let preset='oblique',pitch=views.oblique.pitch,cameraScal
 yaw=views.oblique.yaw;
 let naturalRelief=null, readyToPaint=false;
 const behind=document.createElement('canvas'),ground=behind.getContext('2d');
-const hgt=(m)=>Math.max(-.25,(m-995)*.00105);
+const hgt=(m)=>Math.max(-.25,(m-995)*.00042);
 function elevation(x,z){
  const gx=clamp((x+W)/(2*W),0,1)*(atlasDEM.width-1),gy=clamp((z+Z)/(2*Z),0,1)*(atlasDEM.height-1);
  const i=Math.min(atlasDEM.width-2,Math.floor(gx)),j=Math.min(atlasDEM.height-2,Math.floor(gy)),tx=gx-i,ty=gy-j,p=j*atlasDEM.width+i;
@@ -100,20 +101,26 @@ function prepareSoftwareMesh(){
   terrain.push({t:[corners[0],corners[2],corners[3]],color:reliefMaterialColor(x+(xp-x)*.33,z+(zp-z)*.66)});
  }
 }
-function projection(X,Z,Y){
- const c=Math.cos(yaw),s=Math.sin(yaw),rx=X*c-Z*s,depth=X*s+Z*c,t=pitch*PI/180;
- const groundDepth=depth*Math.sin(t)-Y*Math.cos(t);
- const f=Math.min(w/18.65,h/(preset==='top'?12.9:9.2))*cameraScale,zoom=preset==='top'?1:1+depth*.011;
- const center=preset==='top'?.51:(preset==='profile'?.64:.61);
- const offsetX=summitFocus ? (peak[0]*c-peak[1]*s)*f : (sequence&&w>=900?-w*.09:0), offsetY=summitFocus ? (peak[0]*s+peak[1]*c)*f : 0; return [w*.5+rx*f*zoom-offsetX,h*center+groundDepth*f*zoom-offsetY,depth*Math.cos(t)+Y*Math.sin(t)];
+function cameraGeometry(){
+ const c=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(pitch*PI/180),st=Math.sin(pitch*PI/180),top=preset==='top';
+ const scale=(viewpoint?Math.min(w/16,h/8):Math.min(w/18.65,h/(top?12.9:9.2)))*cameraScale;
+ const center=viewpoint?(viewpoint.center??.67):(top?.51:(preset==='profile'?.64:.61));
+ const offsetX=summitFocus?(peak[0]*c-peak[1]*si)*scale:(viewpoint&&w>=900?-w*viewpoint.offset:(sequence&&w>=900?-w*.09:0));
+ const offsetY=summitFocus?(peak[0]*si+peak[1]*c)*scale:0;
+ return {w,h,dpr,c,si,ct,st,scale,center,top,offsetX,offsetY,focusX:viewpoint?.x||0,focusZ:viewpoint?.z||0,focusY:viewpoint?.y||0,distance:viewpoint?.distance||0};
 }
-function onTerrain(x,z){return projection(x,z,hgt(sampleRelief(x,z))+.06);}
+function projection(X,Z,Y){
+ const g=cameraGeometry(),x=X-g.focusX,z=Z-g.focusZ,y=Y-g.focusY,rx=x*g.c-z*g.si,depth=x*g.si+z*g.c;
+ const groundDepth=depth*g.st-y*g.ct, zoom=g.top?1:(g.distance?g.distance/Math.max(g.distance*.27,g.distance-depth):1+depth*.011);
+ return [w*.5+rx*g.scale*zoom-g.offsetX,h*g.center+groundDepth*g.scale*zoom-g.offsetY,depth*g.ct+y*g.st];
+}
+function onTerrain(x,z){return projection(x,z,hgt(sampleRelief(x,z))+.018);}
 function projectTrail(x,z){return onTerrain(x,z);}
 function drawTerrain(){
  ground.setTransform(dpr,0,0,dpr,0,0);
  const sky=ground.createLinearGradient(0,0,0,h);
  if(preset==='top'){sky.addColorStop(0,'#23322c');sky.addColorStop(1,'#151f1b');}
- else{sky.addColorStop(0,'#304e5a');sky.addColorStop(.34,'#688079');sky.addColorStop(.62,'#9c9a76');sky.addColorStop(1,'#314633');}
+ else{sky.addColorStop(0,'#7195bf');sky.addColorStop(.31,'#a8b9d4');sky.addColorStop(.61,'#dadee4');sky.addColorStop(1,'#8699a1');}
  ground.fillStyle=sky;ground.fillRect(0,0,w,h);
  if(preset!=='top'){
   for(const [x,y,rx,ry,a] of [[.12,.22,.28,.11,.17],[.65,.19,.28,.10,.12],[.40,.35,.58,.13,.22],[.88,.40,.38,.09,.11]]){
@@ -122,11 +129,8 @@ function drawTerrain(){
    ground.fillStyle=cl;ground.fillRect(-1,-1,2,2);ground.restore();
   }
  }
- const c=Math.cos(yaw),si=Math.sin(yaw),ct=Math.cos(pitch*PI/180),st=Math.sin(pitch*PI/180);
- const top=preset==='top',scale=Math.min(w/18.65,h/(top?12.9:9.2))*cameraScale,center=top?.51:(preset==='profile'?.64:.61);
- const offsetX=summitFocus?(peak[0]*c-peak[1]*si)*scale:(sequence&&w>=900?-w*.09:0),offsetY=summitFocus?(peak[0]*si+peak[1]*c)*scale:0;
  if(!naturalRelief)naturalRelief=createNaturalRelief();
- const relief=naturalRelief.render({w,h,dpr,c,si,ct,st,top,scale,center,offsetX,offsetY});
+ const relief=naturalRelief.render(cameraGeometry());
  if(relief){ground.drawImage(relief,0,0,w,h);sceneDirty=false;return;}
  prepareSoftwareMesh();
  const projected=terrain.map(({t,color})=>{const p=t.map(a=>projection(...a));return {p,color,d:(p[0][2]+p[1][2]+p[2][2])/3};}).sort((a,b)=>a.d-b.d);
@@ -231,7 +235,7 @@ $('zoom-out').onclick=()=>zoom(1/1.2);
 cv.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();rotate(-PI/8);}else if(e.key==='ArrowRight'){e.preventDefault();rotate(PI/8);}else if(e.key==='+'||e.key==='='){e.preventDefault();zoom(1.2);}else if(e.key==='-'){e.preventDefault();zoom(1/1.2);}else if(e.key==='Home'){e.preventDefault();camera('oblique');}});
 routeSelect.addEventListener('change',()=>{const i=routes.findIndex(r=>r.slug===routeSelect.value);if(i!==-1)select(i);});
 function camera(key){
- summitFocus=false; $('above-summit').setAttribute('aria-pressed','false'); preset=key;const v=views[key];yaw=v.yaw;pitch=v.pitch;cameraScale=v.f;
+ viewpoint=null; summitFocus=false; $('above-summit').setAttribute('aria-pressed','false'); preset=key;const v=views[key];yaw=v.yaw;pitch=v.pitch;cameraScale=v.f;
  Object.keys(views).forEach(k=>$(k).setAttribute('aria-pressed',String(k===key)));
  sceneDirty=true;paint();motionStatus();
 }
@@ -252,6 +256,21 @@ cv.addEventListener('pointerup',e=>{
 function motionStatus(){$('view-status').textContent=(summitFocus?'Above Uhuru Peak':views[preset].name)+(mq.matches?' · Reduced motion':' · Drag to rotate');}
 function motion(){stop();motionStatus();}
 let initialized=false;
+function setZoneCamera(i){
+ if(i===currentZone)return false;
+ const prior=currentZone;currentZone=i;const zone=zoneViews[i],rr=routes[active],point=rr.points[Math.min(rr.points.length-1,Math.floor(zone.route*(rr.points.length-1)))];
+ const x=point[1]+(peak[0]-point[1])*zone.shift,z=point[2]+(peak[1]-point[2])*zone.shift;
+ const fade=root.querySelector('[data-kili-camera-transition]');
+ if(prior>=0&&readyToPaint&&fade&&!mq.matches){
+  fade.style.transition='none';fade.width=cv.width;fade.height=cv.height;fade.getContext('2d').drawImage(cv,0,0);fade.style.opacity='1';
+ }
+ viewpoint={x,z,y:hgt(sampleRelief(x,z))+.04,distance:zone.distance,offset:zone.offset,center:zone.center};summitFocus=false;preset='oblique';pitch=zone.pitch;yaw=zone.yaw;cameraScale=zone.zoom;sceneDirty=true;
+ root.dataset.terrainZone=String(i+1);
+ root.querySelectorAll('[data-kili-zone]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ const tag=root.querySelector('[data-kili-zone-name]');if(tag)tag.textContent=zone.name;
+ if(prior>=0&&readyToPaint&&fade&&!mq.matches)requestAnimationFrame(()=>{fade.style.transition='opacity 720ms ease';fade.style.opacity='0';});
+ return true;
+}
 function updateStory(force=false){
  if(!sequence||!initialized)return;
  const box=sequence.getBoundingClientRect(),view=sequence.querySelector('.kili-mountain-stage').getBoundingClientRect().height;
@@ -260,18 +279,23 @@ function updateStory(force=false){
  root.style.setProperty('--kili-light',String(next.light));
  root.style.setProperty('--kili-photo-opacity',String(next.photo));
  root.dataset.photoOpacity=String(Math.round(next.photo*100));
+ root.dataset.kiliDaylight=String(next.photo<.34);
  root.style.setProperty('--kili-route-label',String(next.showLabels));
  root.style.setProperty('--kili-route-progress',String(manualOverride?progress:next.route));
  if(manualOverride){if(force)paint();return;}
- const changed=Math.abs(next.route-scrollStory.route)>.001||Math.abs(next.light-scrollStory.light)>.01||Math.abs(next.others-scrollStory.others)>.005||force;
+ let zoneChanged=false;if(!mq.matches){let selected=0;zoneViews.forEach((zone,i)=>{if(t>=zone.at)selected=i});zoneChanged=setZoneCamera(selected);}else if(viewpoint){viewpoint=null;camera('oblique');}
+ const changed=zoneChanged||Math.abs(next.route-scrollStory.route)>.001||Math.abs(next.light-scrollStory.light)>.01||Math.abs(next.others-scrollStory.others)>.005||force;
  scrollStory=next;
  if(changed)set(next.route,force);
  root.dataset.journeyProgress=String(Math.round(t*100));
  root.dataset.routeReveal=String(Math.round(next.route*100));
 }
 function requestStory(){if(!pendingScroll)pendingScroll=requestAnimationFrame(()=>{pendingScroll=0;updateStory();});}
-function begin(){
+async function begin(){
  if(initialized)return; initialized=true;
+ await prepareSatelliteTexture();
+ root.dataset.satelliteTexture=satelliteTextureAvailable()?'2017-nasa':'shaded-fallback';
+ if(!satelliteTextureAvailable()){const credit=root.querySelector('.kili-immersive-terrain-credit');if(credit)credit.textContent='SRTM shaded elevation relief · approximate routes · texture unavailable';}
  $('interactive').hidden=false;$('fallback').hidden=true;
  select(Math.max(0,routes.findIndex(r=>r.slug===routeSelect.value)));camera('oblique');motion();
  if(new URLSearchParams(location.search).get('view')==='summit'){manualOverride=true;$('above-summit').click();}
@@ -290,6 +314,12 @@ if(explorer){
  explorer.addEventListener('input',manual,true);
 }
 root.querySelector('[data-kili-return-to-map]')?.addEventListener('click',()=>{manualOverride=true;updateStory(true);});
+root.querySelectorAll('[data-kili-zone]').forEach((b,i)=>b.addEventListener('click',()=>{
+ if(!sequence)return;manualOverride=false;currentZone=-1;
+ const box=sequence.getBoundingClientRect(),stage=sequence.querySelector('.kili-mountain-stage').getBoundingClientRect().height;
+ const target=(i+1)/7;
+ window.scrollTo({top:box.top+scrollY+Math.max(1,box.height-stage)*target,behavior:mq.matches?'instant':'smooth'});
+}));
 
 if('IntersectionObserver' in window){
  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();begin();}},{rootMargin:'240px'});
