@@ -1,7 +1,7 @@
 <section class="kili-story" id="kili-story" aria-labelledby="kili-story-title" data-kili-story>
     <div class="kili-story-stage">
         <div class="kili-story-art" aria-hidden="true">
-            <img src="{{ asset('images/maps/kilimanjaro-aerial-raidarmax.jpg') }}" alt="" width="1280" height="853" fetchpriority="high">
+            <img src="{{ asset('images/maps/kilimanjaro-unsplash-pesterev.webp') }}" alt="" width="2000" height="1338" fetchpriority="high">
         </div>
         <div class="kili-story-shadow" aria-hidden="true"></div>
         <div class="kili-story-mist" aria-hidden="true"></div>
@@ -25,6 +25,6 @@
                 <span>7 approaches / 5 ecological zones</span>
             </aside>
         </div>
-        <p class="kili-photo-credit">Aerial photograph: <a href="https://commons.wikimedia.org/wiki/File:Mount_Kilimanjaro_Aerial_View_on_a_Cloudy_Background.JPG">Raidarmax</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (cropped and shaded for display)</p>
+        <p class="kili-photo-credit">Photo: <a href="https://unsplash.com/photos/mount-kilimanjaro-in-amboseli-national-park-DWXR-nAbxCk">Sergey Pesterev / Unsplash</a> · viewed from Amboseli, Kenya</p>
     </div>
 </section>

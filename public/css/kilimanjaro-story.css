@@ -64,3 +64,5 @@
 .kili-story-shadow{background:linear-gradient(90deg,rgba(11,24,19,.95) 0%,rgba(15,27,22,.84) 30%,rgba(19,32,26,.28) 68%,rgba(21,42,39,.02) 100%),linear-gradient(0deg,rgba(20,31,25,.65),transparent 36%)}
 @media(max-width:480px){.kili-story #kili-story-title{font-size:clamp(2.85rem,11vw,4rem)!important}.kili-story-shadow{background:linear-gradient(90deg,rgba(12,27,22,.96),rgba(15,28,22,.58) 74%,rgba(15,28,22,.28)),linear-gradient(0deg,rgba(20,32,25,.82),transparent 60%)}}
 @media(prefers-reduced-motion:reduce){.kili-story-art img{transform:none!important}}
+/* Editorial sections inherit the established Go Deep palette. */
+.kili-editorial-band{background:#F5F5DC;border-color:#DEB887;}.kili-editorial-band-alt{background:#edf0e1;border-color:#556b2f55}.kili-editorial-heading,.kili-story-subheading,.kili-editorial-copy p{color:#3E2723}.kili-editorial-kicker{color:#8B4513}.kili-editorial-photo figcaption,.kili-editorial-photo a,.kili-editorial-link{color:#556B2F}.kili-zone-list strong{color:#556B2F}

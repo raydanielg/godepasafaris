@@ -1,7 +1,7 @@
 <section class="kili-editorial-band kili-editorial-band-alt kili-chapter" aria-labelledby="kili-trail-confidence">
     <figure class="kili-editorial-photo">
-        <img src="{{ asset('images/maps/kilimanjaro-nasa-summit-2004.jpg') }}" alt="Historic astronaut photograph looking down at Kibo crater and the glacier fields near Kilimanjaro's summit" loading="lazy" decoding="async">
-        <figcaption>Actual ISS photograph, June 28, 2004, <a href="https://science.nasa.gov/earth/mount-kilimanjaro-closeup/">NASA Johnson Space Center</a>. Historic snow and glacier conditions; not a current snow survey.</figcaption>
+        <img src="{{ asset('images/maps/kilimanjaro-unsplash-khan.webp') }}" alt="Snow and exposed volcanic rocks on the summit approach of Mount Kilimanjaro" loading="lazy" decoding="async">
+        <figcaption>On the approach to Kilimanjaro’s summit. <a href="https://unsplash.com/photos/a-mountain-covered-in-snow-with-a-cloud-in-the-sky-uys-2Zl5GOc">Photo: Zameer Khan / Unsplash</a>. Snow conditions change; this is not a current conditions report.</figcaption>
     </figure>
     <div class="kili-editorial-copy">
         <span class="kili-editorial-kicker">06 / The final approach</span>

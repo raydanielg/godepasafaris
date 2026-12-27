@@ -11,7 +11,7 @@
         <p>Kilimanjaro is a guided expedition. Guides coordinate the climb and help make decisions about pace and terrain. Porters and cooks support camping expeditions and carry and prepare essential supplies. Ask your operator about team roles, porter welfare, equipment standards, and emergency arrangements before you travel.</p>
     </div>
     <figure class="kili-editorial-photo">
-        <img src="{{ asset('images/maps/kilimanjaro-nasa-zones-2017.jpg') }}" alt="Historic natural-color satellite view of Kilimanjaro showing forest belts, rocky upper slopes and Kibo's summit" loading="lazy" decoding="async">
-        <figcaption>Actual satellite image, January 20, 2017. <a href="https://science.nasa.gov/earth/earth-observatory/the-zones-of-kilimanjaro-89605/">NASA Earth Observatory / Jesse Allen, using EO-1 ALI data.</a> Historic image, not current vegetation or snow conditions.</figcaption>
+        <img src="{{ asset('images/maps/kilimanjaro-unsplash-jones.webp') }}" alt="A dirt trail among shrubs looking towards Mount Kilimanjaro on the Rongai route" loading="lazy" decoding="async">
+        <figcaption>On the Rongai route, Tanzania. <a href="https://unsplash.com/photos/a-dirt-path-with-a-mountain-in-the-background-ZulYpcsh2-w">Photo: Crispin Jones / Unsplash</a>.</figcaption>
     </figure>
 </section>

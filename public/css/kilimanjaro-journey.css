@@ -84,3 +84,17 @@
 @media(prefers-reduced-motion:reduce){.kili-camera-transition{display:none}.kili-map-haze{opacity:0!important}.kili-zone-tabs{display:none}.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h1,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h2,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy p{color:#fff4dd!important;text-shadow:none}}
 
 .kili-zone-elevation{font-size:.82rem!important;letter-spacing:.06em;font-weight:800;color:#3a5453!important;text-transform:uppercase}.kili-zone-tabs{visibility:hidden}.kili-immersive[data-kili-daylight=true] .kili-zone-tabs{visibility:visible}.kili-immersive[data-terrain-zone="6"] .kili-zone-tabs{opacity:0;pointer-events:none;visibility:hidden}
+/* Go Deep Africa Safari palette: warm parchment, earth and olive. The terrain and scroll motion remain unmodified. */
+.kili-immersive{--kili-brand-earth:#8B4513;--kili-brand-olive:#556B2F;--kili-brand-tan:#DEB887;--kili-brand-ink:#3E2723;--kili-brand-cream:#F5F5DC;font-family:Nunito,Arial,sans-serif;background:var(--kili-brand-cream);color:var(--kili-brand-ink)}
+.kili-map-veil{background:linear-gradient(90deg,#2c1b15f2 0%,#3e2723bd 35%,#3e27232d 65%,transparent 79%)}
+.kili-map-haze{background:linear-gradient(90deg,#f5f5dcfa 0%,#f5f5dced 18%,#f5f5dcbb 30%,#f5f5dc70 43%,#f5f5dc12 64%,transparent 78%)}
+.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h1,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h2,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy p{color:var(--kili-brand-ink)!important}
+.kili-scroll-copy .kili-scroll-eyebrow{color:#f0d5b0}.kili-immersive[data-kili-daylight=true] .kili-scroll-copy .kili-scroll-eyebrow,.kili-zone-elevation{color:var(--kili-brand-olive)!important}
+.kili-scroll-down,.kili-scroll-primary{background:var(--kili-brand-earth);color:#fff9ea!important;box-shadow:0 6px 20px #3e272324}.kili-scroll-down:hover,.kili-scroll-primary:hover{background:var(--kili-brand-olive)}
+.kili-zone-tabs button{color:var(--kili-brand-ink);background:#f5f5dce6;border-color:#deb887b0}.kili-zone-tabs button[aria-pressed=true]{background:var(--kili-brand-olive);color:#fff9ea;border-color:var(--kili-brand-olive)}
+.kili-live-station{background:#f5f5dce8;color:var(--kili-brand-ink);border-color:var(--kili-brand-tan)}.kili-live-bar{background:#deb88799}.kili-live-bar i{background:var(--kili-brand-olive)}
+.kili-optional-explorer summary,.kili-route-reading table a{color:var(--kili-brand-olive)}.kili-explorer-controls button[aria-pressed=true],.kili-explorer-controls button[aria-current=true]{background:var(--kili-brand-olive);border-color:var(--kili-brand-olive)}
+.kili-immersive-credit{font-weight:700;color:#fff9ea;text-shadow:0 2px 5px #3e2723,0 0 8px #3e2723}
+.kili-map-intro-photo{object-position:64% 57%;transform-origin:66% 55%;filter:brightness(1) contrast(1.03) saturate(.98)}
+@media(max-width:850px){.kili-map-haze{background:linear-gradient(0deg,#f5f5dcfa 0%,#f5f5dce6 24%,#f5f5dca8 38%,transparent 71%)}.kili-map-veil{background:linear-gradient(0deg,#2c1b15f0 0%,#3e2723db 27%,#3e27234d 70%,transparent 100%)}.kili-map-intro-photo{object-position:73% 50%}}
+@media(prefers-reduced-motion:reduce){.kili-scroll-chapters{background:#3E2723}.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h1,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy h2,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy p,.kili-immersive[data-kili-daylight=true] .kili-scroll-copy .kili-scroll-eyebrow,.kili-zone-elevation{color:#fff4dd!important}}
