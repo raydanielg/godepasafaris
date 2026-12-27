@@ -24,12 +24,19 @@ function material(x,z){
  const tex=.48*Math.sin(x*43.7+z*16.1)*Math.sin(z*30.8-x*10.5)+.32*Math.sin(x*21.7-z*28.2)+.20*Math.sin(x*5.2+z*12.4);
  const alt=m+tex*135;let k=0;while(k<palette.length-2&&alt>palette[k+1][0])k++;
  const a=palette[k],b=palette[k+1],f=smooth(a[0],b[0],alt),color=a[1].map((v,n)=>mix(v,b[1][n],f));
- const glacial=smooth(5340,5740,m)*(1-smooth(.64,1.7,Math.hypot(x-.17,z+.15))) *smooth(-.25,.25,Math.sin((x-z)*22.5)+tex*.7);
+ // Broad illustrative remnants near the northwestern and southern summit rim;
+ // irregular patches instead of stripes. Not a glacier-polygons survey.
+ const rx=x-.162,rz=z+.347;
+ const ice1=1-smooth(.13,.46,Math.hypot((rx+.22)*1.08,(rz+.18)*1.5)+tex*.08);
+ const ice2=1-smooth(.11,.49,Math.hypot((rx-.06)*1.25,(rz-.31)*1.55)+tex*.12);
+ const ice3=1-smooth(.075,.28,Math.hypot((rx-.22)*1.6,(rz+.12)*1.25)+tex*.09);
+ const glacial=smooth(5360,5755,m)*Math.max(ice1*.91,ice2*.72,ice3*.48)*smooth(-.48,.25,tex+.32);
  const light=clamp((-.55*dx+.78-.47*dz)/norm,-.10,1);
  const cavity=clamp((mN+mS+mE+mW-4*m)/190,-.10,.15);
  const shade=clamp(.51+.66*light-cavity+tex*.04,.40,1.23);
  return {y:heightOf(m),color:color.map((v,i)=>clamp(mix(v,[.89,.94,.94][i],glacial)*shade,0,1))};
 }
+export function reliefMaterialColor(x,z){return 'rgb('+material(x,z).color.map(v=>Math.round(v*255)).join(',')+')';}
 function shader(gl,type,code){const sh=gl.createShader(type);gl.shaderSource(sh,code);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
 export function createNaturalRelief(){
  const canvas=document.createElement('canvas');

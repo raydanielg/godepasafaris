@@ -1,5 +1,5 @@
 import { atlasDEM } from './kilimanjaro-elevation.js';
-import { createNaturalRelief, sampleRelief } from './kilimanjaro-relief.js';
+import { createNaturalRelief, sampleRelief, reliefMaterialColor } from './kilimanjaro-relief.js';
 
 'use strict';
 const nodes={
@@ -85,13 +85,17 @@ function surface(x,z,m,dx,dz){
  const haze=ease(3,-3,z)*.047;
  return 'rgb('+rgb.map((v,k)=>Math.round(clamp(v*shade+haze*[117,153,164][k],0,255))).join(',')+')';
 }
-for(let j=0;j<atlasDEM.height-1;j++) for(let i=0;i<atlasDEM.width-1;i++){
- const f=atlasDEM.width,p=j*f+i, x=lerp(-W,W,i/(f-1)),z=lerp(-Z,Z,j/(atlasDEM.height-1));
- const xp=lerp(-W,W,(i+1)/(f-1)),zp=lerp(-Z,Z,(j+1)/(atlasDEM.height-1));
- const A=samples[p],B=samples[p+1],D=samples[p+f],C=samples[p+f+1];
- const corners=[[x,z,hgt(A)],[xp,z,hgt(B)],[xp,zp,hgt(C)],[x,zp,hgt(D)]];
- const each=[[0,1,2,(A+B+C)/3,(hgt(B)-hgt(A))/(xp-x),(hgt(C)-hgt(B))/(zp-z)],[0,2,3,(A+C+D)/3,(hgt(C)-hgt(D))/(xp-x),(hgt(D)-hgt(A))/(zp-z)]];
- for(const [a,b,c,m,dx,dz] of each)terrain.push({t:[corners[a],corners[b],corners[c]],color:surface((x+xp)*.5,(z+zp)*.5,m,dx,dz)});
+function prepareSoftwareMesh(){
+ if(terrain.length)return;
+ // Lower-density mesh with genuine high-detail elevations and natural material
+ // for machines without WebGL. Use a smaller grid on narrow screens.
+ const nx=w<500?145:193,nz=w<500?119:159;
+ for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){
+  const x=lerp(-W,W,i/(nx-1)),z=lerp(-Z,Z,j/(nz-1)),xp=lerp(-W,W,(i+1)/(nx-1)),zp=lerp(-Z,Z,(j+1)/(nz-1));
+  const corners=[[x,z,hgt(sampleRelief(x,z))],[xp,z,hgt(sampleRelief(xp,z))],[xp,zp,hgt(sampleRelief(xp,zp))],[x,zp,hgt(sampleRelief(x,zp))]];
+  terrain.push({t:[corners[0],corners[1],corners[2]],color:reliefMaterialColor(x+(xp-x)*.66,z+(zp-z)*.33)});
+  terrain.push({t:[corners[0],corners[2],corners[3]],color:reliefMaterialColor(x+(xp-x)*.33,z+(zp-z)*.66)});
+ }
 }
 function projection(X,Z,Y){
  const c=Math.cos(yaw),s=Math.sin(yaw),rx=X*c-Z*s,depth=X*s+Z*c,t=pitch*PI/180;
@@ -121,6 +125,7 @@ function drawTerrain(){
  if(!naturalRelief)naturalRelief=createNaturalRelief();
  const relief=naturalRelief.render({w,h,dpr,c,si,ct,st,top,scale,center,offsetX,offsetY});
  if(relief){ground.drawImage(relief,0,0,w,h);sceneDirty=false;return;}
+ prepareSoftwareMesh();
  const projected=terrain.map(({t,color})=>{const p=t.map(a=>projection(...a));return {p,color,d:(p[0][2]+p[1][2]+p[2][2])/3};}).sort((a,b)=>a.d-b.d);
  for(const {p,color} of projected){
   ground.beginPath();ground.moveTo(p[0][0],p[0][1]);ground.lineTo(p[1][0],p[1][1]);ground.lineTo(p[2][0],p[2][1]);ground.closePath();ground.fillStyle=color;ground.strokeStyle=color;ground.lineWidth=.64;ground.fill();ground.stroke();
