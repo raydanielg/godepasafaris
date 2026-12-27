@@ -42,7 +42,10 @@
                 <img src="{{ asset('images/logo/logo.png') }}" alt="Go Deep Africa Safari" style="max-height: 55px; width: auto;">
             </a>
 
-            <a href="#" class="btn btn-earth btn-sm rounded-pill fw-bold text-white ms-auto me-2 d-none d-sm-inline-flex d-xxl-none align-items-center" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
+            <a href="{{ route('blog.show', 'discover-arusha') }}" class="arusha-quick-nav d-xxl-none ms-auto me-2{{ Request::is('blog/discover-arusha') ? ' active' : '' }}" @if(Request::is('blog/discover-arusha')) aria-current="page" @endif aria-label="{{ __('messages.nav.discover_arusha') }}">
+                {{ __('messages.nav.arusha') }}
+            </a>
+            <a href="#" class="btn btn-earth btn-sm rounded-pill fw-bold text-white me-2 d-none d-sm-inline-flex d-xxl-none align-items-center" data-bs-toggle="modal" data-bs-target="#generalInquiryModal">
                 {{ __('messages.nav.inquiry_now') }} <i class="fas fa-paper-plane ms-2 small"></i>
             </a>
             <button class="mobile-sidebar-toggle d-xxl-none" type="button" id="mobileSidebarToggle" aria-label="Toggle navigation">
@@ -479,7 +482,10 @@
                     </li>
                     
                     <li class="nav-item">
-                        <a class="nav-link {{ Route::is('blog*') ? 'active' : '' }} px-4" href="{{ route('blog') }}" style="color: #3E2723 !important;">{{ __('messages.nav.blog') }}</a>
+                        <a class="nav-link {{ Request::is('blog/discover-arusha') ? 'active' : '' }} px-3" href="{{ route('blog.show', 'discover-arusha') }}" @if(Request::is('blog/discover-arusha')) aria-current="page" @endif>{{ __('messages.nav.discover_arusha') }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ Route::is('blog*') && !Request::is('blog/discover-arusha') ? 'active' : '' }} px-4" href="{{ route('blog') }}" style="color: #3E2723 !important;">{{ __('messages.nav.blog') }}</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ Route::is('about') ? 'active' : '' }} px-4" href="{{ route('about') }}" style="color: #3E2723 !important;">{{ __('messages.nav.about') }}</a>
@@ -1000,7 +1006,8 @@
                     </ul>
                 </li>
 
-                <li><a href="{{ route('blog') }}" class="{{ Route::is('blog*') ? 'active' : '' }}"><i class="fas fa-newspaper me-3"></i>{{ __('messages.nav.blog') }}</a></li>
+                <li><a href="{{ route('blog.show', 'discover-arusha') }}" class="{{ Request::is('blog/discover-arusha') ? 'active' : '' }}" @if(Request::is('blog/discover-arusha')) aria-current="page" @endif><i class="fas fa-map-marker-alt me-3"></i>{{ __('messages.nav.discover_arusha') }}</a></li>
+                <li><a href="{{ route('blog') }}" class="{{ Route::is('blog*') && !Request::is('blog/discover-arusha') ? 'active' : '' }}"><i class="fas fa-newspaper me-3"></i>{{ __('messages.nav.blog') }}</a></li>
                 <li><a href="{{ route('about') }}" class="{{ Route::is('about') ? 'active' : '' }}"><i class="fas fa-info-circle me-3"></i>{{ __('messages.nav.about') }}</a></li>
                 <li><a href="{{ route('contact') }}" class="{{ Route::is('contact') ? 'active' : '' }}"><i class="fas fa-envelope me-3"></i>{{ __('messages.nav.contact') }}</a></li>
             </ul>
@@ -1048,6 +1055,24 @@
 
     <style>
         /* Mobile Sidebar Toggle - Hamburger Icon */
+        .arusha-quick-nav {
+            color: #3E2723;
+            font-size: .85rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            padding: 7px 10px;
+            border: 1px solid #8B4513;
+            border-radius: 999px;
+        }
+        .arusha-quick-nav:hover, .arusha-quick-nav:focus-visible, .arusha-quick-nav.active {
+            background: #8B4513;
+            color: #fff;
+        }
+        @media (max-width: 359px) {
+            .arusha-quick-nav { padding: 5px 7px; font-size: .78rem; }
+            .bottom-header .navbar-brand { margin-right: .25rem !important; }
+        }
         .mobile-sidebar-toggle {
             background: none;
             border: none;

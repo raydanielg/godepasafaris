@@ -9,6 +9,19 @@ class DiscoverArushaTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_discover_arusha_is_in_shared_desktop_and_mobile_navigation(): void
+    {
+        foreach (['/', '/safari', '/kilimanjaro', '/blog', '/about', '/contact', '/blog/discover-arusha'] as $path) {
+            $response = $this->get($path)->assertOk();
+            $html = $response->getContent();
+            $url = preg_quote(route('blog.show', 'discover-arusha'), '~');
+            $this->assertMatchesRegularExpression('~id="mainNavbar"[^>]*>.*?<a[^>]*href="'.$url.'"[^>]*>.*?Discover Arusha.*?</a>.*?</nav>~s', $html);
+            $this->assertMatchesRegularExpression('~<a href="'.$url.'" class="arusha-quick-nav[^"]*"~', $html);
+            $this->assertMatchesRegularExpression('~<aside class="mobile-sidebar"[^>]*>.*?<a href="'.$url.'"[^>]*>.*?Discover Arusha.*?</a>~s', $html);
+        }
+        $this->assertArrayHasKey('stadium', config('discover_arusha.photo_fields'));
+    }
+
     public function test_guide_is_visible_on_the_blog_and_local_experiences_filter(): void
     {
         foreach (['/blog', '/blog?category=Local%20Experiences'] as $path) {
@@ -31,11 +44,13 @@ class DiscoverArushaTest extends TestCase
             ->assertSee('id="quote-form" hidden', false)
             ->assertSee('not a confirmed visitor attraction')
             ->assertSee('not an official tournament partner')
+            ->assertSee(asset('discovery/arusha/assets/arusha-stadium.webp'), false)
+            ->assertSee('Exterior of the stadium in Arusha; construction surroundings visible')
             ->assertSee(asset('discovery/arusha/script.js'), false)
             ->assertSee(asset('discovery/arusha/assets/carvings.webp'), false)
             ->assertSee('noindex, nofollow');
 
-        foreach (['style.css', 'script.js', 'assets/carvings.webp', 'assets/forest-gorge.webp'] as $file) {
+        foreach (['style.css', 'script.js', 'assets/carvings.webp', 'assets/forest-gorge.webp', 'assets/arusha-stadium.webp'] as $file) {
             $this->assertFileExists(public_path('discovery/arusha/'.$file));
         }
         $this->assertDatabaseMissing('posts', ['slug' => 'discover-arusha']);

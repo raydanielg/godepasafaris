@@ -10,6 +10,8 @@ return [
     ],
 
     'nav' => [
+        'discover_arusha' => 'Arusha entdecken',
+        'arusha' => 'Arusha',
         'home'         => 'Startseite',
         'safaris'      => 'Safaris',
         'kilimanjaro'  => 'Kilimandscharo',

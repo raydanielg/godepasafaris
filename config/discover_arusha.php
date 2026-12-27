@@ -1009,6 +1009,11 @@ return json_decode(<<<'JSON'
             "path": "discovery/arusha/assets/woven-art.webp",
             "alt": "Handcrafted bowls, cups and woven decorative baskets on display"
         },
+        "stadium": {
+            "label": "Arusha stadium exterior photo",
+            "path": "discovery/arusha/assets/arusha-stadium.webp",
+            "alt": "Exterior of the stadium in Arusha; construction surroundings visible"
+        },
         "heritage": {
             "label": "Cultural Heritage Centre photo",
             "path": "discovery/arusha/assets/heritage-centre.webp",
