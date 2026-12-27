@@ -56,6 +56,14 @@ class KilimanjaroReleaseTest extends TestCase
             ->assertSee('id="kili-atlas-scrub"', false)
             ->assertSee('id="kili-atlas-zoom-in"', false)
             ->assertSee('Play ascent')
+            ->assertSee('Above Uhuru Peak')
+            ->assertSee('kili-atlas-station-meter')
+            ->assertSee('Five landscapes')
+            ->assertSee('kilimanjaro-story.js')
+            ->assertSee('Raidarmax')
+            ->assertSee('The people behind the journey')
+            ->assertSee('The summit begins with preparation')
+            ->assertSee('451 × 369')
             ->assertSee('Planning preview only')
             ->assertSee('js/kilimanjaro-atlas.js')
             ->assertDontSee('5/5');
@@ -64,6 +72,11 @@ class KilimanjaroReleaseTest extends TestCase
         }
         $this->assertFileExists(public_path('js/kilimanjaro-elevation.js'));
         $this->assertFileExists(public_path('css/kilimanjaro-atlas.css'));
+        $this->assertFileExists(public_path('css/kilimanjaro-story.css'));
+        $this->assertFileExists(public_path('js/kilimanjaro-relief-data.js'));
+        $this->assertFileExists(public_path('js/kilimanjaro-relief.js'));
+        $this->assertFileExists(public_path('images/maps/kilimanjaro-nasa-summit-2004.jpg'));
+        $this->assertFileExists(public_path('images/maps/kilimanjaro-aerial-raidarmax.jpg'));
         $this->get('/kilimanjaro/group-departures')->assertOk()->assertDontSee('Jun 15, 2026');
         $this->get('/kilimanjaro/why-us')->assertOk()->assertDontSee('100% Money-Back');
     }

@@ -63,37 +63,36 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/kilimanjaro-story.css') }}">
+    <script type="module" src="{{ asset('js/kilimanjaro-story.js') }}"></script>
 </head>
 <body>
     @include('partials.header')
 
-    <section class="page-header animate__animated animate__fadeIn" style="background: linear-gradient(135deg,#213326,#3E2723);">
-        <div class="container text-center">
-            <h1 class="display-4 fw-bold animate__animated animate__fadeInUp">Climb Mount Kilimanjaro</h1>
-            <p class="lead animate__animated animate__fadeInUp animate__delay-1s">Choose your route to Africa’s highest summit, Uhuru Peak (19,340 ft / 5,895 m). Explore seven trekking routes in 3D, then plan a guided Tanzania climb around your experience and dates.</p>
-        </div>
-    </section>
+    @include('kilimanjaro.story')
 
     <section class="py-5 bg-light">
         <div class="container py-4">
-            @include('kilimanjaro.atlas')
-            <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-terrain">
-                <h2 class="fw-bold" id="kili-terrain">From montane forest to Uhuru Peak</h2>
+            <section class="kili-chapter bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-terrain">
+                <span class="kili-editorial-kicker">02 / Five landscapes</span><h2 class="kili-editorial-heading" id="kili-terrain">From foothills to the roof of Africa</h2>
                 <p>Kilimanjaro grew from three volcanic centers: Shira, Mawenzi and Kibo. Uhuru Peak, on Kibo’s crater rim, reaches 5,895 meters (19,340 feet). The western plateau preserves the shape of the older Shira volcano, and the saddle between Kibo and Mawenzi opens onto high, exposed terrain.</p>
-                <p class="mb-0">The approach changes with elevation. Montane forest gives way to heath and moorland, then alpine desert and the rocky summit zone. The routes below let you compare where you start and which side of the mountain you explore.</p>
+                <p class="mb-0">The approach changes with elevation. The five broad landscapes below vary by slope and season; a trek may cross more than one in a day.</p><ul class="kili-zone-list" aria-label="Kilimanjaro ecological zones"><li style="--zone:#8f8754"><strong>01 · Foothills</strong><span>Farms, villages and lower slopes</span></li><li style="--zone:#39744d"><strong>02 · Rainforest</strong><span>Shaded forest, moss and streams</span></li><li style="--zone:#76895a"><strong>03 · Heath &amp; moorland</strong><span>Open ridges and distinctive plants</span></li><li style="--zone:#a58870"><strong>04 · Alpine desert</strong><span>Exposed rock and little vegetation</span></li><li style="--zone:#a7c5ce"><strong>05 · Summit zone</strong><span>Volcanic crater, cold and thin air</span></li></ul><p class="small text-muted mb-0">Zones are illustrative rather than fixed elevation boundaries. Confirm your route and overnight camp elevations with your guide.</p>
             </section>
 
 
-            <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-prepare">
-                <h2 class="fw-bold" id="kili-prepare">Choose an itinerary and prepare for altitude</h2>
-                <p>Compare the daily elevation gain, sleeping elevations and time allowed for acclimatization. Consider whether you prefer huts or camping, and leave room in your plans for a slower pace on the mountain. Train for back-to-back walking days and bring layers for the shift from damp forest to cold, exposed slopes.</p>
+            @include('kilimanjaro.story-trail')
+            @include('kilimanjaro.atlas')
+            <section class="kili-chapter bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-prepare">
+                <span class="kili-editorial-kicker">05 / Getting ready</span><h2 class="kili-editorial-heading" id="kili-prepare">The summit begins with preparation</h2>
+                <p>The final approach can begin in the dark, on exposed volcanic slopes. The summit is never guaranteed, and safe descent is part of every expedition. Tell your guide about worsening symptoms and seek qualified medical advice before attempting high-altitude travel.</p><p>Compare the daily elevation gain, sleeping elevations and time allowed for acclimatization. Consider whether you prefer huts or camping, and leave room in your plans for a slower pace on the mountain. Train for back-to-back walking days and bring layers for the shift from damp forest to cold, exposed slopes.</p>
                 <div class="d-flex gap-2 flex-wrap">
                     <a href="{{ route('kilimanjaro.packing-list') }}" class="btn btn-outline-dark">View the packing list</a>
                     <a class="btn btn-earth" href="{{ url('/contact') }}">Ask for a climb quote</a>
                 </div>
             </section>
+            @include('kilimanjaro.story-summit')
             <section class="bg-white p-4 p-md-5 rounded-4 shadow-sm mb-5" aria-labelledby="kili-travel-plan">
-                <h2 class="fw-bold" id="kili-travel-plan">How to plan a Kilimanjaro trip from the United States</h2>
+                <span class="kili-editorial-kicker">07 / Make it your journey</span><h2 class="kili-editorial-heading" id="kili-travel-plan">How to plan a Kilimanjaro trip from the United States</h2>
                 <div class="row g-4">
                     <div class="col-md-6"><h3 class="h5 fw-bold">Arrival in Tanzania</h3><p class="mb-0">Fly into Kilimanjaro International Airport (JRO), then arrange a hotel in Moshi or Arusha, a pre-climb briefing and the transfer to your selected mountain gate. International connections and arrival times vary, so leave time to rest and avoid a same-day trek start. Confirm airport pickup and return transfers in your quote.</p></div>
                     <div class="col-md-6"><h3 class="h5 fw-bold">Private or group climb?</h3><p class="mb-0">Compare a <a href="{{ route('kilimanjaro.private-tours') }}">private trek and cost breakdown</a> with <a href="{{ route('kilimanjaro.group-departures') }}">group climbing dates and availability</a>. A private itinerary can offer route and date choices; group plans depend on confirmed participants and departures.</p></div>
@@ -102,59 +101,13 @@
                 </div>
                 <p class="small text-muted mt-3 mb-0">For public planning references, consult <a href="https://tanzaniaparks.go.tz/uploads/publications/en-1633027058-KI.pdf#page=3">Tanzania National Parks visitor information</a> and <a href="https://www.cdc.gov/yellow-book/hcp/africa-middle-east/african-safaris-and-climbing-expeditions.html">CDC guidance on high-altitude expedition travel</a>. Confirm the final health and altitude plan with qualified professionals.</p>
             </section>
-            <h3 class="fw-bold mb-4 text-center animate__animated animate__fadeIn" style="font-family: 'Nunito', sans-serif;">Our Expedition Packages</h3>
-            <div class="row g-4 mb-5">
-                @forelse($packages as $pkg)
-                <div class="col-lg-3 col-md-6 animate__animated animate__fadeInUp">
-                    <div class="package-card h-100 rounded-4 overflow-hidden border-0 shadow-sm bg-white">
-                        @if($isKiliUpload($pkg->image))
-                        <div style="height:200px;overflow:hidden;">
-                            <img src="{{ asset($pkg->image) }}" alt="{{ $pkg->image_alt ?: $pkg->title }}" class="w-100 h-100 object-fit-cover" loading="lazy">
-                        </div>
-                        @endif
-                        <div class="p-3 text-white" style="background:#304633;"><i class="fas fa-mountain me-2" aria-hidden="true"></i>{{ $pkg->route_name }}<span class="ms-2 small">{{ $pkg->duration_label }}</span></div>
-                        <div class="card-body p-4 d-flex flex-column">
-                            <h6 class="fw-bold mb-3" style="font-family: 'Nunito', sans-serif; min-height: 2.5rem;">
-                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="text-dark text-decoration-none hover-primary">{{ $pkg->title === config('kilimanjaro_package_editorial.'.$pkg->slug.'.original_title') ? config('kilimanjaro_package_editorial.'.$pkg->slug.'.title') : $pkg->title }}</a>
-                            </h6>
-                            
-
-
-                            <div class="price-section mb-4 mt-auto">
-                                <div class="d-flex align-items-baseline gap-1">
-                                    @if($pkg->has_price)<span class="text-muted small">Indicative price</span>@endif
-                                    <span class="fw-bold fs-4 text-earth">{{ $pkg->price_label }}</span>
-                                </div>
-                            </div>
-                            
-                            <div class="d-flex gap-2">
-                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="btn btn-earth flex-grow-1 py-2 rounded-pill text-white small">View itinerary &amp; enquire</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @empty
-                    <div class="col-12"><p class="text-center mb-0 text-muted">Request a personalized itinerary for your chosen route and dates.</p></div>
-                @endforelse
-            </div>
-
-            <div class="text-center mb-5">
-                <a href="{{ route('kilimanjaro') }}?all=1" class="btn btn-outline-earth rounded-pill px-5 py-2 fw-bold">VIEW ALL KILIMANJARO PACKAGES</a>
-                <p class="text-muted small mt-3 mb-0">
-                    Make it the trip of a lifetime — combine your climb with a
-                    <a href="{{ route('safari') }}" class="fw-semibold text-decoration-none text-earth">Tanzania safari</a>
-                    or unwind afterwards on a
-                    <a href="{{ route('zanzibar') }}" class="fw-semibold text-decoration-none text-earth">Zanzibar beach holiday</a>.
-                </p>
-            </div>
-
             <!-- Detailed Information Section -->
             <div class="row g-4 g-lg-5 mt-5">
                 <div class="col-lg-8">
                     <div class="info-content-card bg-white p-4 p-md-5 rounded-4 shadow-sm mb-4">
                         <h3 class="fw-bold mb-4" style="font-family: 'Nunito', sans-serif;">Altitude and planning</h3>
                         <p class="text-muted">Ask us to compare the day-by-day ascent for your preferred routes, including where you sleep and how long you have to adjust to altitude.</p>
-                        
+
                         <div class="mt-5">
                             <h4 class="fw-bold mb-3">Best Time to Climb</h4>
                             <p class="text-muted">June to September and December to early March are generally drier climbing periods, but conditions vary at altitude. Ask about the typical weather on your dates.</p>
@@ -268,6 +221,58 @@
         </div>
     </section>
 
+    <section class="py-5 bg-light" aria-label="Kilimanjaro expedition packages">
+        <div class="container">
+            <p class="kili-editorial-kicker text-center">08 / Choose your expedition</p>
+            <h3 class="fw-bold mb-4 text-center animate__animated animate__fadeIn" style="font-family: 'Nunito', sans-serif;">Our Expedition Packages</h3>
+            <div class="row g-4 mb-5">
+                @forelse($packages as $pkg)
+                <div class="col-lg-3 col-md-6 animate__animated animate__fadeInUp">
+                    <div class="package-card h-100 rounded-4 overflow-hidden border-0 shadow-sm bg-white">
+                        @if($isKiliUpload($pkg->image))
+                        <div style="height:200px;overflow:hidden;">
+                            <img src="{{ asset($pkg->image) }}" alt="{{ $pkg->image_alt ?: $pkg->title }}" class="w-100 h-100 object-fit-cover" loading="lazy">
+                        </div>
+                        @endif
+                        <div class="p-3 text-white" style="background:#304633;"><i class="fas fa-mountain me-2" aria-hidden="true"></i>{{ $pkg->route_name }}<span class="ms-2 small">{{ $pkg->duration_label }}</span></div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <h6 class="fw-bold mb-3" style="font-family: 'Nunito', sans-serif; min-height: 2.5rem;">
+                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="text-dark text-decoration-none hover-primary">{{ $pkg->title === config('kilimanjaro_package_editorial.'.$pkg->slug.'.original_title') ? config('kilimanjaro_package_editorial.'.$pkg->slug.'.title') : $pkg->title }}</a>
+                            </h6>
+
+
+
+                            <div class="price-section mb-4 mt-auto">
+                                <div class="d-flex align-items-baseline gap-1">
+                                    @if($pkg->has_price)<span class="text-muted small">Indicative price</span>@endif
+                                    <span class="fw-bold fs-4 text-earth">{{ $pkg->price_label }}</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <a href="{{ route('kilimanjaro.show', $pkg->slug) }}" class="btn btn-earth flex-grow-1 py-2 rounded-pill text-white small">View itinerary &amp; enquire</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @empty
+                    <div class="col-12"><p class="text-center mb-0 text-muted">Request a personalized itinerary for your chosen route and dates.</p></div>
+                @endforelse
+            </div>
+
+            <div class="text-center mb-5">
+                <a href="{{ route('kilimanjaro') }}?all=1" class="btn btn-outline-earth rounded-pill px-5 py-2 fw-bold">VIEW ALL KILIMANJARO PACKAGES</a>
+                <p class="text-muted small mt-3 mb-0">
+                    Make it the trip of a lifetime — combine your climb with a
+                    <a href="{{ route('safari') }}" class="fw-semibold text-decoration-none text-earth">Tanzania safari</a>
+                    or unwind afterwards on a
+                    <a href="{{ route('zanzibar') }}" class="fw-semibold text-decoration-none text-earth">Zanzibar beach holiday</a>.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
     <style>
         .kili-guide-card {
             transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -295,11 +300,11 @@
                 const button = event.relatedTarget;
                 const tourTitle = button.getAttribute('data-tour-title');
                 const tourId = button.getAttribute('data-tour-id');
-                
+
                 const modalTitle = bookingModal.querySelector('.modal-title');
                 const tourIdInput = bookingModal.querySelector('#modal_tour_id');
                 const tourNameInput = bookingModal.querySelector('#modal_tour_name');
-                
+
                 modalTitle.textContent = 'Book Your Trek: ' + tourTitle;
                 if (tourIdInput) tourIdInput.value = tourId;
                 if (tourNameInput) tourNameInput.value = tourTitle;
@@ -307,7 +312,7 @@
         }
     });
     </script>
-    
+
     <style>
         .hover-primary:hover { color: #8b4513 !important; }
         .bg-earth { background-color: #8b4513 !important; }
@@ -316,7 +321,7 @@
         .btn-earth:hover { background-color: #a0522d !important; border-color: #a0522d !important; }
         .btn-outline-earth { color: #8b4513 !important; border-color: #8b4513 !important; }
         .btn-outline-earth:hover { background-color: #8b4513 !important; color: white !important; }
-        
+
         /* Routes Tab Styling */
         #v-pills-tab .nav-link {
             color: #495057;
