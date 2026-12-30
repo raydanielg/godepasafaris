@@ -8,7 +8,7 @@
         $seoTitle = config('travel_planning.zanzibar.title');
         $seoDescription = config('travel_planning.zanzibar.description');
         $seoKeywords = 'Tanzania safari and Zanzibar beach holiday package, Serengeti and Zanzibar package, safari and beach Tanzania, Zanzibar holiday packages, Zanzibar beach honeymoon';
-        $seoImage = $z['hero_image'];
+        $seoImage = bg('bg_zanzibar', $z['hero_image']);
         $waNumber = preg_replace('/\D/', '', $z['whatsapp']);
 
         // Combo-focused FAQ — shown on-page AND emitted as FAQPage schema.
@@ -17,6 +17,7 @@
             ['q' => 'How many days do you need for a safari and Zanzibar trip?', 'a' => 'A planning example is 9–12 days: about 3–5 days on safari in the Serengeti and Ngorongoro, then 4–7 days relaxing on Zanzibar’s beaches with optional Stone Town, spice and dolphin tours.'],
             ['q' => 'When is the best time for a Tanzania safari and Zanzibar beach holiday?', 'a' => 'June to October gives the best game viewing plus dry, sunny beach weather — ideal for combining safari and Zanzibar. December to February is also excellent, with calm seas and green-season wildlife.'],
             ['q' => 'Is it easy to travel from the safari to Zanzibar?', 'a' => 'Ask about domestic flight options and transfer timing from your safari route for your actual travel dates. Confirm whether flights and baggage charges are included in your quote.'],
+            ['q' => 'Do I need inbound travel insurance for Tanzania and Zanzibar?', 'a' => 'The applicable entry insurance depends on your eligibility and first point of entry: ZIC when arriving in Zanzibar first, or NIC when arriving in Mainland Tanzania first. A traveler with valid applicable coverage does not need two policies solely because both destinations are part of the same insured journey. Confirm eligibility, routing and current terms before travel, and carry your insurance certificate and QR code.'],
         ];
 
         $seoSchema = json_encode([
@@ -25,7 +26,7 @@
                 '@type' => 'TouristDestination',
                 'name' => 'Zanzibar',
                 'description' => 'Zanzibar — the Spice Island: beaches, UNESCO Stone Town, spice farms, marine life and Swahili culture off the coast of Tanzania.',
-                'image' => $z['hero_image'],
+                'image' => $seoImage,
                 'url' => url()->current(),
                 'geo' => ['@type' => 'GeoCoordinates', 'latitude' => -6.1659, 'longitude' => 39.2026],
                 'touristType' => ['Beach holidays', 'Cultural tourism', 'Honeymoon', 'Marine & diving'],
@@ -70,7 +71,7 @@
         .znz h1,.znz h2,.znz h3,.znz .display-title{ font-family:'Nunito', sans-serif; }
         .znz-hero{
             min-height:100vh; position:relative; display:flex; align-items:center;
-            background:linear-gradient(180deg, rgba(10,46,54,.35) 0%, rgba(11,79,108,.75) 100%), url('{{ bg('bg_zanzibar', $z['hero_image']) }}');
+            background:linear-gradient(180deg, rgba(10,46,54,.35) 0%, rgba(11,79,108,.75) 100%), url('{{ $seoImage }}');
             background-size:cover; background-position:center;
         }
         .znz-hero .content{ color:#fff; max-width:820px; }
@@ -98,6 +99,7 @@
         .znz-card-banner{ height:190px; overflow:hidden; border-radius:1.1rem 1.1rem 0 0; }
         .znz-card-banner img{ width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
         .znz-card:hover .znz-card-banner img{ transform:scale(1.05); }
+        .znz-experience-photo{ display:block; width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:.75rem; margin-bottom:.85rem; }
         .znz-badge{ background:var(--sand); color:var(--deep); border:1px solid rgba(11,79,108,.12); border-radius:999px; font-weight:600; font-size:.72rem; padding:.3rem .7rem; }
         .pkg-card{ overflow:hidden; }
         .pkg-head{ background:linear-gradient(135deg,var(--deep),var(--teal)); color:#fff; }
@@ -214,11 +216,18 @@
 
             <div class="mt-5" data-aos="fade-up">
                 <h3 class="h4 fw-bold text-center mb-4" style="color:var(--deep);">Authentic Swahili Culture Experiences</h3>
-                <div class="d-flex flex-wrap justify-content-center gap-3">
+                <div class="row g-3 justify-content-center">
                     @foreach($z['culture'] as $c)
-                        <div class="znz-card px-4 py-3 d-flex align-items-center gap-2">
-                            <i class="fas {{ $c['icon'] }}" style="color:var(--teal);"></i>
-                            <span class="fw-semibold small">{{ $c['name'] }}</span>
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="znz-card px-4 py-3 h-100">
+                                @if(!empty($c['image']))
+                                    <img class="znz-experience-photo" src="{{ $c['image'] }}" alt="{{ $c['name'] }}" loading="lazy" decoding="async">
+                                @endif
+                                <h4 class="h6 fw-semibold mb-2"><i class="fas {{ $c['icon'] }} me-2" style="color:var(--teal);" aria-hidden="true"></i>{{ $c['name'] }}</h4>
+                                @if(!empty($c['desc']))
+                                    <p class="text-muted small mb-0">{{ $c['desc'] }}</p>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -274,10 +283,17 @@
             </div>
             <div class="row g-3">
                 @foreach($z['marine'] as $m)
-                <div class="col-lg-3 col-6" data-aos="fade-up">
+                <div class="col-lg-3 col-md-6 col-12" data-aos="fade-up">
                     <div class="znz-card p-3 text-center h-100">
-                        <i class="fas {{ $m['icon'] }} mb-2" style="color:var(--teal); font-size:1.4rem;"></i>
-                        <div class="fw-semibold small">{{ $m['name'] }}</div>
+                        @if(!empty($m['image']))
+                            <img class="znz-experience-photo" src="{{ $m['image'] }}" alt="{{ $m['name'] }}" loading="lazy" decoding="async">
+                        @else
+                            <i class="fas {{ $m['icon'] }} mb-2" style="color:var(--teal); font-size:1.4rem;" aria-hidden="true"></i>
+                        @endif
+                        <h3 class="h6 fw-semibold mb-2">{{ $m['name'] }}</h3>
+                        @if(!empty($m['desc']))
+                            <p class="text-muted small mb-0 text-start">{{ $m['desc'] }}</p>
+                        @endif
                     </div>
                 </div>
                 @endforeach
@@ -348,6 +364,9 @@
                 @foreach($z['packages'] as $pkg)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up">
                     <div class="znz-card pkg-card h-100 d-flex flex-column">
+                        @if(!empty($pkg['image']))
+                            <div class="znz-card-banner"><img src="{{ $pkg['image'] }}" alt="{{ $pkg['name'] }}" loading="lazy" decoding="async"></div>
+                        @endif
                         <div class="pkg-head p-4 position-relative">
                             <button type="button" class="fav-btn position-absolute top-0 end-0 m-3 shadow-sm" data-fav="{{ $pkg['name'] }}" aria-label="Save to favourites">
                                 <i class="fas fa-heart"></i>

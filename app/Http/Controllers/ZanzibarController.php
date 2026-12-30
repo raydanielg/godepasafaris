@@ -37,10 +37,10 @@ class ZanzibarController extends Controller
         $shapes = [
             'beaches'    => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'best_time' => tr($r->best_time), 'desc' => tr($r->description), 'activities' => array_map('tr', $r->detail_list), 'image' => $r->image_url],
             'stone_town' => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'desc' => tr($r->description), 'image' => $r->image_url],
-            'culture'    => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'image' => $r->image_url],
+            'culture'    => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'desc' => tr($r->description), 'image' => $r->image_url],
             'spices'     => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'desc' => tr($r->description), 'image' => $r->image_url],
             'turtle'     => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'desc' => tr($r->description), 'image' => $r->image_url],
-            'marine'     => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'image' => $r->image_url],
+            'marine'     => fn ($r) => ['name' => tr($r->title), 'icon' => $r->icon, 'desc' => tr($r->description), 'image' => $r->image_url],
             'packages'   => fn ($r) => [
                 'name'     => tr($r->title),
                 'tag'      => tr($r->description),
