@@ -164,6 +164,7 @@ return [
         'northern_circuit' => '北部环线',
         'southern_circuit' => '南部环线',
         'western_circuit'  => '西部环线',
+        'eastern_circuit' => '东部环线',
     ],
 
 ];

@@ -4,105 +4,160 @@
 |--------------------------------------------------------------------------
 | Tanzania Safari Circuits
 |--------------------------------------------------------------------------
-|
-| Factual reference data for the three tourism circuits, rendered by the
-| circuit pages. Each circuit carries an overview, quick facts, the parks /
-| attractions it contains, and map coordinates used to embed a (key-less)
-| Google map centred on the region. Keep facts accurate and conservative.
-|
-| Map embed used by the view:
-|   https://maps.google.com/maps?q={lat},{lng}&z={zoom}&output=embed
-|
+| These are practical tourism routes, rather than TANAPA administrative
+| zones. The destination slug connects each place to its live CMS record.
+| Photos for circuit headers and park cards use the corresponding active
+| destination's local featured image; no remote stock fallback.
+|--------------------------------------------------------------------------
 */
 
 return [
-
     'northern' => [
-        'slug'     => 'northern',
-        'name'     => 'Northern Circuit',
-        'tagline'  => "Tanzania's iconic safari heartland — the Great Migration, the Ngorongoro Crater and Kilimanjaro.",
-        'hero'     => 'https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80',
-        'accent'   => '#8B4513',
+        'slug' => 'northern',
+        'region' => 'north',
+        'name' => 'Northern Circuit',
+        'tagline' => 'The Serengeti migration, Ngorongoro Crater, Tarangire elephants and Kilimanjaro in one classic Tanzania safari region',
+        'seo_title' => 'Northern Tanzania Safari Circuit: Serengeti & Ngorongoro',
+        'seo_description' => 'Plan a Northern Tanzania safari through Serengeti, Ngorongoro, Tarangire and Lake Manyara. Compare migration seasons, routes and Arusha departures.',
+        'hero_slug' => 'serengeti-national-park',
+        'accent' => '#8B4513',
         'overview' => [
-            "The Northern Circuit is Tanzania's most popular and accessible safari region, radiating from the town of Arusha and Kilimanjaro International Airport. It links a chain of world-famous parks that lie within a few hours' drive of one another, which makes it ideal for classic, first-time safaris.",
-            "It is home to the annual Great Wildebeest Migration, the Big Five, and the Ngorongoro Crater — a UNESCO World Heritage Site and one of the densest concentrations of wildlife in Africa. The circuit also combines seamlessly with a Kilimanjaro trek or a Zanzibar beach extension.",
+            'Start in Arusha, where the northern Tanzania safari route leads through baobab country, the Rift Valley escarpment and the Ngorongoro Highlands toward the Serengeti. This is an excellent first safari for visitors who want varied wildlife habitats and a manageable route starting near Kilimanjaro International Airport (JRO).',
+            'Give the Serengeti enough nights to explore the plains and position your route for the seasonal wildebeest migration. Ngorongoro Crater and Tarangire are rewarding additions, and Lake Manyara or Arusha National Park can suit shorter stays. Mkomazi and the northern lakes offer quieter extensions. A Kilimanjaro climb needs its own preparation and days; Zanzibar can be added after the safari.',
         ],
         'facts' => [
-            'Best time'    => 'June – October (dry season). Migration river crossings usually July – September; calving season late January – February.',
-            'Getting there'=> 'Fly into Kilimanjaro International Airport (JRO); most safaris begin in Arusha.',
-            'Terrain'      => 'Open savannah plains, acacia woodland, volcanic highlands, crater floors and soda lakes.',
-            'Ideal for'    => 'First-time safaris, the Great Migration, Big Five, photography and families.',
-            'Typical trip' => '5 – 10 days.',
+            'Best time' => 'June to October is a popular dry-season window. Southern Serengeti and Ndutu can be rewarding during the early-year calving season; migration movements vary with rainfall.',
+            'Getting there' => 'Fly into Kilimanjaro International Airport (JRO), then transfer to Arusha. Discuss road travel or a domestic airstrip transfer for the Serengeti.',
+            'Terrain' => 'Savannah, baobab woodland, volcanic crater, mountain forest and Rift Valley lakes.',
+            'Ideal for' => 'First-time travelers, wildlife photography, families, migration-focused trips and safari-and-beach combinations.',
+            'Typical trip' => 'Allow about 5–10 safari days; add days for trekking or the coast.',
         ],
-        'wildlife' => ['Lion', 'Elephant', 'Leopard', 'Cheetah', 'Black rhino', 'Wildebeest & zebra (migration)', 'Flamingo', 'Giraffe'],
-        'map' => ['lat' => -2.70, 'lng' => 35.10, 'zoom' => 7],
+        'wildlife' => ['Lion', 'Elephant', 'Leopard', 'Cheetah', 'Black rhino', 'Wildebeest and zebra', 'Flamingo', 'Giraffe'],
+        'map' => ['lat' => -3.10, 'lng' => 35.70, 'zoom' => 7],
         'places' => [
-            ['name' => 'Serengeti National Park',      'desc' => "Tanzania's largest and most famous park — endless plains, the Great Migration and superb big-cat sightings."],
-            ['name' => 'Ngorongoro Conservation Area', 'desc' => "The world's largest intact volcanic caldera; a natural enclosure of lions, elephants and endangered black rhino, shared with Maasai communities."],
-            ['name' => 'Tarangire National Park',      'desc' => 'Famed for huge elephant herds and ancient baobab trees, especially in the dry season.'],
-            ['name' => 'Lake Manyara National Park',   'desc' => 'A compact park known for tree-climbing lions, flamingos and rich birdlife beneath the Rift Valley escarpment.'],
-            ['name' => 'Arusha National Park',         'desc' => 'A scenic day-trip park beneath Mount Meru, with the Momella Lakes, giraffes and colobus monkeys.'],
-            ['name' => 'Mount Kilimanjaro',            'desc' => "Africa's highest peak at 5,895 m and the world's tallest free-standing mountain."],
-            ['name' => 'Mount Meru',                   'desc' => "Tanzania's second-highest mountain (4,566 m) and a rewarding acclimatisation climb."],
-            ['name' => 'Olduvai Gorge',                'desc' => 'The "Cradle of Mankind" — a landmark paleoanthropological site in the Great Rift Valley.'],
-            ['name' => 'Lake Natron',                  'desc' => "A striking alkaline lake and East Africa's most important breeding site for lesser flamingos."],
+            ['name' => 'Serengeti National Park', 'destination_slug' => 'serengeti-national-park', 'desc' => 'Explore vast plains, kopjes and river country on game drives in the Serengeti–Mara ecosystem. Route and wildlife concentrations change by season.'],
+            ['name' => 'Ngorongoro Conservation Area', 'destination_slug' => 'ngorongoro-crater', 'desc' => 'Descend into the volcanic crater for diverse wildlife habitats, and discover the broader highland landscape shaped by conservation and Maasai pastoral traditions.'],
+            ['name' => 'Tarangire National Park', 'destination_slug' => 'tarangire-national-park', 'desc' => 'Ancient baobabs, elephant herds and the Tarangire River make this a rewarding dry-season game-drive destination.'],
+            ['name' => 'Lake Manyara National Park', 'destination_slug' => 'lake-manyara', 'desc' => 'Explore forest, Rift Valley shoreline and bird habitats. Wildlife and lake water levels change with the seasons.'],
+            ['name' => 'Arusha National Park', 'destination_slug' => 'arusha-national-park', 'desc' => 'An accessible day trip from Arusha, with giraffes, forest, Momella Lakes and Mount Meru views. Walking routes require suitable guided arrangements.'],
+            ['name' => 'Mount Kilimanjaro', 'destination_slug' => 'mount-kilimanjaro-national-park', 'desc' => 'Africa’s highest mountain at 5,895 metres. Plan a separate guided, multi-day trek with appropriate acclimatization.'],
+            ['name' => 'Mkomazi National Park', 'destination_slug' => 'mkomazi-national-park', 'desc' => 'A quieter northeastern Tanzania extension with dry-country wildlife and important rhino and African wild dog conservation.'],
+            ['name' => 'Mount Meru', 'destination_slug' => 'mount-meru', 'desc' => 'A rewarding multi-day mountain trek in Arusha National Park, with forest, crater-rim terrain and an optional acclimatization role before Kilimanjaro.'],
+            ['name' => 'Olduvai Gorge', 'destination_slug' => 'olduvai-gorge', 'desc' => 'A significant paleoanthropological site near the Ngorongoro–Serengeti route, with opportunities to learn about early human history.'],
+            ['name' => 'Lake Natron', 'destination_slug' => 'lake-natron', 'desc' => 'A distinctive alkaline lake and important lesser-flamingo breeding habitat; plan this remote extension around access, local conditions and respectful viewing.'],
+        ],
+        'faqs' => [
+            ['q' => 'How many days do I need for a Northern Circuit safari?', 'a' => 'Five to seven days can cover selected northern parks; eight to ten days often allows a more relaxed Serengeti-focused route. Flight options, accommodation and your arrival day determine the best order.'],
+            ['q' => 'Can I plan around the Great Migration?', 'a' => 'Yes, but the herds move with rainfall and grazing. Plan your month and camp region with your guide; river crossings and individual sightings cannot be guaranteed.'],
+            ['q' => 'Can I combine a northern safari with Zanzibar?', 'a' => 'Yes. Compare domestic flights or road transfers and choose beach days separately from your safari, allowing practical time between destinations.'],
         ],
     ],
 
     'southern' => [
-        'slug'     => 'southern',
-        'name'     => 'Southern Circuit',
-        'tagline'  => 'Wild, remote and uncrowded — boat safaris, walking trails and vast elephant country.',
-        'hero'     => 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80',
-        'accent'   => '#556B2F',
+        'slug' => 'southern',
+        'region' => 'south',
+        'name' => 'Southern Circuit',
+        'tagline' => 'Remote wilderness, Rufiji River boat safaris, Ruaha and the forested Southern Highlands',
+        'seo_title' => 'Southern Tanzania Safari Circuit: Nyerere & Ruaha',
+        'seo_description' => 'Compare Southern Tanzania safari routes: Nyerere, Ruaha, Mikumi and Udzungwa. Plan Rufiji boat safaris, game drives and transfers from Dar es Salaam.',
+        'hero_slug' => 'nyerere-national-park',
+        'accent' => '#556B2F',
         'overview' => [
-            "The Southern Circuit offers a wilder, more exclusive safari with far fewer vehicles than the north. Anchored by two of Africa's largest protected areas — Nyerere National Park and Ruaha National Park — it rewards travellers who want space, solitude and raw wilderness.",
-            "It is known for boat safaris on the Rufiji River, guided walking safaris, and strong populations of elephant, lion, buffalo and the endangered African wild dog. The circuit is usually reached by a short flight from Dar es Salaam and pairs naturally with a Zanzibar beach holiday.",
+            'Southern Tanzania suits travelers who prefer a slower wilderness itinerary. In Nyerere National Park, the Rufiji River and surrounding lakes add a different perspective to game drives. Ruaha is known for rocky hills, baobab woodland and wildlife along river systems. Both reward allowing enough nights at each camp rather than trying to see every park in one visit.',
+            'Mikumi offers a more accessible road-based wildlife option, with Udzungwa forest hikes and Kitulo’s highland flower season as nature-focused extensions. Dar es Salaam is a useful starting point; regional flights can reduce travel time, while carefully planned road itineraries offer a different pace. Nyerere was established from part of the former Selous Game Reserve, which remains a distinct protected area.',
         ],
         'facts' => [
-            'Best time'    => 'June – October (dry season), when wildlife gathers around water. Many camps close during the March – May long rains.',
-            'Getting there'=> 'Short scheduled flights from Dar es Salaam; Mikumi is also reachable by road.',
-            'Terrain'      => 'Miombo woodland, riverine forest, floodplains, rivers and lakes, and mountain rainforest.',
-            'Ideal for'    => 'Return safari-goers, walking and boat safaris, wild dog, birding and off-the-beaten-track travel.',
-            'Typical trip' => '4 – 8 days.',
+            'Best time' => 'June to October is a popular wildlife-viewing season. Green-season landscapes, birding and Kitulo wildflowers suit different priorities; some roads and camps vary seasonally.',
+            'Getting there' => 'Start in Dar es Salaam (DAR). Check road and airstrip access for Nyerere, Ruaha and Mikumi against your dates; highland trips require additional travel time.',
+            'Terrain' => 'Miombo woodland, river floodplains, rock formations, rainforest and highland grassland.',
+            'Ideal for' => 'Return safari travelers, river safaris, guided walks, wildlife photography and nature-focused journeys.',
+            'Typical trip' => 'Allow about 4–8 days for selected safari parks, or more for highland extensions.',
         ],
-        'wildlife' => ['Elephant', 'Lion', 'African wild dog', 'Buffalo', 'Hippo & crocodile', 'Greater kudu', 'Sable antelope', 'Birdlife (450+ species)'],
-        'map' => ['lat' => -8.00, 'lng' => 36.50, 'zoom' => 6],
+        'wildlife' => ['Elephant', 'Lion', 'African wild dog', 'Buffalo', 'Hippo', 'Crocodile', 'Kudu', 'Birdlife'],
+        'map' => ['lat' => -8.0, 'lng' => 36.3, 'zoom' => 6],
         'places' => [
-            ['name' => 'Nyerere National Park',           'desc' => 'Created in 2019 from the northern Selous Game Reserve — one of Africa\'s largest parks, famed for Rufiji River boat safaris.'],
-            ['name' => 'Ruaha National Park',              'desc' => 'One of Tanzania\'s largest parks, with huge elephant herds, big lion prides and a blend of East and Southern African species.'],
-            ['name' => 'Mikumi National Park',             'desc' => 'The most accessible southern park (road from Dar es Salaam), with open plains often likened to the Serengeti.'],
-            ['name' => 'Udzungwa Mountains National Park', 'desc' => 'A biodiversity hotspot of tropical rainforest, waterfalls and endemic primates — explored on foot.'],
-            ['name' => 'Kitulo National Park',             'desc' => 'The "Serengeti of Flowers" — a high plateau celebrated for its wildflowers and orchids.'],
+            ['name' => 'Nyerere National Park', 'destination_slug' => 'nyerere-national-park', 'desc' => 'Explore river and woodland landscapes with game drives and, where arranged, Rufiji River boat and guided walking safaris.'],
+            ['name' => 'Ruaha National Park', 'destination_slug' => 'ruaha-national-park', 'desc' => 'A vast protected landscape of baobabs, rugged hills and river systems, with excellent elephant, predator and birding opportunities.'],
+            ['name' => 'Mikumi National Park', 'destination_slug' => 'mikumi-national-park', 'desc' => 'Open Mkata floodplain habitats and comparatively accessible road travel from Dar es Salaam make Mikumi a practical short-safari option.'],
+            ['name' => 'Udzungwa Mountains National Park', 'destination_slug' => 'udzungwa-mountains-national-park', 'desc' => 'Forest hiking, waterfalls and endemic wildlife in the Eastern Arc Mountains; choose a route suited to your fitness and local trail conditions.'],
+            ['name' => 'Kitulo National Park', 'destination_slug' => 'kitulo-national-park', 'desc' => 'A highland botanical and walking destination with seasonal orchids and other wildflowers, best treated as a nature-focused extension.'],
+            ['name' => 'Selous Game Reserve', 'destination_slug' => 'selous-game-reserve', 'desc' => 'A distinct conservation area after Nyerere National Park was established from part of the former reserve. Confirm the exact protected area, access and activity arrangements when planning.'],
+        ],
+        'faqs' => [
+            ['q' => 'Is Nyerere National Park the same as Selous Game Reserve?', 'a' => 'Nyerere was created from part of the former Selous Game Reserve in 2019. They are now distinct protected areas. Your itinerary should name the actual destination, camp and permitted activities.'],
+            ['q' => 'Can I see both Nyerere and Ruaha in one trip?', 'a' => 'Yes, with sufficient time and practical transfers. Discuss scheduled flights, airstrip connections and road conditions; a stay focused on one park can be better for a shorter trip.'],
+            ['q' => 'Can I book boat and walking safaris?', 'a' => 'Nyerere is known for river safaris, and guided walks are possible in selected areas. Confirm current permissions, age restrictions, guide arrangements and water conditions before booking.'],
         ],
     ],
 
     'eastern' => [
-        'slug'     => 'eastern',
-        'name'     => 'Eastern Circuit',
-        'tagline'  => 'Where the safari meets the sea — Swahili coast history, islands and coastal wildlife.',
-        'hero'     => 'https://images.unsplash.com/photo-1586861203927-800a5acdcc7d?auto=format&fit=crop&w=1920&q=80',
-        'accent'   => '#1F6F78',
+        'slug' => 'eastern',
+        'region' => 'east',
+        'name' => 'Eastern Circuit',
+        'tagline' => 'Tanzania’s Indian Ocean coast, Saadani wildlife, Swahili heritage and Zanzibar beaches',
+        'seo_title' => 'Eastern Tanzania Circuit: Saadani, Coast & Zanzibar',
+        'seo_description' => 'Plan a coastal Tanzania safari combining Saadani wildlife, Zanzibar, Stone Town and Swahili coastal towns. Compare seasons and transfers.',
+        'hero_slug' => 'zanzibar',
+        'accent' => '#1F6F78',
         'overview' => [
-            "The Eastern (Coastal) Circuit blends wildlife with the Indian Ocean and centuries of Swahili culture. It centres on Saadani National Park — the only Tanzanian park where the beach meets the bush — and extends to the historic towns of Bagamoyo and Pangani, the Tanga coastline and the islands of Zanzibar.",
-            "It is the natural way to end a safari: white-sand beaches, coral-reef snorkelling, spice tours and the UNESCO-listed alleys of Stone Town. The coast is warm year-round and easy to combine with either the Northern or Southern circuits.",
+            'The eastern and coastal circuit connects a wildlife experience beside the Indian Ocean with the culture of Tanzania’s Swahili coast. Saadani National Park offers coastal savannah, Wami River habitats and access to a shoreline. Bagamoyo, Pangani and Tanga are different cultural stops worth considering when planning a mainland coastal journey.',
+            'Zanzibar’s Stone Town, spice farms, tidal beaches and marine experiences make it a natural extension after mainland safari parks. Unguja is best explored by selecting a coast that suits your pace and activities. Check tides, weather, marine permits and boat availability before booking activities; coastal wildlife sightings and conditions are not guaranteed.',
         ],
         'facts' => [
-            'Best time'    => 'June – October and December – February (dry and sunny); the coast is warm all year.',
-            'Getting there'=> 'Zanzibar has its own international airport (ZNZ); Saadani is reached by road or light aircraft from Dar es Salaam or Zanzibar.',
-            'Terrain'      => 'White-sand beaches, coral reefs, mangroves, coastal savannah and tidal rivers.',
-            'Ideal for'    => 'Beach-and-bush combos, culture and history, honeymoons, diving and snorkelling.',
-            'Typical trip' => '3 – 7 days.',
+            'Best time' => 'June to October and December to February are commonly popular beach-travel periods; weather, tides and sea conditions vary.',
+            'Getting there' => 'Dar es Salaam (DAR) and Zanzibar (ZNZ) are useful arrival points. Compare ferries, domestic flights and mainland road transfers for the route you select.',
+            'Terrain' => 'Indian Ocean beaches, coral reefs, mangroves, coastal savannah and river estuaries.',
+            'Ideal for' => 'Safari-and-beach vacations, cultural journeys, honeymoons and snorkeling when conditions allow.',
+            'Typical trip' => 'Allow about 3–7 days for selected coastal stops, or longer with a mainland safari.',
         ],
-        'wildlife' => ['Elephant & lion (Saadani)', 'Green turtle', 'Dolphin', 'Red colobus monkey', 'Coral-reef fish', 'Hippo (Wami River)', 'Coastal birds'],
+        'wildlife' => ['Elephant', 'Hippo', 'Crocodile', 'Coastal birds', 'Green turtle', 'Red colobus monkey', 'Reef fish'],
         'map' => ['lat' => -6.10, 'lng' => 39.00, 'zoom' => 8],
         'places' => [
-            ['name' => 'Saadani National Park', 'desc' => 'The only East African reserve where elephants and lions can be seen on the beach, with Wami River boat trips and green-turtle nesting.'],
-            ['name' => 'Zanzibar (Unguja)',     'desc' => 'The Spice Island — UNESCO-listed Stone Town, white beaches, coral reefs, dolphin tours and spice plantations.'],
-            ['name' => 'Bagamoyo',              'desc' => 'A historic 19th-century port and former capital of German East Africa, with poignant slave-trade heritage and the nearby Kaole ruins.'],
-            ['name' => 'Pangani',               'desc' => 'A tranquil Swahili coastal town with historic architecture, river-estuary trips and quiet beaches.'],
-            ['name' => 'Tanga',                 'desc' => 'A northern coastal city known for the Amboni Caves, coral gardens and colonial-era history.'],
+            ['name' => 'Saadani National Park', 'destination_slug' => 'saadani-national-park', 'desc' => 'A protected wildlife landscape bordering the Indian Ocean, with game-drive opportunities and Wami River boat trips when conditions permit.'],
+            ['name' => 'Zanzibar (Unguja)', 'destination_slug' => 'zanzibar', 'desc' => 'Discover Stone Town’s UNESCO-listed heritage, spice farms, beaches and marine life with tides, access and travel times in mind.'],
+            ['name' => 'Bagamoyo', 'destination_slug' => 'bagamoyo', 'desc' => 'Explore historic coastal architecture, the town’s maritime trading history and the nearby Kaole ruins with local guidance.'],
+            ['name' => 'Pangani', 'destination_slug' => 'pangani', 'desc' => 'A quiet coastal town with river-estuary landscapes, Swahili heritage and nearby beaches.'],
+            ['name' => 'Tanga', 'destination_slug' => 'tanga', 'desc' => 'A northern coastal gateway to the Amboni Caves and surrounding coastal and cultural landscapes.'],
+        ],
+        'faqs' => [
+            ['q' => 'How can I combine Saadani and Zanzibar?', 'a' => 'Select the mainland camp, coastal transfer and island accommodation first. Confirm actual ferry or flight schedules, airport transfers and travel times for your dates.'],
+            ['q' => 'What can I do besides beach time in Zanzibar?', 'a' => 'Consider locally guided Stone Town walks, spice farm visits, Jozani Forest and marine trips. Each activity depends on the current conditions and permitted access.'],
+            ['q' => 'When is a coastal safari best?', 'a' => 'Dry-season travel is often attractive for beach and wildlife itineraries. Wind, tides and seasonal rainfall may change marine and river activities, so plan flexibly.'],
         ],
     ],
 
+    'western' => [
+        'slug' => 'western',
+        'region' => 'west',
+        'name' => 'Western Circuit',
+        'tagline' => 'Wild chimpanzee country, Lake Tanganyika, remote Katavi and optional Lake Victoria adventures',
+        'seo_title' => 'Western Tanzania Safari Circuit: Mahale, Gombe & Katavi',
+        'seo_description' => 'Discover Western Tanzania with Mahale and Gombe chimpanzee trekking, remote Katavi wildlife and a Lake Victoria extension. Plan access and seasons.',
+        'hero_slug' => 'mahale-mountains-national-park',
+        'accent' => '#6B6546',
+        'overview' => [
+            'Western Tanzania is a rewarding choice for travelers with time for remote landscapes beyond the classic road safari. Mahale Mountains and Gombe on Lake Tanganyika are known for guided chimpanzee trekking. Forest trails, boat travel and lake scenery make these destinations markedly different from the savannah parks of northern Tanzania.',
+            'Katavi adds another type of wilderness, with floodplains, rivers and concentrations of wildlife around water in the dry season. It can be paired with Mahale when flights and other connections suit the itinerary. Gombe is commonly approached through Kigoma; Rubondo is a separate Lake Victoria extension in the northwest, not another stop on the same Lake Tanganyika transfer. Plan the route with sufficient travel days rather than assuming every park is connected by a short drive.',
+        ],
+        'facts' => [
+            'Best time' => 'June to October is commonly chosen for dry-season game viewing in Katavi; forest trekking, lake travel and seasonal weather vary by location.',
+            'Getting there' => 'Arrange regional flights, road transfers or scheduled boats around your actual camp and park. Confirm Kigoma and Lake Tanganyika connections for Gombe and Mahale; Rubondo requires separate Lake Victoria logistics.',
+            'Terrain' => 'Forested mountain slopes, freshwater lakes, rugged shores, miombo woodland and broad floodplains.',
+            'Ideal for' => 'Primate enthusiasts, return safari travelers, nature photography and longer remote-wilderness itineraries.',
+            'Typical trip' => 'Allow about 5–10 days for a selected western route; additional transfers and extensions may require more time.',
+        ],
+        'wildlife' => ['Chimpanzees', 'Hippo', 'Elephant', 'Buffalo', 'Lion', 'Crocodile', 'Forest primates', 'Lake and forest birds'],
+        'map' => ['lat' => -6.25, 'lng' => 30.75, 'zoom' => 6],
+        'places' => [
+            ['name' => 'Mahale Mountains National Park', 'destination_slug' => 'mahale-mountains-national-park', 'desc' => 'Guided chimpanzee trekking in forested mountains beside Lake Tanganyika, with lake and hiking experiences subject to weather and access.'],
+            ['name' => 'Gombe Stream National Park', 'destination_slug' => 'gombe-stream-national-park', 'desc' => 'A compact forest park on Lake Tanganyika with a long history of chimpanzee research. Visits require guided trekking arrangements and practical boat transfers.'],
+            ['name' => 'Katavi National Park', 'destination_slug' => 'katavi-national-park', 'desc' => 'Remote floodplain and miombo wilderness with opportunities to observe buffalo, elephants, hippos and predators, especially around dry-season water sources.'],
+            ['name' => 'Rubondo Island National Park', 'destination_slug' => 'rubondo-island-national-park', 'reject_image' => 'safari-destinations/1QZLt9zFCR3iPiiEJ4CPF7TVNPraW6L5BlbCy4oJ.jpg', 'desc' => 'An optional northwest Tanzania extension on Lake Victoria, with forest, wetland and lake habitats. Plan this separate island journey around boat or airstrip connections.'],
+        ],
+        'faqs' => [
+            ['q' => 'Which is better for chimpanzee trekking, Mahale or Gombe?', 'a' => 'Both offer distinct forest and lakeshore experiences. Choose based on your available days, transfer route, dates and trekking arrangements. Wild chimpanzee sightings cannot be guaranteed.'],
+            ['q' => 'Can I combine Mahale and Katavi?', 'a' => 'Yes, when suitable transfer arrangements are available. Confirm regional flights, luggage requirements and camp schedules, and leave sufficient time for remote travel.'],
+            ['q' => 'Is Rubondo Island part of the same Lake Tanganyika route?', 'a' => 'No. Rubondo lies on Lake Victoria in northwestern Tanzania. It can be added as a separate extension if your dates and transfer connections work.'],
+        ],
+    ],
 ];

@@ -6,6 +6,7 @@
     @php
         $seoTitle = config('travel_planning.circuits.title');
         $seoDescription = config('travel_planning.circuits.description');
+        $seoImage = $circuits['northern']['hero'] ?? asset('images/logo/logo.png');
     @endphp
     @include('partials.seo')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -17,7 +18,8 @@
     <style>
         .circuits-hero {
             min-height: 45vh;
-            background: linear-gradient(rgba(30,20,15,.6), rgba(30,20,15,.75)), url('https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=1920&q=80');
+            background-color:#3E2723;
+            background-image: linear-gradient(rgba(30,20,15,.6), rgba(30,20,15,.75))@if(!empty($circuits['northern']['hero'])), url('{{ $circuits['northern']['hero'] }}')@endif;
             background-size: cover; background-position: center;
         }
         .circuit-tile { transition: transform .35s ease, box-shadow .35s ease; overflow:hidden; }
@@ -32,18 +34,22 @@
     <section class="circuits-hero d-flex align-items-center text-white text-center">
         <div class="container" data-aos="fade-up">
             <h1 class="display-3 fw-bold mb-3" style="font-family:'Nunito', sans-serif;">Tanzania Safari Circuits</h1>
-            <p class="lead mx-auto mb-0" style="max-width:760px;">Explore the Northern, Southern and coastal routes, and ask about remote western Tanzania adventures.</p>
+            <p class="lead mx-auto mb-0" style="max-width:760px;">Compare Northern, Southern, Eastern and Western Tanzania safari circuits, with route maps, wildlife highlights and travel guidance.</p>
         </div>
     </section>
 
     <div class="container py-5">
         <div class="row g-4">
             @foreach($circuits as $slug => $circuit)
-            <div class="col-lg-4 col-md-6" data-aos="fade-up">
+            <div class="col-lg-3 col-md-6" data-aos="fade-up">
                 <a href="{{ route('circuits.show', $slug) }}" class="text-decoration-none">
                     <div class="circuit-tile card h-100 border-0 rounded-4 shadow-sm">
                         <div style="height:220px; overflow:hidden; border-radius:1rem 1rem 0 0;">
-                            <img src="{{ $circuit['hero'] }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ $circuit['name'] }}" loading="lazy" decoding="async">
+                            @if($circuit['hero'])
+                                <img src="{{ $circuit['hero'] }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ $circuit['hero_alt'] }}" loading="lazy" decoding="async">
+                            @else
+                                <div class="h-100 d-flex align-items-center justify-content-center text-white" style="background:{{ $circuit['accent'] }};" aria-hidden="true"><i class="fas fa-map-signs fa-3x"></i></div>
+                            @endif
                         </div>
                         <div class="card-body p-4">
                             <span class="badge rounded-pill px-3 py-2 mb-2" style="background:{{ $circuit['accent'] }};">{{ $circuit['name'] }}</span>

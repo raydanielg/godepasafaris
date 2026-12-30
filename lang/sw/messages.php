@@ -164,6 +164,7 @@ return [
         'northern_circuit' => 'Njia ya Kaskazini',
         'southern_circuit' => 'Njia ya Kusini',
         'western_circuit'  => 'Njia ya Magharibi',
+        'eastern_circuit' => 'Mzunguko wa Mashariki',
     ],
 
 ];

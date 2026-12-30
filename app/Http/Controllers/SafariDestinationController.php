@@ -4,36 +4,29 @@ namespace App\Http\Controllers;
 
 use App\Models\SafariDestination;
 use App\Models\SafariPackage;
+use App\Support\SafariCircuits;
 use Illuminate\Http\Request;
 
 class SafariDestinationController extends Controller
 {
     public function index(Request $request)
     {
-        // Region-to-slug mapping for Northern/Southern/Western Tanzania circuits
-        $regionMap = [
-            'north' => ['serengeti', 'ngorongoro', 'tarangire', 'lake-manyara', 'mount-kilimanjaro', 'arusha', 'mkomazi'],
-            'south' => ['selous', 'ruaha', 'mikumi', 'saadani'],
-            'west'  => ['mahale', 'gombe', 'katavi', 'rubondo'],
-        ];
-
+        // The circuit config is the single source of truth for these route filters.
         $query = SafariDestination::active()->ordered()->with('activities');
-
-        $activeRegion = null;
-        if ($request->filled('region') && isset($regionMap[$request->region])) {
-            $activeRegion = $request->region;
-            $keywords = $regionMap[$request->region];
-            $query->where(function ($q) use ($keywords) {
-                foreach ($keywords as $kw) {
-                    $q->orWhere('slug', 'like', "%{$kw}%");
-                }
-            });
+        $activeRegion = $request->query()['region'] ?? null;
+        $regionSlugs = is_string($activeRegion) ? SafariCircuits::destinationSlugs($activeRegion) : [];
+        if ($regionSlugs) {
+            $query->whereIn('slug', $regionSlugs);
+        } else {
+            $activeRegion = null;
         }
 
         $destinations = $query->get();
         $featured = SafariDestination::active()->featured()->with('activities')->first();
 
-        return view('pages.destinations.index', compact('destinations', 'featured', 'activeRegion'));
+        $circuits = SafariCircuits::withDestinationImages(config('circuits', []));
+
+        return view('pages.destinations.index', compact('destinations', 'featured', 'activeRegion', 'circuits'));
     }
 
     public function show($slug)

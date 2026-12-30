@@ -6,10 +6,10 @@
     @php
         $seoTitle = $circuit['name'] . ' Safari — Parks, Map & Best Time to Visit | Go Deep Africa';
         $planning = \App\Support\TravelPlanning::circuit($circuit['name'], $circuit['tagline']);
-        $seoDescription = $planning['description'];
-        $seoTitle = $planning['title'];
+        $seoDescription = $circuit['seo_description'];
+        $seoTitle = $circuit['seo_title'];
         $seoImage = $circuit['hero'];
-        $seoSchema = json_encode([
+        $breadcrumbs = [
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
@@ -17,7 +17,16 @@
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Safari Circuits', 'item' => route('circuits.index')],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $circuit['name'], 'item' => url()->current()],
             ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        ];
+        $faqSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => collect($circuit['faqs'])->map(fn ($faq) => [
+                '@type' => 'Question', 'name' => $faq['q'],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']],
+            ])->all(),
+        ];
+        $seoSchema = [$breadcrumbs, $faqSchema];
     @endphp
     @include('partials.seo')
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -29,7 +38,8 @@
     <style>
         .circuit-hero {
             min-height: 62vh;
-            background: linear-gradient(rgba(30,20,15,.55), rgba(30,20,15,.7)), url('{{ $circuit['hero'] }}');
+            background-color:#3E2723;
+            background-image: linear-gradient(rgba(30,20,15,.55), rgba(30,20,15,.7))@if($circuit['hero']), url('{{ $circuit['hero'] }}')@endif;
             background-size: cover;
             background-position: center;
         }
@@ -37,6 +47,7 @@
         .fact-row:last-child { border-bottom: 0; }
         .place-card { transition: transform .3s ease, box-shadow .3s ease; }
         .place-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.10); }
+        .place-card .circuit-place-photo { display:block; width:100%; height:210px; object-fit:cover; }
         .circuit-map iframe { display:block; width:100%; border:0; border-radius:1rem; min-height:420px; }
         .wildlife-badge { background:#fdfaf5; border:1px solid rgba(139,69,19,.15); color:#3E2723; }
         @media (max-width: 768px){ .circuit-hero{ min-height:52vh; } }
@@ -115,10 +126,13 @@
             <h2 class="fw-bold mb-4" style="font-family:'Nunito', sans-serif; color:#3E2723;">Parks &amp; Attractions</h2>
             <div class="row g-4">
                 @foreach($circuit['places'] as $place)
-                @php $destMatch = $relatedDestinations->firstWhere('slug', \Illuminate\Support\Str::slug($place['name'])); @endphp
+                @php $destMatch = $place['destination']; @endphp
                 <div class="col-md-6" data-aos="fade-up">
-                    <div class="place-card card h-100 border-0 rounded-4 shadow-sm p-4">
-                        <div class="d-flex align-items-start gap-3">
+                    <div class="place-card card h-100 border-0 rounded-4 shadow-sm overflow-hidden">
+                        @if($place['image'])
+                            <img class="circuit-place-photo" src="{{ $place['image'] }}" alt="{{ $destMatch->name }}" loading="lazy" decoding="async">
+                        @endif
+                        <div class="d-flex align-items-start gap-3 p-4">
                             <div class="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle" style="width:46px;height:46px;background:{{ $circuit['accent'] }}1a;">
                                 <i class="fas fa-location-dot" style="color:{{ $circuit['accent'] }};"></i>
                             </div>
@@ -141,6 +155,20 @@
                 </div>
                 @endforeach
             </div>
+        </div>
+
+        <!-- Circuit travel planning FAQ -->
+        <div class="mt-5" id="circuit-faq">
+            <h2 class="fw-bold mb-4" style="font-family:'Nunito', sans-serif; color:#3E2723;">{{ $circuit['name'] }} FAQs</h2>
+            @foreach($circuit['faqs'] as $faq)
+                <div class="card border-0 rounded-4 shadow-sm p-4 mb-3">
+                    <h3 class="h5 fw-bold mb-2" style="color:#3E2723;">{{ $faq['q'] }}</h3>
+                    <p class="text-muted mb-0">{{ $faq['a'] }}</p>
+                </div>
+            @endforeach
+        </div>
+        <div class="mt-4">
+            <a href="{{ route('destinations', ['region' => $circuit['region']]) }}" class="btn btn-sm rounded-pill text-white fw-bold px-4 py-2" style="background:{{ $circuit['accent'] }};">Browse {{ $circuit['name'] }} destinations</a>
         </div>
 
         <!-- Other circuits -->

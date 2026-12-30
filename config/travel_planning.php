@@ -54,6 +54,10 @@ return json_decode(<<<'JSON'
         "Nyerere and Ruaha offer a different wilderness experience. Allow time for road transfers or confirm fly-in options."
       ],
       [
+        "Eastern Tanzania and Zanzibar",
+        "Compare Saadani wildlife, Swahili coastal heritage and a Zanzibar beach extension, including seasonal conditions and transfers."
+      ],
+      [
         "Western Tanzania",
         "Gombe and Mahale are worth considering for guided chimpanzee trekking, which requires more careful access and timing arrangements."
       ]
@@ -74,8 +78,12 @@ return json_decode(<<<'JSON'
         "Allow additional time or confirm internal flights to access the remote parks around Nyerere and Ruaha."
       ],
       [
-        "Western destinations",
-        "For chimpanzee trekking, ask about access, activity restrictions and the seasonal travel plan."
+        "Eastern Circuit",
+        "Combine Saadani, the coastal towns and Zanzibar only after checking your mainland and island transfers."
+      ],
+      [
+        "Western Circuit",
+        "For chimpanzee trekking or Katavi, ask about remote access, activity restrictions and the seasonal travel plan."
       ]
     ]
   },

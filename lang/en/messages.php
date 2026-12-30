@@ -173,6 +173,7 @@ return [
         'northern_circuit' => 'Northern Circuit',
         'southern_circuit' => 'Southern Circuit',
         'western_circuit'  => 'Western Circuit',
+        'eastern_circuit' => 'Eastern Circuit',
     ],
 
 ];

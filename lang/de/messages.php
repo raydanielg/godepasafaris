@@ -164,6 +164,7 @@ return [
         'northern_circuit' => 'Nördlicher Circuit',
         'southern_circuit' => 'Südlicher Circuit',
         'western_circuit'  => 'Westlicher Circuit',
+        'eastern_circuit' => 'Östlicher Safari-Zirkel',
     ],
 
 ];

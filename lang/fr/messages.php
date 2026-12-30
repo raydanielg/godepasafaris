@@ -164,6 +164,7 @@ return [
         'northern_circuit' => 'Circuit Nord',
         'southern_circuit' => 'Circuit Sud',
         'western_circuit'  => 'Circuit Ouest',
+        'eastern_circuit' => 'Circuit de l’Est',
     ],
 
 ];

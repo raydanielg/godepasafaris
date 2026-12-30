@@ -140,15 +140,19 @@
         <div class="container py-2">
             <div class="text-center mb-4" data-aos="fade-up">
                 <h2 class="display-6 fw-bold mb-2" style="color:#3E2723; font-family:'Nunito', sans-serif;">Explore by Safari Circuit</h2>
-                <p class="text-muted mx-auto" style="max-width:640px;">Tanzania's parks group into three circuits. Open a circuit for detailed facts, the parks it covers and an interactive map.</p>
+                <p class="text-muted mx-auto" style="max-width:640px;">Explore four practical Tanzania travel routes. Open a circuit for its parks, seasonal guidance and regional map.</p>
             </div>
             <div class="row g-4">
-                @foreach(config('circuits', []) as $slug => $circuit)
-                <div class="col-md-4" data-aos="fade-up">
+                @foreach($circuits as $slug => $circuit)
+                <div class="col-lg-3 col-md-6" data-aos="fade-up">
                     <a href="{{ route('circuits.show', $slug) }}" class="text-decoration-none">
                         <div class="card h-100 border-0 rounded-4 shadow-sm overflow-hidden" style="transition:transform .3s ease;">
                             <div style="height:170px; overflow:hidden;">
-                                <img src="{{ $circuit['hero'] }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ $circuit['name'] }}" loading="lazy" decoding="async">
+                                @if($circuit['hero'])
+                                    <img src="{{ $circuit['hero'] }}" class="w-100 h-100" style="object-fit:cover;" alt="{{ $circuit['hero_alt'] }}" loading="lazy" decoding="async">
+                                @else
+                                    <div class="h-100 d-flex align-items-center justify-content-center text-white" style="background:{{ $circuit['accent'] }};" aria-hidden="true"><i class="fas fa-map-signs fa-2x"></i></div>
+                                @endif
                             </div>
                             <div class="card-body p-4">
                                 <span class="badge rounded-pill px-3 py-2 mb-2" style="background:{{ $circuit['accent'] }};">{{ $circuit['name'] }}</span>
@@ -189,6 +193,10 @@
                    class="btn rounded-pill px-4 py-2 fw-bold {{ isset($activeRegion) && $activeRegion === 'south' ? 'btn-active-region' : 'btn-outline-region' }}">
                     <i class="fas fa-arrow-down me-2"></i>{{ __('messages.dest.southern_circuit') }}
                 </a>
+                <a href="{{ route('destinations', ['region' => 'east']) }}"
+                   class="btn rounded-pill px-4 py-2 fw-bold {{ isset($activeRegion) && $activeRegion === 'east' ? 'btn-active-region' : 'btn-outline-region' }}">
+                    <i class="fas fa-arrow-right me-2"></i>{{ __('messages.dest.eastern_circuit') }}
+                </a>
                 <a href="{{ route('destinations', ['region' => 'west']) }}"
                    class="btn rounded-pill px-4 py-2 fw-bold {{ isset($activeRegion) && $activeRegion === 'west' ? 'btn-active-region' : 'btn-outline-region' }}">
                     <i class="fas fa-arrow-left me-2"></i>{{ __('messages.dest.western_circuit') }}
@@ -198,7 +206,7 @@
             @if(isset($activeRegion) && $activeRegion)
             <div class="alert border-0 rounded-4 mb-4 d-flex align-items-center gap-3" style="background: rgba(139,69,19,0.08);">
                 <i class="fas fa-filter" style="color: #8B4513;"></i>
-                <span style="color: #3E2723;">Showing <strong>{{ ucfirst($activeRegion) }}ern Circuit</strong> destinations — {{ $destinations->count() }} found.</span>
+                <span style="color: #3E2723;">Showing <strong>{{ collect($circuits)->firstWhere('region', $activeRegion)['name'] }}</strong> destinations — {{ $destinations->count() }} found.</span>
                 <a href="{{ route('destinations') }}" class="ms-auto btn btn-sm rounded-pill" style="background: #8B4513; color: white;">
                     <i class="fas fa-times me-1"></i>Clear
                 </a>
