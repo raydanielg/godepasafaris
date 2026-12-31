@@ -35,8 +35,9 @@
                     </div>
 
                     <div class="mb-0">
-                        <label class="form-label small fw-bold text-muted text-uppercase">Main Content</label>
-                        <textarea name="content" id="blog-editor" class="form-control border-0 bg-light rounded-3" rows="15" placeholder="Write your blog content here..." required>{{ old('content') }}</textarea>
+                        <label for="blog-editor" class="form-label small fw-bold text-muted text-uppercase">Main Content</label>
+                        <textarea name="content" id="blog-editor" class="form-control border-0 bg-light rounded-3" rows="15" placeholder="Write your blog content here..." required aria-describedby="blog-editor-error">{{ old('content') }}</textarea>
+                        <div id="blog-editor-error" class="text-danger small mt-2" role="alert" hidden>Please enter the blog content.</div>
                     </div>
                 </div>
             </div>
@@ -182,7 +183,50 @@
             }
         })
         .then(editor => {
-            console.log('Editor was initialized', editor);
+            const source = editor.sourceElement;
+            const form = source.form;
+            const view = editor.editing.view;
+            const editable = view.document.getRoot();
+            const error = document.getElementById('blog-editor-error');
+
+            const hasContent = () => {
+                const fragment = document.createElement('template');
+                fragment.innerHTML = editor.getData();
+                return fragment.content.textContent.replace(/[\s\u200B\uFEFF]/g, '') !== ''
+                    || Boolean(fragment.content.querySelector('img, oembed, iframe, video, audio, table, hr'));
+            };
+
+            const showError = (invalid) => {
+                error.hidden = !invalid;
+                view.change(writer => writer.setAttribute('aria-invalid', invalid ? 'true' : 'false', editable));
+            };
+
+            view.change(writer => {
+                writer.setAttribute('aria-required', 'true', editable);
+                writer.setAttribute('aria-describedby', [editable.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '), editable);
+            });
+
+            // The visible editor owns validation once initialization succeeds.
+            // Keep the native textarea required when CKEditor cannot load.
+            source.required = false;
+
+            editor.model.document.on('change:data', () => {
+                editor.updateSourceElement();
+                if (!error.hidden && hasContent()) {
+                    showError(false);
+                }
+            });
+
+            form.addEventListener('submit', event => {
+                editor.updateSourceElement();
+                if (!hasContent()) {
+                    event.preventDefault();
+                    showError(true);
+                    editor.editing.view.focus();
+                } else {
+                    showError(false);
+                }
+            }, true);
         })
         .catch(error => {
             console.error(error);
